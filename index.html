@@ -2177,15 +2177,32 @@ function runDetailedBattle(cfg) {
   const enemyRouted = enemyMorale < 40 && enemyActiveFinal > 0;
   const enemyWiped = enemyActiveFinal <= 0;
   const myRouted = myMorale < 40 && myActiveFinal > 0;
-  const isVictory = (enemyRouted || enemyWiped) && !myRouted && myActiveFinal > 0;
   const totalMyCasualties = Math.max(0, totalMySoldiers - myActiveFinal);
   const totalEnemyCasualties = Math.max(0, enemySoldiersInit - enemyActiveFinal);
 
+  // 敵軍全滅優先判定
+  let isVictory = false;
+  if (enemyWiped) {
+    isVictory = true;
+  } else if (enemyRouted && !myRouted && myActiveFinal > 0) {
+    isVictory = true;
+  } else if (!myRouted && myActiveFinal > 0 && round >= 10) {
+    const myRatio = myActiveFinal / Math.max(1, totalMySoldiers);
+    const enRatio = enemyActiveFinal / Math.max(1, enemySoldiersInit);
+    isVictory = myRatio >= enRatio;
+  }
+
   let outcomeSummary = '';
   if (isVictory) {
-    outcomeSummary = enemyRouted
-      ? `我軍大勝！敵軍士氣跌破 40（${enemyMorale} 點）全線潰敗，潰兵盡數就擒！`
-      : `我軍大勝！敵軍可出戰兵力歸零，全殲來犯之敵！`;
+    if (enemyWiped && myActiveFinal <= 0) {
+      outcomeSummary = `我軍慘勝！全殲來犯之敵（敵軍可出戰兵力歸零），我軍參戰將士雖全數負傷退線，仍死守陣地未退一步！`;
+    } else if (enemyWiped) {
+      outcomeSummary = `我軍大勝！敵軍可出戰兵力歸零，全殲來犯之敵！`;
+    } else if (enemyRouted) {
+      outcomeSummary = `我軍大勝！敵軍士氣跌破 40（${enemyMorale} 點）全線潰敗，潰兵盡數就擒！`;
+    } else {
+      outcomeSummary = `鏖戰十合我軍佔據上風（我軍剩餘 ${myActiveFinal} 人 vs 敵軍剩餘 ${enemyActiveFinal} 人），敵軍見勢不妙鳴金收兵！`;
+    }
     steps.push(`【第3步・勝負判定】${outcomeSummary}`);
   } else if (isTwoStageSortie && totalDamageDealtToEnemy > 0) {
     const dmgRatio = Math.min(0.75, Math.max(0.18, totalDamageDealtToEnemy / Math.max(1, enemySoldiersInit)));
@@ -2309,7 +2326,6 @@ function runDetailedBattle(cfg) {
   const repTier = getReputationTier();
   if (isVictory) {
     if (campObj) {
-      // 剿匪勝利：銅錢 = round(匪患戰力 × (隨機 1~5 + 聲望剿匪銅錢加成))；任意物資總價值 = round(匪患戰力 × (隨機 5~10 + 聲望剿匪物資加成))
       const copperMult = (randInt(10, 50) / 10) + repTier.campCopperBonus;
       const itemMult = (randInt(50, 100) / 10) + repTier.campItemBonus;
       const cGain = Math.round(campObj.power * copperMult);
@@ -2322,7 +2338,6 @@ function runDetailedBattle(cfg) {
       adjustReputation(rGain);
       lootSummary.items = grantLootItemsByValue(itemVal, null);
     } else {
-      // 守村勝利：銅錢 = round(匪患戰力 × (隨機 0.1~0.5 + 聲望守村銅錢加成))；指定物資總價值 = round(匪患戰力 × (隨機 1~5 + 聲望守村物資加成))
       const copperMult = (randInt(1, 5) / 10) + repTier.defCopperBonus;
       const itemMult = (randInt(10, 50) / 10) + repTier.defItemBonus;
       const cGain = Math.round(enemyTotalPower * copperMult);
@@ -2337,7 +2352,6 @@ function runDetailedBattle(cfg) {
     }
     GameState.morale = Math.min(100, GameState.morale + 8);
   } else if (!isTwoStageSortie) {
-    // 9.2 守村失敗或遠征大敗：折損當前聲望的 15%（至少 -15 點，最低不低於 0）
     const repLoss = Math.min(GameState.reputation, Math.max(15, Math.round(GameState.reputation * 0.15)));
     adjustReputation(-repLoss);
     lootSummary.reputation = -repLoss;
@@ -3456,7 +3470,6 @@ function processTradeDaily() {
         const shareMult = 1 + (hasTech('trade_t2') ? 0.10 : 0) + (hasTech('trade_t5') ? 0.12 : 0) + (hasTech('trade_t10') ? 0.15 : 0);
         ts.share = Math.min(100, ts.share + Math.max(1, Math.round(randInt(4, 8) * shareMult)));
       }
-      // 第九章 9.2 商隊平安返航聲望紅利（+50% 無條件進位 + 高貨值額外聲望）
       const returnBonus = cv.safeReturnBonus || Math.ceil((cv.launchRep || 4) * 0.50);
       const hvBonus = cv.highValueBonus || 0;
       const totalReturnRep = returnBonus + hvBonus;
@@ -5237,7 +5250,7 @@ function renderMilitaryHub() {
           <input type="number" min="0" max="${idle}" value="${expStats.citizenSel}" ${idle <= 0 ? 'disabled' : ''} style="width:60px;padding:2px 4px;"
             onchange="setExpeditionUnitQty('citizen_militia', this.value)" />
           <button class="btn-sm btn-jade" ${idle <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('citizen_militia', 1)">+</button>
-          <button class="btn-sm" ${idle <= 0 ? 'disabled' : ''} onclick="setExpeditionUnitQty('citizen_militia', ${idle})">全派</button>
+          <button class="btn-sm" ${idle <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('citizen_militia', ${idle})">全派</button>
         </div>
       </td>
       <td style="color:#8ee0b8;">在村 <strong>${Math.max(0, idle - expStats.citizenSel)}</strong> 人</td>
@@ -5826,7 +5839,7 @@ function runSelfCheck() {
     GameState = createInitialState();
     reconcileLaborWithPopulation();
     const idOk = (getAllocatedLabor() + getIdleVillagers()) === GameState.totalVillagers && getAllocatedLabor() <= GameState.totalVillagers;
-    check('人口與人力恆等式與傷兵康復天數檢定', idOk, `總人口 ${GameState.totalVillagers} = 已分配 ${getAllocatedLabor()} + 閒置 ${getIdleVillagers()}`);
+    check('人口與人力恆等式與傷兵康復天數檢定', idOk, `總人口 ${GameState.totalVillagers} = 已分配 ${getAllocatedLabor()} + 已閒置 ${getIdleVillagers()}`);
   } finally {
     GameState = backupState;
   }
