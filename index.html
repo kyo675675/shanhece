@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《山河策：古風村落經營與征伐》v1.4.0-20261128</title>
+  <title>《山河策：古風村落經營與征伐》v1.5.1-20261128</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
-       2.1 黑紅水墨主題色票變數與 2.2 全局版面／流體字級規範 (v1.4.0-20261128)
+       2.1 黑紅水墨主題色票變數與 2.2 全局版面／流體字級規範 (v1.5.1-20261128)
        ========================================================================== */
     :root {
       --ink-void: #0d0b0a;
@@ -71,7 +71,7 @@
       }
     }
 
-    /* 2.3-1 頂部「軍情烽火台列」(.beacon-header) */
+    /* 2.2 頂部「軍情烽火台列」(.beacon-header) */
     .beacon-header {
       min-height: 76px;
       padding: 8px 12px;
@@ -238,7 +238,7 @@
 
     button.btn-sm { font-size: var(--fs-min); padding: 3px 7px; }
 
-    /* 2.5 開發者測試模式快捷橫條 */
+    /* 2.3 開發者測試模式快捷橫條 */
     .dev-toolbar {
       display: none;
       align-items: center;
@@ -253,7 +253,7 @@
     }
     .dev-toolbar.open { display: flex; }
 
-    /* 2.3-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) */
+    /* 2.2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) */
     .top-warehouse-bar {
       background: var(--ink-panel);
       border: 1.5px solid var(--line-strong);
@@ -377,7 +377,7 @@
       flex-wrap: wrap;
     }
 
-    /* 2.3-3 左側山河實景畫布 */
+    /* 左側山河實景畫布 */
     .canvas-box {
       width: 100%;
       height: clamp(290px, 36vh, 390px);
@@ -571,8 +571,8 @@
     .modal-mask.open { display: flex; }
 
     .modal-dialog {
-      width: min(760px, 95vw);
-      max-height: 88vh;
+      width: min(820px, 95vw);
+      max-height: 90vh;
       background: var(--ink-panel);
       border: 2px solid var(--line-strong);
       border-radius: 4px;
@@ -617,6 +617,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     table.ink-table { width: 100%; border-collapse: collapse; font-size: var(--fs-min); }
@@ -628,6 +629,7 @@
       padding: 5px 6px;
       border-bottom: 1px solid var(--line-strong);
       text-align: left;
+      z-index: 2;
     }
     table.ink-table td { padding: 4px 6px; border-bottom: 1px solid var(--line-ink); color: var(--paper-ink); }
     table.ink-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
@@ -661,14 +663,14 @@
 </head>
 <body>
 <div class="app-shell">
-  <!-- 2.3-1 頂部「軍情烽火台列」(.beacon-header) -->
+  <!-- 2.2 頂部「軍情烽火台列」(.beacon-header) -->
   <header class="beacon-header">
     <div class="brand-cluster">
       <span class="seal-stamp" id="sealStampTrigger" title="清溪村印信（連點三下開啟開發者測試模式）" onclick="handleSealClick()">山河策</span>
       <div>
         <div class="hero-sub">清溪村・古風經營與征伐</div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
-          <span class="ver-tag">v1.4.0-20261128</span>
+          <span class="ver-tag">v1.5.1-20261128</span>
           <span id="selfTestBadge" class="ver-tag" style="cursor:pointer;color:#8ee0b8;border-color:var(--jade);" onclick="openSelfTestModal()">✔ 系統自檢通過</span>
         </div>
       </div>
@@ -693,7 +695,7 @@
     </div>
   </header>
 
-  <!-- 2.5 隱藏開發者測試模式快捷橫條 -->
+  <!-- 2.3 隱藏開發者測試模式快捷橫條 -->
   <section class="dev-toolbar" id="devToolbar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span class="badge crimson">🛠 開發者測試模式已啟用</span>
@@ -708,7 +710,7 @@
     </div>
   </section>
 
-  <!-- 2.3-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) -->
+  <!-- 2.2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) -->
   <section class="top-warehouse-bar">
     <div class="wh-top-meta">
       <div>
@@ -787,7 +789,7 @@
 
 <script>
 /* ============================================================================
-   《山河策：古風村落經營與征伐》完整核心數據與遊戲引擎 (v1.4.0-20261128)
+   《山河策：古風村落經營與征伐》完整核心數據與遊戲引擎 (v1.5.1-20261128)
    ============================================================================ */
 
 const AudioFX = {
@@ -1330,6 +1332,8 @@ let sealClickTimer = null;
 let caravanDraft = { townId: 'C01', leaderId: '', porters: 4, cattle: 0, horses: 0, guards: 2, buyCart: {}, sellCart: {} };
 let contractDraft = { townId: 'C01', buyCart: {}, sellCart: {} };
 let activeMerchant = null;
+let sortieDraft = { leaderId: '', troops: {} };
+let expeditionDraft = { troops: {} };
 
 const SURNAMES = ['趙', '錢', '孫', '李', '周', '吳', '鄭', '王', '馮', '陳', '衛', '沈', '韓', '楊', '秦', '許', '呂', '張', '曹', '魏', '霍', '岳', '狄', '關'];
 const GIVEN_NAMES = ['子龍', '文遠', '玄德', '雲長', '翼德', '孔明', '公瑾', '伯約', '仲達', '元直', '子敬', '文若', '奉孝', '漢升', '孟起', '令明', '幼常', '景升', '叔至', '子義'];
@@ -1338,7 +1342,7 @@ function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// 2.5 開發者隱藏功能：左上角「山河策」連點三下
+// 2.3 開發者隱藏功能：左上角「山河策」連點三下
 function handleSealClick() {
   AudioFX.play('click');
   sealClickCount += 1;
@@ -1483,7 +1487,7 @@ function createInitialState() {
   });
 
   return {
-    version: 'v1.4.0-20261128',
+    version: 'v1.5.1-20261128',
     day: 1,
     copper: 2800,
     reputation: 0,
@@ -1557,7 +1561,7 @@ function createInitialState() {
     contracts: [],
 
     logs: [
-      { type: 'good', day: 1, text: '【開村立業】清溪村立基伊始（v1.4.0）：民房5間、穀倉1座、開局農田固定 3稻：1麻：1藥，格物院 T1～T10 五大科技樹（50項典籍）已全數收錄。' }
+      { type: 'good', day: 1, text: '【開村立業】清溪村立基伊始（v1.5.1）：民房5間、穀倉1座、開局農田固定 3稻：1麻：1藥，已實裝出征點將台、自訂出城迎敵與嚴格射程門檻逐回合戰報系統。' }
     ]
   };
 }
@@ -1610,7 +1614,7 @@ function getMilitaryTechMultiplier() {
 }
 
 // ============================================================================
-// 6.4 作戰 6 步判定流程與全作戰詳細戰報系統
+// 6.4 作戰 6 步判定流程與嚴格射程門檻逐兵種逐回合戰報系統（解法 2）
 // ============================================================================
 function consumeBattleGunpowder(troopsMap) {
   const gunners = troopsMap.gunner || 0;
@@ -1625,6 +1629,32 @@ function consumeBattleGunpowder(troopsMap) {
   return 0;
 }
 
+function buildEnemySquads(enemyTotalPower, enemyProfile) {
+  const totalSoldiers = Math.max(6, Math.round(enemyTotalPower / 22));
+  if (enemyProfile === 'archer') {
+    const rangedCnt = Math.max(2, Math.round(totalSoldiers * 0.55));
+    const frontCnt = Math.max(2, totalSoldiers - rangedCnt);
+    return [
+      { name: '流寇弓弩手', count: rangedCnt, atk: 24, range: 5, speed: 1.0, aoe: 1 },
+      { name: '山賊刀斧前排', count: frontCnt, atk: 20, range: 1, speed: 1.0, aoe: 1 }
+    ];
+  } else if (enemyProfile === 'cavalry') {
+    const cavCnt = Math.max(2, Math.round(totalSoldiers * 0.60));
+    const infCnt = Math.max(2, totalSoldiers - cavCnt);
+    return [
+      { name: '悍匪突擊騎', count: cavCnt, atk: 32, range: 2, speed: 1.2, aoe: 2 },
+      { name: '掠陣步卒', count: infCnt, atk: 20, range: 1, speed: 1.0, aoe: 1 }
+    ];
+  } else {
+    const spearCnt = Math.max(2, Math.round(totalSoldiers * 0.65));
+    const bowCnt = Math.max(1, totalSoldiers - spearCnt);
+    return [
+      { name: '匪營長槍拒馬陣', count: spearCnt, atk: 25, range: 2, speed: 0.9, aoe: 2 },
+      { name: '哨塔短弓手', count: bowCnt, atk: 21, range: 4, speed: 1.0, aoe: 1 }
+    ];
+  }
+}
+
 function runDetailedBattle(cfg) {
   const {
     battleType,
@@ -1633,6 +1663,7 @@ function runDetailedBattle(cfg) {
     enemyTotalPower,
     enemyProfile,
     troopsMap,
+    citizenMilitiaCount = 0,
     leaderId = '',
     marchFoodSpent = 0,
     isTwoStageSortie = false,
@@ -1671,18 +1702,70 @@ function runDetailedBattle(cfg) {
     consumption.gunpowder = gunpowderUsed;
   }
 
-  let totalMySoldiers = Object.values(troopsMap).reduce((a, b) => a + b, 0);
-  if (isDefense) {
-    totalMySoldiers += GameState.wallGuards + Math.max(0, getIdleVillagers());
+  // 建立我軍參戰各兵種佇列（含可臨時徵召之上牆民壯與守城巡防府兵）
+  const mySquads = [];
+  const techMult = getMilitaryTechMultiplier();
+  const leaderObj = leaderId ? getGeneralById(leaderId) : null;
+  let leaderMult = 1.0;
+  if (leaderObj) {
+    leaderMult *= (1 + (leaderObj.stats.martial * 0.35) / 15);
+    if (leaderObj.specialty.name === '陷陣') leaderMult *= (1 + leaderObj.specialty.bonus);
+    if (leaderObj.specialty.name === '佈陣') leaderMult *= (1 + leaderObj.specialty.bonus);
   }
+  const counterBonus = hasTech('mil_t8') ? 0.33 : 0.30;
+
+  for (const u of UNIT_TYPES) {
+    let cnt = troopsMap[u.id] || 0;
+    if (isDefense && u.id === 'militia') cnt += (GameState.wallGuards || 0);
+    if (cnt <= 0) continue;
+
+    let unitPower = isDefense ? u.def : u.atk;
+    if (hasTech('mil_t1')) unitPower *= 1.04;
+    if ((u.id === 'archer' || u.id === 'crossbowman') && hasTech('mil_t2')) unitPower *= 1.08;
+    if ((u.id === 'cavalry' || u.id === 'spearman') && hasTech('mil_t4')) unitPower *= 1.08;
+    if (u.id === 'gunner' && hasTech('mil_t9')) unitPower *= 1.15;
+
+    let unitCounterMult = 1.0;
+    if (u.counters.includes(enemyProfile)) unitCounterMult += counterBonus;
+    if (u.counteredBy.includes(enemyProfile)) unitCounterMult -= 0.20;
+
+    mySquads.push({
+      id: u.id,
+      name: u.name,
+      count: cnt,
+      initCount: cnt,
+      unitPower,
+      range: u.range,
+      speed: u.speed,
+      aoe: u.aoe,
+      counterMult: unitCounterMult,
+      canFire: u.id !== 'gunner' || hasGunpowder
+    });
+  }
+
+  const wallMilitiaCnt = isDefense ? Math.max(0, getIdleVillagers()) : Math.max(0, citizenMilitiaCount);
+  if (wallMilitiaCnt > 0) {
+    mySquads.push({
+      id: 'citizen_militia',
+      name: isDefense ? '上牆民壯（滾木礌石）' : '臨時徵召民壯',
+      count: wallMilitiaCnt,
+      initCount: wallMilitiaCnt,
+      unitPower: 15,
+      range: isDefense ? 3 : 1,
+      speed: 1.0,
+      aoe: 1,
+      counterMult: 1.0,
+      canFire: true
+    });
+  }
+
+  const totalMySoldiers = mySquads.reduce((s, sq) => s + sq.count, 0);
   const ironArmorAvail = Math.floor(GameState.stock.iron_armor || 0);
   const leatherArmorAvail = Math.floor(GameState.stock.leather_armor || 0);
   const ironEquipped = Math.min(totalMySoldiers, ironArmorAvail);
   const leatherEquipped = Math.min(Math.max(0, totalMySoldiers - ironEquipped), leatherArmorAvail);
   const unarmoredCount = Math.max(0, totalMySoldiers - ironEquipped - leatherEquipped);
 
-  const leaderObj = leaderId ? getGeneralById(leaderId) : null;
-  const techMult = getMilitaryTechMultiplier();
   const matchup = getMatchupMultiplier(troopsMap, enemyProfile);
   const profileNames = { archer: '弓弩遠程陣', cavalry: '精銳突擊騎', spearman: '長槍拒馬陣' };
 
@@ -1703,72 +1786,131 @@ function runDetailedBattle(cfg) {
     `【披甲與相剋】參戰總兵力 ${totalMySoldiers} 人（精鍛鐵甲 ${ironEquipped} 套、皮甲 ${leatherEquipped} 套、無甲 ${unarmoredCount} 人）；敵軍陣型「${profileNames[enemyProfile] || '流寇混編陣'}」，我軍陣型相剋總係數 ${Math.round(matchup * 100)}%。`
   );
 
-  // 第 2 步：交戰階段判定（接戰距離 10 單位，逐回合推進 1 單位）
-  let baseMyPower = isDefense
-    ? getDefenseValues().wartime
-    : Math.max(20, calculateArmyPower(troopsMap, leaderId, true));
-  if (campObj && hasTech('mil_t6')) baseMyPower = Math.round(baseMyPower * 1.10);
-  const effectiveMyPower = Math.max(15, Math.round(baseMyPower * matchup));
-  const enemySoldiersInit = Math.max(6, Math.round(enemyTotalPower / 22));
+  // 第 2 步：交戰階段與嚴格射程門檻判定（range >= distance）
+  const enemySquads = buildEnemySquads(enemyTotalPower, enemyProfile);
+  const enemySoldiersInit = enemySquads.reduce((s, sq) => s + sq.count, 0);
+  const enemyScale = enemyTotalPower / Math.max(1, enemySquads.reduce((s, sq) => s + sq.count * sq.atk, 0));
 
-  let myActive = Math.max(1, totalMySoldiers);
-  let enemyActive = enemySoldiersInit;
   let distance = 10;
   let round = 0;
   let totalDamageDealtToEnemy = 0;
 
-  const hasRanged = (troopsMap.archer || 0) + (troopsMap.crossbowman || 0) > 0 || isDefense;
-  const hasFirearm = gunnersCount > 0 && hasGunpowder;
-  const hasCavalry = (troopsMap.cavalry || 0) > 0;
+  while (round < 10) {
+    const myAliveBefore = mySquads.reduce((s, sq) => s + sq.count, 0);
+    const enemyAliveBefore = enemySquads.reduce((s, sq) => s + sq.count, 0);
+    if (myAliveBefore <= 0 || enemyAliveBefore <= 0 || myMorale < 40 || enemyMorale < 40) break;
 
-  while (round < 10 && myActive > 0 && enemyActive > 0 && myMorale >= 40 && enemyMorale >= 40) {
     round += 1;
     distance = Math.max(0, distance - 1);
 
-    let phaseLabel = '近戰接陣段';
-    let myRoundFactor = 1.0;
-    if (distance >= 6) {
-      phaseLabel = '超遠重火與城防先制段';
-      myRoundFactor = hasFirearm ? (hasTech('mil_t9') ? 1.50 : 1.35) : (hasRanged ? 0.95 : 0.45);
-    } else if (distance >= 3) {
-      phaseLabel = '遠程弓弩齊射壓制段';
-      myRoundFactor = (hasRanged || hasFirearm) ? (hasTech('mil_t2') ? 1.35 : 1.25) : 0.65;
-    } else if (distance >= 1) {
-      phaseLabel = '中近戰長槍拒馬與騎兵衝鋒段';
-      myRoundFactor = hasCavalry ? 1.25 : 1.10;
-    } else {
-      phaseLabel = '白刃肉搏與範圍爆發決戰段';
-      myRoundFactor = 1.15;
+    // 結算我軍各兵種本回合輸出（嚴格檢查 unit.range >= distance）
+    let myRawOutput = 0;
+    const myFiredNotes = [];
+    const myAdvancingNames = [];
+
+    for (const sq of mySquads) {
+      if (sq.count <= 0) continue;
+      if (!sq.canFire) {
+        myAdvancingNames.push(`${sq.name}(無火藥停火)`);
+        continue;
+      }
+      if (sq.range >= distance) {
+        const aoeFactor = 1 + (sq.aoe - 1) * 0.18;
+        const dmg = sq.count * sq.unitPower * sq.speed * aoeFactor * sq.counterMult;
+        myRawOutput += dmg;
+        myFiredNotes.push(`${sq.name}×${sq.count}[射程${sq.range}]`);
+      } else {
+        myAdvancingNames.push(`${sq.name}[射程${sq.range}<${distance}]`);
+      }
     }
 
-    const powerRatio = effectiveMyPower / Math.max(30, enemyTotalPower);
-    const enemyDmg = Math.max(1, Math.min(enemyActive, Math.ceil((enemySoldiersInit * 0.16) * powerRatio * myRoundFactor * (0.9 + Math.random() * 0.25))));
+    let extraMult = techMult * leaderMult;
+    if (hasTech('mil_t10')) extraMult *= 1.12;
+    if (campObj && hasTech('mil_t6')) extraMult *= 1.10;
+    if (isDefense && hasTech('mil_t7')) extraMult *= 1.12;
+    if (GameState.decrees.military.option === 'expedition' && !isDefense) {
+      extraMult *= (1 + 0.20 + getDecreeBonus('military') * 0.5);
+    }
+    const moraleFactor = 0.7 + (myMorale / 100) * 0.5;
+    const myFinalOutput = myRawOutput * extraMult * moraleFactor;
+
+    // 結算敵軍各分隊本回合輸出（嚴格檢查 enemySquad.range >= distance）
+    let enemyRawOutput = 0;
+    const enemyFiredNotes = [];
+    const enemyAdvancingNames = [];
+
+    for (const esq of enemySquads) {
+      if (esq.count <= 0) continue;
+      if (esq.range >= distance) {
+        const aoeFactor = 1 + (esq.aoe - 1) * 0.15;
+        const dmg = esq.count * esq.atk * enemyScale * esq.speed * aoeFactor;
+        enemyRawOutput += dmg;
+        enemyFiredNotes.push(`${esq.name}×${esq.count}[射程${esq.range}]`);
+      } else {
+        enemyAdvancingNames.push(`${esq.name}[射程${esq.range}<${distance}]`);
+      }
+    }
+
+    // 換算本回合雙方負傷退線人數（24點有效火力約擊傷 1 名士卒）
+    const enemyDmgCount = myFinalOutput > 0
+      ? Math.min(enemyAliveBefore, Math.max(1, Math.round((myFinalOutput / 24) * (0.9 + Math.random() * 0.2))))
+      : 0;
     const defCasualtyMult = (isDefense && hasTech('mil_t7')) ? 0.88 : 1.0;
-    const myDmg = Math.max(0, Math.min(myActive, Math.floor((totalMySoldiers * 0.11) / Math.max(0.45, powerRatio) * (distance <= 5 ? 1.1 : 0.65) * defCasualtyMult * (0.85 + Math.random() * 0.3))));
+    const myDmgCount = enemyRawOutput > 0
+      ? Math.min(myAliveBefore, Math.max(1, Math.round((enemyRawOutput / 26) * defCasualtyMult * (0.85 + Math.random() * 0.25))))
+      : 0;
 
-    enemyActive = Math.max(0, enemyActive - enemyDmg);
-    myActive = Math.max(0, myActive - myDmg);
-    totalDamageDealtToEnemy += enemyDmg;
+    // 分配傷亡至敵我前排／存活兵種（距離近者優先承受傷害）
+    let remEnemyLoss = enemyDmgCount;
+    const enemyOrder = [...enemySquads].sort((a, b) => a.range - b.range);
+    for (const esq of enemyOrder) {
+      if (remEnemyLoss <= 0) break;
+      const take = Math.min(esq.count, remEnemyLoss);
+      esq.count -= take;
+      remEnemyLoss -= take;
+    }
 
-    const myMoraleDrop = myDmg > 0 ? Math.max(2, Math.round((myDmg / Math.max(1, totalMySoldiers)) * 48)) : 1;
-    const enemyMoraleDrop = enemyDmg > 0 ? Math.max(4, Math.round((enemyDmg / Math.max(1, enemySoldiersInit)) * 55)) : 2;
+    let remMyLoss = myDmgCount;
+    const myOrder = [...mySquads].sort((a, b) => a.range - b.range);
+    for (const sq of myOrder) {
+      if (remMyLoss <= 0) break;
+      const take = Math.min(sq.count, remMyLoss);
+      sq.count -= take;
+      remMyLoss -= take;
+    }
+
+    totalDamageDealtToEnemy += enemyDmgCount;
+    const myActiveAfter = mySquads.reduce((s, sq) => s + sq.count, 0);
+    const enemyActiveAfter = enemySquads.reduce((s, sq) => s + sq.count, 0);
+
+    const myMoraleDrop = myDmgCount > 0 ? Math.max(2, Math.round((myDmgCount / Math.max(1, totalMySoldiers)) * 48)) : 0;
+    const enemyMoraleDrop = enemyDmgCount > 0 ? Math.max(3, Math.round((enemyDmgCount / Math.max(1, enemySoldiersInit)) * 55)) : 0;
     myMorale = Math.max(15, myMorale - myMoraleDrop);
     enemyMorale = Math.max(10, enemyMorale - enemyMoraleDrop);
 
+    const myFireStr = myFiredNotes.length > 0 ? myFiredNotes.join('、') : '無（全軍尚在推進未入射程）';
+    const myAdvStr = myAdvancingNames.length > 0 ? `｜推進未開火：${myAdvancingNames.join('、')}` : '';
+    const enFireStr = enemyFiredNotes.length > 0 ? enemyFiredNotes.join('、') : '無（敵軍尚未進入攻擊射程）';
+
     steps.push(
-      `【第${round}回合｜接戰距離 ${distance} 單位｜${phaseLabel}】我軍擊傷殲敵 ${enemyDmg} 人（敵剩餘可戰 ${enemyActive} 人，士氣降至 ${enemyMorale}）；我方負傷退線 ${myDmg} 人（我剩餘可戰 ${myActive} 人，士氣 ${myMorale}）。`
+      `【第${round}回合｜接戰距離 ${distance} 單位】\n` +
+      `・我軍開火（射程 ≥ ${distance}）：${myFireStr}${myAdvStr}\n` +
+      `・敵軍開火（射程 ≥ ${distance}）：${enFireStr}\n` +
+      `・本回戰果：我軍擊傷殲敵 ${enemyDmgCount} 人（敵剩 ${enemyActiveAfter} 人，士氣 ${enemyMorale}）；我方負傷退線 ${myDmgCount} 人（我剩 ${myActiveAfter} 人，士氣 ${myMorale}）。`
     );
 
-    if (enemyActive <= 0 || enemyMorale < 40 || myActive <= 0 || myMorale < 40) break;
+    if (enemyActiveAfter <= 0 || enemyMorale < 40 || myActiveAfter <= 0 || myMorale < 40) break;
   }
 
   // 第 3 步：勝負判定
-  const enemyRouted = enemyMorale < 40 && enemyActive > 0;
-  const enemyWiped = enemyActive <= 0;
-  const myRouted = myMorale < 40 && myActive > 0;
-  const isVictory = (enemyRouted || enemyWiped) && !myRouted && myActive > 0;
-  const totalMyCasualties = Math.max(0, totalMySoldiers - myActive);
-  const totalEnemyCasualties = Math.max(0, enemySoldiersInit - enemyActive);
+  const myActiveFinal = mySquads.reduce((s, sq) => s + sq.count, 0);
+  const enemyActiveFinal = enemySquads.reduce((s, sq) => s + sq.count, 0);
+  const enemyRouted = enemyMorale < 40 && enemyActiveFinal > 0;
+  const enemyWiped = enemyActiveFinal <= 0;
+  const myRouted = myMorale < 40 && myActiveFinal > 0;
+  const isVictory = (enemyRouted || enemyWiped) && !myRouted && myActiveFinal > 0;
+  const totalMyCasualties = Math.max(0, totalMySoldiers - myActiveFinal);
+  const totalEnemyCasualties = Math.max(0, enemySoldiersInit - enemyActiveFinal);
 
   let outcomeSummary = '';
   if (isVictory) {
@@ -1789,7 +1931,7 @@ function runDetailedBattle(cfg) {
     steps.push(`【第3步・勝負判定】${outcomeSummary}`);
   }
 
-  // 第 4 步：傷亡分流與戰俘結算
+  // 第 4 步：傷亡分流與戰俘結算（同步扣除陣亡與重傷兵員編制）
   if (totalMyCasualties > 0) {
     const armorProtect = (ironEquipped * 0.65 + leatherEquipped * 0.35) / Math.max(1, totalMySoldiers);
     const deadRate = isVictory ? Math.max(0.05, 0.22 - armorProtect * 0.15) : Math.max(0.15, 0.40 - armorProtect * 0.20);
@@ -1820,6 +1962,15 @@ function runDetailedBattle(cfg) {
       }
     }
   }
+
+  // 計算遠征隊生還兵員快照供歸建回村使用
+  const survivingExpeditionTroops = {};
+  for (const sq of mySquads) {
+    if (sq.id !== 'citizen_militia') {
+      survivingExpeditionTroops[sq.id] = Math.max(0, sq.count);
+    }
+  }
+  cfg._survivingExpeditionTroops = survivingExpeditionTroops;
 
   losses.enemyDead = Math.round(totalEnemyCasualties * 0.45);
   losses.enemyWounded = Math.max(0, totalEnemyCasualties - losses.enemyDead);
@@ -1927,7 +2078,7 @@ function runDetailedBattle(cfg) {
     battleTitle,
     enemyName,
     enemyTotalPower,
-    effectiveMyPower,
+    effectiveMyPower: Math.round(mySquads.reduce((s, sq) => s + sq.initCount * sq.unitPower, 0) * techMult * leaderMult),
     isVictory,
     isTwoStageSortie: isTwoStageSortie && !isVictory,
     outcomeSummary,
@@ -1951,7 +2102,7 @@ function openBattleReportModal(report) {
     : (report.isTwoStageSortie ? `<span class="badge amber">⚔ 第一階段挫敵（轉入守城）</span>` : `<span class="badge crimson">✘ 戰役失利</span>`);
 
   const stepsHtml = report.steps.map(s => `
-    <div class="log-entry ${report.isVictory ? 'good' : (report.isTwoStageSortie ? 'warn' : 'danger')}">${s}</div>
+    <div class="log-entry ${report.isVictory ? 'good' : (report.isTwoStageSortie ? 'warn' : 'danger')}" style="white-space:pre-line;">${s}</div>
   `).join('');
 
   const armorLossStr = Object.entries(report.consumption.armorBroken).map(([k, v]) => `${k} ×${v}`).join('、') || '無';
@@ -1964,12 +2115,12 @@ function openBattleReportModal(report) {
         <span>第 ${report.day} 日 · ${report.battleTitle}（敵首：${report.enemyName}）</span>
         ${statusBadge}
       </div>
-      <div class="text-dim">我軍有效戰力：<strong>${report.effectiveMyPower}</strong> 點 ｜ 敵軍預估戰力：<strong>${report.enemyTotalPower}</strong> 點 ｜ ${report.outcomeSummary}</div>
+      <div class="text-dim">我軍基礎參戰戰力：<strong>${report.effectiveMyPower}</strong> 點 ｜ 敵軍預估戰力：<strong>${report.enemyTotalPower}</strong> 點 ｜ ${report.outcomeSummary}</div>
     </div>
 
     <div class="card-item" style="background:var(--ink-deep);">
-      <div class="card-head"><span>📜 逐回合推演與 6 步作戰過程記錄</span></div>
-      <div style="display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;">
+      <div class="card-head"><span>📜 嚴格射程門檻（range ≥ distance）逐回合戰報記錄</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px;max-height:260px;overflow-y:auto;">
         ${stepsHtml}
       </div>
     </div>
@@ -2022,6 +2173,7 @@ function openBattleHistoryModal() {
   openModal(`📜 兵馬司歷次作戰戰報卷宗（共 ${list.length} 份）`, html);
 }
 
+// 守城防禦戰：僅由留守在村部隊 + 上牆民壯進行防禦（不含外征中部隊）
 function resolveVillageRaidDefense(raid) {
   const report = runDetailedBattle({
     battleType: 'defense',
@@ -2037,7 +2189,7 @@ function resolveVillageRaidDefense(raid) {
 
   if (report.isVictory) {
     AudioFX.play('win');
-    addLog(`【守村大捷】擊退「${raid.name}」！繳獲 ${fmtCopper(report.lootSummary.copper)}、俘虜 ${report.losses.captivesGained} 人，詳細戰報已歸檔。`, 'good');
+    addLog(`【守村大捷】留守軍民擊退「${raid.name}」！繳獲 ${fmtCopper(report.lootSummary.copper)}、俘虜 ${report.losses.captivesGained} 人，詳細戰報已歸檔。`, 'good');
   } else {
     AudioFX.play('alert');
     addLog(`【村防失守】「${raid.name}」攻破村牆！詳情請查閱兵馬司戰報。`, 'danger');
@@ -2049,22 +2201,47 @@ function resolveVillageRaidDefense(raid) {
 function executeSortieIntercept() {
   const raid = GameState.incomingRaid;
   if (!raid) return;
-  const armyPower = calculateArmyPower(GameState.troops, '', true);
-  if (armyPower <= 0) {
-    showToast('請先編成野戰部隊（或確認神機營火藥庫存）方可出城迎敵！');
+
+  const selectedTroops = {};
+  let totalSelected = 0;
+  for (const u of UNIT_TYPES) {
+    const maxAvail = GameState.troops[u.id] || 0;
+    const reqCnt = Math.max(0, Math.min(maxAvail, Math.floor(Number(sortieDraft.troops[u.id]) || 0)));
+    selectedTroops[u.id] = reqCnt;
+    totalSelected += reqCnt;
+  }
+
+  const maxCitizen = Math.max(0, getIdleVillagers());
+  const citizenReq = Math.max(0, Math.min(maxCitizen, Math.floor(Number(sortieDraft.troops.citizen_militia) || 0)));
+  totalSelected += citizenReq;
+
+  if (totalSelected <= 0) {
+    showToast('請至少選擇 1 名出戰士卒方可出城迎敵！');
     return;
   }
-  const sortieFood = Math.max(1, getTotalTroopsCount()) * 2;
-  consumeFood(sortieFood);
 
+  const armyPower = calculateArmyPower(selectedTroops, sortieDraft.leaderId || '', true) + citizenReq * 15;
+  if (armyPower <= 0) {
+    showToast('所選部隊無有效戰力（若僅派神機火器營，請確認村庫尚有火藥）！');
+    return;
+  }
+
+  const sortieFood = totalSelected * 2;
+  if (!consumeFood(sortieFood)) {
+    showToast(`出城隨軍糧草不足（需 ${sortieFood} 單位糧食／鮮肉）！`);
+    return;
+  }
+
+  const leaderId = sortieDraft.leaderId || GameState.decrees.military.leaderId || '';
   const cfg = {
     battleType: 'sortie',
     battleTitle: '出城主動迎敵戰',
     enemyName: raid.name,
     enemyTotalPower: raid.power,
     enemyProfile: raid.profile,
-    troopsMap: { ...GameState.troops },
-    leaderId: GameState.decrees.military.leaderId || '',
+    troopsMap: selectedTroops,
+    citizenMilitiaCount: citizenReq,
+    leaderId,
     marchFoodSpent: sortieFood,
     isTwoStageSortie: true
   };
@@ -2073,16 +2250,17 @@ function executeSortieIntercept() {
   if (report.isVictory) {
     GameState.incomingRaid = null;
     AudioFX.play('win');
-    addLog(`【出城大捷】我軍主動出擊全殲「${raid.name}」！俘虜 ${report.losses.captivesGained} 人，詳細戰報已生成。`, 'good');
+    addLog(`【出城大捷】我軍派出 ${totalSelected} 名將士主動出擊全殲「${raid.name}」！俘虜 ${report.losses.captivesGained} 人，詳細戰報已生成。`, 'good');
   } else {
     raid.power = cfg._remainingEnemyPower || Math.max(40, Math.round(raid.power * 0.65));
     AudioFX.play('alert');
-    addLog(`【野戰挫敵】出城迎擊重創流寇（剩餘戰力 ${raid.power}），殘寇將於 ${raid.daysLeft} 日後抵達進行二次守城！`, 'warn');
+    addLog(`【野戰挫敵】派出 ${totalSelected} 人出城迎擊重創流寇（剩餘戰力 ${raid.power}），殘寇將於 ${raid.daysLeft} 日後抵達進行二次守城！`, 'warn');
   }
   updateAllUI();
   openBattleReportModal(report);
 }
 
+// 遠征歸建結算：生還兵員自動歸建回村在編兵力
 function resolveExpedition(exp) {
   const camp = BANDIT_CAMPS.find(c => c.id === exp.campId);
   if (exp.leaderId) {
@@ -2090,27 +2268,40 @@ function resolveExpedition(exp) {
     if (g) g.status = 'idle';
   }
 
-  const report = runDetailedBattle({
+  const cfg = {
     battleType: 'expedition',
     battleTitle: `遠征清剿「${camp?.name || exp.name}」`,
     enemyName: camp?.name || exp.name,
     enemyTotalPower: camp?.power || 500,
     enemyProfile: camp?.profile || 'archer',
     troopsMap: exp.troopsSnapshot,
+    citizenMilitiaCount: exp.citizenMilitiaCount || 0,
     leaderId: exp.leaderId,
     marchFoodSpent: exp.marchFoodSpent || 0,
     isTwoStageSortie: false,
     campObj: camp
-  });
+  };
+  const report = runDetailedBattle(cfg);
+
+  // 將外征生還兵員歸建回村
+  const survivors = cfg._survivingExpeditionTroops || exp.troopsSnapshot || {};
+  let returnedTotal = 0;
+  for (const u of UNIT_TYPES) {
+    const ret = survivors[u.id] || 0;
+    if (ret > 0) {
+      GameState.troops[u.id] = (GameState.troops[u.id] || 0) + ret;
+      returnedTotal += ret;
+    }
+  }
 
   if (report.isVictory && camp) {
     GameState.clearedCamps.push(camp.id);
     GameState.raidCooldown += 1;
     AudioFX.play('win');
-    addLog(`【蕩平匪巢】剿滅「${camp.name}」獲賞 ${fmtCopper(camp.rewardCopper)}、俘虜 ${report.losses.captivesGained} 人，冷卻期恢復 +1 天！`, 'good');
+    addLog(`【蕩平匪巢】剿滅「${camp.name}」獲賞 ${fmtCopper(camp.rewardCopper)}、俘虜 ${report.losses.captivesGained} 人，生還 ${returnedTotal} 名將士凱旋歸建，冷卻期恢復 +1 天！`, 'good');
   } else {
     AudioFX.play('alert');
-    addLog(`【征討失利】攻打「${camp?.name || '匪窩'}」失利撤回，詳細戰報已歸檔至兵馬司！`, 'danger');
+    addLog(`【征討失利】攻打「${camp?.name || '匪窩'}」失利撤回，生還 ${returnedTotal} 名將士歸建回村，詳細戰報已歸檔至兵馬司！`, 'danger');
   }
   GameState.activeExpedition = null;
   setGameSpeed(0);
@@ -2149,7 +2340,9 @@ function getTotalTroopsCount() {
 
 function getExpeditionSoldiersCount() {
   if (!GameState.activeExpedition) return 0;
-  return Object.values(GameState.activeExpedition.troopsSnapshot || {}).reduce((a, b) => a + b, 0);
+  const regular = Object.values(GameState.activeExpedition.troopsSnapshot || {}).reduce((a, b) => a + b, 0);
+  const citizen = GameState.activeExpedition.citizenMilitiaCount || 0;
+  return regular + citizen;
 }
 
 function getAllocatedLabor() {
@@ -2171,7 +2364,7 @@ function getIdleVillagers() {
   return Math.max(0, GameState.totalVillagers - getAllocatedLabor());
 }
 
-// 4.2 執掌加成計算公式（整合《格物士訓條》加成）
+// 4.2 執掌加成計算公式
 function getDecreeBonus(decreeId) {
   const dCfg = DECREES.find(d => d.id === decreeId);
   const dSt = GameState.decrees[decreeId];
@@ -2262,6 +2455,7 @@ function getMatchupMultiplier(troopsMap, enemyProfile) {
   return Math.max(0.5, Math.min(1.65, mult));
 }
 
+// 守城城防值：僅計算留守在村部隊（GameState.troops）與上牆民壯，外征部隊不計入守城戰力
 function getDefenseValues() {
   let peacetime = GameState.wallFort + GameState.wallGuards * 30;
   if (GameState.decrees.military.option === 'patrol') {
@@ -3239,25 +3433,175 @@ function onBeaconClick() {
   else switchHub('military');
 }
 
+// ============================================================================
+// 6.3 軍情烽火台・出城迎敵自訂出兵編制
+// ============================================================================
+function initSortieDraft(presetMode = 'all') {
+  sortieDraft.troops = {};
+  for (const u of UNIT_TYPES) {
+    const avail = GameState.troops[u.id] || 0;
+    if (presetMode === 'all') {
+      sortieDraft.troops[u.id] = avail;
+    } else if (presetMode === 'expedition') {
+      sortieDraft.troops[u.id] = Math.min(avail, expeditionDraft.troops[u.id] || 0);
+    } else {
+      sortieDraft.troops[u.id] = 0;
+    }
+  }
+  const maxCitizen = Math.max(0, getIdleVillagers());
+  sortieDraft.troops.citizen_militia = presetMode === 'expedition'
+    ? Math.min(maxCitizen, expeditionDraft.troops.citizen_militia || 0)
+    : 0;
+
+  const inVillageGens = GameState.generals.filter(g => g.status === 'idle');
+  if (sortieDraft.leaderId && !inVillageGens.some(g => g.id === sortieDraft.leaderId)) {
+    sortieDraft.leaderId = '';
+  }
+}
+
+function setSortieUnitQty(unitId, rawVal) {
+  const maxAvail = unitId === 'citizen_militia' ? Math.max(0, getIdleVillagers()) : (GameState.troops[unitId] || 0);
+  sortieDraft.troops[unitId] = Math.max(0, Math.min(maxAvail, Math.floor(Number(rawVal) || 0)));
+  updateSortieDraftSummary();
+}
+
+function adjustSortieUnitQty(unitId, delta) {
+  const maxAvail = unitId === 'citizen_militia' ? Math.max(0, getIdleVillagers()) : (GameState.troops[unitId] || 0);
+  const cur = sortieDraft.troops[unitId] || 0;
+  sortieDraft.troops[unitId] = Math.max(0, Math.min(maxAvail, cur + delta));
+  const inp = document.getElementById(`sortieQtyInput_${unitId}`);
+  if (inp) inp.value = sortieDraft.troops[unitId];
+  updateSortieDraftSummary();
+}
+
+function setSortiePreset(presetMode) {
+  initSortieDraft(presetMode);
+  for (const u of UNIT_TYPES) {
+    const inp = document.getElementById(`sortieQtyInput_${u.id}`);
+    if (inp) inp.value = sortieDraft.troops[u.id] || 0;
+  }
+  const cInp = document.getElementById('sortieQtyInput_citizen_militia');
+  if (cInp) cInp.value = sortieDraft.troops.citizen_militia || 0;
+  updateSortieDraftSummary();
+}
+
+function updateSortieDraftSummary() {
+  let totalSoldiers = 0;
+  for (const u of UNIT_TYPES) {
+    totalSoldiers += sortieDraft.troops[u.id] || 0;
+  }
+  const citizenCnt = sortieDraft.troops.citizen_militia || 0;
+  totalSoldiers += citizenCnt;
+
+  const power = calculateArmyPower(sortieDraft.troops, sortieDraft.leaderId || '', true) + citizenCnt * 15;
+  const foodNeed = totalSoldiers * 2;
+  const gunners = sortieDraft.troops.gunner || 0;
+  const ammoNeed = gunners > 0 ? Math.max(1, Math.ceil(gunners * 0.5)) : 0;
+  const powderStock = Math.floor(GameState.stock.gunpowder || 0);
+
+  const summaryEl = document.getElementById('sortieSummaryBox');
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      已選出戰兵力：<strong>${totalSoldiers}</strong> 人 ｜ 預計野戰戰力：<strong style="color:#8ee0b8;">${power}</strong> 點 ｜ 隨軍口糧預扣：<strong style="color:#ffd08a;">${foodNeed}</strong> 單位
+      ${gunners > 0 ? ` ｜ 火藥需求：<strong style="color:${powderStock >= ammoNeed ? '#8ee0b8' : '#ffb3b3'};">${ammoNeed}/${powderStock}</strong>` : ''}
+    `;
+  }
+  const launchBtn = document.getElementById('btnLaunchSortie');
+  if (launchBtn) {
+    launchBtn.disabled = totalSoldiers <= 0 || power <= 0;
+  }
+}
+
 function openRaidDecisionModal() {
   const r = GameState.incomingRaid;
   if (!r) return;
+  initSortieDraft('all');
   const { wartime } = getDefenseValues();
-  const armyPower = calculateArmyPower(GameState.troops, '', true);
+  const inVillageGens = GameState.generals.filter(g => g.status === 'idle');
+  const genOpts = `<option value="">-- 預設沿用演武整軍令主將 --</option>` + inVillageGens.map(g =>
+    `<option value="${g.id}" ${sortieDraft.leaderId === g.id ? 'selected' : ''}>${g.name}（武略${g.stats.martial}｜${g.specialty.name}${g.specialty.label}）</option>`
+  ).join('');
+
+  const unitRows = UNIT_TYPES.map(u => {
+    const avail = GameState.troops[u.id] || 0;
+    const cur = sortieDraft.troops[u.id] || 0;
+    return `
+      <tr>
+        <td><strong>${u.name}</strong><div class="text-muted" style="font-size:11px;">${u.desc}</div></td>
+        <td>攻${u.atk} / 距${u.range} / 速${u.speed}</td>
+        <td><strong>${avail}</strong> 人</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button class="btn-sm" ${avail <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('${u.id}', -1)">-</button>
+            <input type="number" id="sortieQtyInput_${u.id}" min="0" max="${avail}" value="${cur}" ${avail <= 0 ? 'disabled' : ''} style="width:62px;padding:2px 5px;"
+              onchange="setSortieUnitQty('${u.id}', this.value)" />
+            <button class="btn-sm btn-jade" ${avail <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('${u.id}', 1)">+</button>
+            <button class="btn-sm" ${avail <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('${u.id}', ${avail})">全派</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const idleCitizen = Math.max(0, getIdleVillagers());
+  const citizenRow = `
+    <tr>
+      <td><strong>上牆民壯（臨時徵召）</strong><div class="text-muted" style="font-size:11px;">徵召閒置村民隨軍助陣（不佔軍械編制）</div></td>
+      <td>攻15 / 距1 / 速1.0</td>
+      <td><strong>${idleCitizen}</strong> 人</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="btn-sm" ${idleCitizen <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('citizen_militia', -1)">-</button>
+          <input type="number" id="sortieQtyInput_citizen_militia" min="0" max="${idleCitizen}" value="0" ${idleCitizen <= 0 ? 'disabled' : ''} style="width:62px;padding:2px 5px;"
+            onchange="setSortieUnitQty('citizen_militia', this.value)" />
+          <button class="btn-sm btn-jade" ${idleCitizen <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('citizen_militia', 1)">+</button>
+          <button class="btn-sm" ${idleCitizen <= 0 ? 'disabled' : ''} onclick="adjustSortieUnitQty('citizen_militia', ${idleCitizen})">全派</button>
+        </div>
+      </td>
+    </tr>
+  `;
+
   openModal(
-    '🚨 軍情烽火台 · 流寇來襲決斷',
+    '🚨 軍情烽火台 · 流寇來襲決斷與出城點兵',
     `
       <div class="card-item" style="border-color:var(--crimson-bright);background:var(--crimson-soft);">
-        <div class="card-head"><span>敵情：${r.name}</span><span class="badge crimson">預計 ${r.daysLeft} 日後抵達</span></div>
-        <div>敵軍預估戰力：<strong>${r.power}</strong> 點 ｜ 我方野戰軍力：<strong>${armyPower}</strong> 點 ｜ 戰時總城防：<strong>${wartime}</strong> 點</div>
-        <p class="text-dim">支持兩階段守村：選擇「出城迎敵」可提前野戰削弱或全殲敵軍；若未全殲，殘寇將繼續逼近進行二次守城。</p>
+        <div class="card-head"><span>敵情：${r.name}</span><span class="badge crimson">預計 ${r.daysLeft} 日後抵達村牆</span></div>
+        <div>敵軍預估戰力：<strong>${r.power}</strong> 點 ｜ 村莊戰時總城防：<strong>${wartime}</strong> 點</div>
+        <p class="text-dim">支持兩階段守村：於下方勾選欲出城的兵種與人數，選擇「依此編制出城迎敵」可提前野戰削弱或全殲敵軍；未派出的兵力留守村牆，若未全殲敵軍則銜接第二階段守城戰。</p>
+      </div>
+
+      <div class="card-item" style="background:var(--ink-deep);">
+        <div class="card-head">
+          <span>⚔ 自訂出城迎敵編制（選擇出兵種類與人數）</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button class="btn-sm btn-jade" onclick="setSortiePreset('all')">全軍出擊</button>
+            <button class="btn-sm btn-amber" onclick="setSortiePreset('expedition')">沿用點將台配置</button>
+            <button class="btn-sm" onclick="setSortiePreset('none')">全部清零</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="text-dim">迎敵主將：</span>
+            <select onchange="sortieDraft.leaderId=this.value; updateSortieDraftSummary();">${genOpts}</select>
+          </div>
+          <div id="sortieSummaryBox" class="text-min">計算中...</div>
+        </div>
+        <div style="max-height:260px;overflow-y:auto;">
+          <table class="ink-table">
+            <thead>
+              <tr><th>兵種名稱</th><th>四維屬性</th><th>在編可用</th><th>派出迎敵人數</th></tr>
+            </thead>
+            <tbody>${unitRows}${citizenRow}</tbody>
+          </table>
+        </div>
       </div>
     `,
     `
-      <button onclick="closeModal(); switchHub('military');">⚔ 前往兵馬司整軍</button>
-      <button class="btn-crimson" onclick="executeSortieIntercept()">🐎 立即出城迎敵</button>
+      <button onclick="closeModal(); switchHub('military');">🛡 前往兵馬司整軍</button>
+      <button class="btn-crimson" id="btnLaunchSortie" onclick="executeSortieIntercept()">🐎 依此編制出城迎敵</button>
     `
   );
+  updateSortieDraftSummary();
 }
 
 // ============================================================================
@@ -4224,16 +4568,76 @@ function startTechResearch(techId) {
   updateAllUI();
 }
 
-// 八、兵馬司
+// ============================================================================
+// 八、兵馬司（含 6.1 解法 1：【出征點將台】自選兵種與留守兵力真實分離）
+// ============================================================================
+function syncExpeditionDraftBounds() {
+  for (const u of UNIT_TYPES) {
+    const avail = GameState.troops[u.id] || 0;
+    const cur = expeditionDraft.troops[u.id] || 0;
+    if (cur > avail) expeditionDraft.troops[u.id] = avail;
+  }
+  const maxCitizen = Math.max(0, getIdleVillagers());
+  if ((expeditionDraft.troops.citizen_militia || 0) > maxCitizen) {
+    expeditionDraft.troops.citizen_militia = maxCitizen;
+  }
+}
+
+function setExpeditionUnitQty(unitId, rawVal) {
+  const maxAvail = unitId === 'citizen_militia' ? Math.max(0, getIdleVillagers()) : (GameState.troops[unitId] || 0);
+  expeditionDraft.troops[unitId] = Math.max(0, Math.min(maxAvail, Math.floor(Number(rawVal) || 0)));
+  renderHubPanel();
+}
+
+function adjustExpeditionUnitQty(unitId, delta) {
+  const maxAvail = unitId === 'citizen_militia' ? Math.max(0, getIdleVillagers()) : (GameState.troops[unitId] || 0);
+  const cur = expeditionDraft.troops[unitId] || 0;
+  expeditionDraft.troops[unitId] = Math.max(0, Math.min(maxAvail, cur + delta));
+  renderHubPanel();
+}
+
+function setExpeditionPreset(selectAll) {
+  for (const u of UNIT_TYPES) {
+    expeditionDraft.troops[u.id] = selectAll ? (GameState.troops[u.id] || 0) : 0;
+  }
+  expeditionDraft.troops.citizen_militia = 0;
+  renderHubPanel();
+}
+
+function getExpeditionDraftStats() {
+  syncExpeditionDraftBounds();
+  let selectedTotal = 0;
+  let garrisonTotal = 0;
+  for (const u of UNIT_TYPES) {
+    const inVillage = GameState.troops[u.id] || 0;
+    const sel = expeditionDraft.troops[u.id] || 0;
+    selectedTotal += sel;
+    garrisonTotal += Math.max(0, inVillage - sel);
+  }
+  const citizenSel = expeditionDraft.troops.citizen_militia || 0;
+  selectedTotal += citizenSel;
+
+  const leaderId = document.getElementById('expLeaderSel')?.value || '';
+  const estPower = calculateArmyPower(expeditionDraft.troops, leaderId, true) + citizenSel * 15;
+  const foodNeed = selectedTotal * 3;
+  const gunners = expeditionDraft.troops.gunner || 0;
+  const ammoNeed = gunners > 0 ? Math.max(1, Math.ceil(gunners * 0.5)) : 0;
+
+  return { selectedTotal, garrisonTotal, citizenSel, estPower, foodNeed, gunners, ammoNeed };
+}
+
 function renderMilitaryHub() {
+  syncExpeditionDraftBounds();
   const idle = getIdleVillagers();
   const { peacetime, wartime } = getDefenseValues();
   const armyPower = calculateArmyPower(GameState.troops, '', true);
   const inVillageGens = GameState.generals.filter(g => g.status === 'idle');
   const gunPowderCount = Math.floor(GameState.stock.gunpowder || 0);
+  const expSnap = GameState.activeExpedition?.troopsSnapshot || {};
 
   const unitCards = UNIT_TYPES.map(u => {
     const cnt = GameState.troops[u.id] || 0;
+    const awayCnt = expSnap[u.id] || 0;
     const reqs = Object.entries(u.reqItems);
     const reqStr = reqs.length === 0
       ? '無需軍械裝備（直接編成）'
@@ -4248,7 +4652,10 @@ function renderMilitaryHub() {
       <div class="card-item">
         <div class="card-head">
           <span>${u.name}</span>
-          <span class="badge crimson">在編 ${cnt} 人</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${awayCnt > 0 ? `<span class="badge amber">外征中 ${awayCnt} 人</span>` : ''}
+            <span class="badge crimson">在村 ${cnt} 人</span>
+          </div>
         </div>
         <div class="text-min">攻堅 <strong>${u.atk}</strong> ｜ 守城 <strong>${u.def}</strong> ｜ 射程 <strong>${u.range}</strong> ｜ 攻速 <strong>${u.speed}</strong> ｜ 範圍 <strong>${u.aoe}</strong> ｜ 日糧 <strong>${u.food}</strong></div>
         <div class="text-dim">裝備需求：${reqStr}</div>
@@ -4267,8 +4674,50 @@ function renderMilitaryHub() {
     `<option value="${g.id}">${g.name}（武略${g.stats.martial}｜${g.specialty.name}${g.specialty.label}）</option>`
   ).join('');
 
+  // 解法 1：【出征點將台】自選兵種與留守兵力真實分離
+  const expStats = getExpeditionDraftStats();
+  const rallyRows = UNIT_TYPES.map(u => {
+    const avail = GameState.troops[u.id] || 0;
+    const sel = expeditionDraft.troops[u.id] || 0;
+    const stay = Math.max(0, avail - sel);
+    return `
+      <tr>
+        <td><strong>${u.name}</strong> <span class="text-muted">(攻${u.atk}/距${u.range})</span></td>
+        <td><strong>${avail}</strong> 人</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button class="btn-sm" ${avail <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('${u.id}', -1)">-</button>
+            <input type="number" min="0" max="${avail}" value="${sel}" ${avail <= 0 ? 'disabled' : ''} style="width:60px;padding:2px 4px;"
+              onchange="setExpeditionUnitQty('${u.id}', this.value)" />
+            <button class="btn-sm btn-jade" ${avail <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('${u.id}', 1)">+</button>
+            <button class="btn-sm" ${avail <= 0 ? 'disabled' : ''} onclick="setExpeditionUnitQty('${u.id}', ${avail})">全派</button>
+          </div>
+        </td>
+        <td style="color:#8ee0b8;">留守 <strong>${stay}</strong> 人</td>
+      </tr>
+    `;
+  }).join('');
+
+  const rallyCitizenRow = `
+    <tr>
+      <td><strong>上牆民壯（臨時徵召隨軍）</strong> <span class="text-muted">(攻15/距1)</span></td>
+      <td><strong>${idle}</strong> 人</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="btn-sm" ${idle <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('citizen_militia', -1)">-</button>
+          <input type="number" min="0" max="${idle}" value="${expStats.citizenSel}" ${idle <= 0 ? 'disabled' : ''} style="width:60px;padding:2px 4px;"
+            onchange="setExpeditionUnitQty('citizen_militia', this.value)" />
+          <button class="btn-sm btn-jade" ${idle <= 0 ? 'disabled' : ''} onclick="adjustExpeditionUnitQty('citizen_militia', 1)">+</button>
+          <button class="btn-sm" ${idle <= 0 ? 'disabled' : ''} onclick="setExpeditionUnitQty('citizen_militia', ${idle})">全派</button>
+        </div>
+      </td>
+      <td style="color:#8ee0b8;">在村 <strong>${Math.max(0, idle - expStats.citizenSel)}</strong> 人</td>
+    </tr>
+  `;
+
   const campCards = BANDIT_CAMPS.map(c => {
     const cleared = GameState.clearedCamps.includes(c.id);
+    const cannotLaunch = GameState.activeExpedition || expStats.selectedTotal <= 0 || expStats.estPower <= 0;
     return `
       <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;opacity:${cleared ? 0.55 : 1};">
         <div>
@@ -4277,7 +4726,7 @@ function renderMilitaryHub() {
         </div>
         ${cleared
           ? '<span class="badge">✔ 已剿滅消失</span>'
-          : `<button class="btn-crimson" ${GameState.activeExpedition || getTotalTroopsCount() <= 0 ? 'disabled' : ''} onclick="launchExpedition('${c.id}')">⚔ 率軍出征</button>`}
+          : `<button class="btn-crimson" ${cannotLaunch ? 'disabled' : ''} onclick="launchExpedition('${c.id}')">⚔ 率軍出征（${expStats.selectedTotal}人）</button>`}
       </div>
     `;
   }).join('');
@@ -4285,9 +4734,9 @@ function renderMilitaryHub() {
   return `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="panel-head">
-        <span>八、兵馬司 · 七大兵種直接編成、校場練兵與全戰役戰報</span>
+        <span>八、兵馬司 · 七大兵種編成、出征點將台與射程戰報</span>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="badge amber">野戰軍力 ${armyPower} ｜ 戰時城防 ${wartime} ｜ 火藥 ${gunPowderCount}</span>
+          <span class="badge amber">在村野戰力 ${armyPower} ｜ 留守戰時城防 ${wartime} ｜ 火藥 ${gunPowderCount}</span>
           <button class="btn-sm btn-crimson" onclick="openBattleHistoryModal()">📜 歷次作戰戰報 (${(GameState.battleReports || []).length})</button>
         </div>
       </div>
@@ -4296,7 +4745,7 @@ function renderMilitaryHub() {
         <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;">
           <div>
             <strong>🛡 村牆巡防府兵（+30城防/人）</strong>
-            <div class="text-dim">平時城防 ${peacetime}（含上牆民壯 +15/人）</div>
+            <div class="text-dim">平時城防 ${peacetime}（含留守府兵與上牆民壯）</div>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
             <button class="btn-sm" ${GameState.wallGuards <= 0 ? 'disabled' : ''} onclick="adjustWallGuards(-1)">-</button>
@@ -4327,16 +4776,42 @@ function renderMilitaryHub() {
 
       <div class="array-grid-2">${unitCards}</div>
 
+      <!-- 解法 1：兵馬司【出征點將台】自選兵種與留守兵力真實分離 -->
+      <div class="card-item" style="border-color:var(--amber);background:var(--ink-deep);">
+        <div class="card-head">
+          <span style="color:var(--amber);">🚩 出征點將台 · 出征兵力編組配置（留守兵力真實分離）</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn-sm btn-jade" onclick="setExpeditionPreset(true)">全選在編部隊</button>
+            <button class="btn-sm" onclick="setExpeditionPreset(false)">清空配置</button>
+          </div>
+        </div>
+        <div class="text-dim">率軍出征時僅扣除下方勾選的出征人數，未派出部隊留守村牆；遠征期間若遇流寇來襲，僅由留守部隊＋上牆民壯守城。</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="text-dim">出征主將：</span>
+            <select id="expLeaderSel" onchange="renderHubPanel()">${genOpts}</select>
+          </div>
+          <div class="text-min">
+            出征總兵力：<strong>${expStats.selectedTotal}</strong> 人 ｜ 預估攻堅戰力：<strong style="color:#8ee0b8;">${expStats.estPower}</strong> 點 ｜ 隨軍糧草：<strong style="color:#ffd08a;">${expStats.foodNeed}</strong> 單位 ｜ 留守常備軍：<strong>${expStats.garrisonTotal}</strong> 人
+            ${expStats.gunners > 0 ? ` ｜ 火藥需求：<strong>${expStats.ammoNeed}/${gunPowderCount}</strong>` : ''}
+          </div>
+        </div>
+        <div style="max-height:220px;overflow-y:auto;">
+          <table class="ink-table">
+            <thead>
+              <tr><th>可調動兵種</th><th>在村可調動</th><th>本次出征人數</th><th>留守狀態</th></tr>
+            </thead>
+            <tbody>${rallyRows}${rallyCitizenRow}</tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card-item" style="background:var(--ink-deep);">
         <div class="card-head">
           <span>🏴 周邊匪窩與主動剿匪（限剿 1 次消失｜剋制 +30% / 被剋 -20%）</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="text-dim">出征主將：</span>
-            <select id="expLeaderSel">${genOpts}</select>
-          </div>
         </div>
         ${GameState.activeExpedition
-          ? `<div class="badge amber" style="padding:6px;">⚔ 大軍正在征討「${GameState.activeExpedition.name}」，剩餘 ${Math.ceil(GameState.activeExpedition.daysLeft)} 日凱旋！</div>`
+          ? `<div class="badge amber" style="padding:6px;">⚔ 大軍（${getExpeditionSoldiersCount()}人）正在征討「${GameState.activeExpedition.name}」，剩餘 ${Math.ceil(GameState.activeExpedition.daysLeft)} 日凱旋！</div>`
           : campCards}
       </div>
     </div>
@@ -4385,19 +4860,51 @@ function disbandTroop(unitId) {
   updateAllUI();
 }
 
+// 率軍出征：僅扣除點將台勾選的出征人數，未派出部隊留守村牆（解法 1）
 function launchExpedition(campId) {
-  if (GameState.activeExpedition || getTotalTroopsCount() <= 0) return;
+  if (GameState.activeExpedition) return;
   const camp = BANDIT_CAMPS.find(c => c.id === campId);
   if (!camp) return;
 
-  const totalSoldiers = getTotalTroopsCount();
-  const marchFoodNeed = totalSoldiers * 3;
+  syncExpeditionDraftBounds();
+  const troopsSnapshot = {};
+  let totalSelected = 0;
+  for (const u of UNIT_TYPES) {
+    const sel = expeditionDraft.troops[u.id] || 0;
+    troopsSnapshot[u.id] = sel;
+    totalSelected += sel;
+  }
+  const citizenSel = expeditionDraft.troops.citizen_militia || 0;
+  totalSelected += citizenSel;
+
+  if (totalSelected <= 0) {
+    showToast('請先於【出征點將台】勾選至少 1 名出征士卒！');
+    return;
+  }
+
+  const leaderId = document.getElementById('expLeaderSel')?.value || '';
+  const estPower = calculateArmyPower(troopsSnapshot, leaderId, true) + citizenSel * 15;
+  if (estPower <= 0) {
+    showToast('所選遠征部隊無有效戰力（若僅派神機火器營，請確認村庫尚有火藥）！');
+    return;
+  }
+
+  const marchFoodNeed = totalSelected * 3;
   if (!consumeFood(marchFoodNeed)) {
     showToast(`隨軍出發糧草不足（需 ${marchFoodNeed} 單位糧食／鮮肉）！`);
     return;
   }
 
-  const leaderId = document.getElementById('expLeaderSel')?.value || '';
+  // 真實扣除勾選的出征兵力，留守兵力保留於 GameState.troops
+  for (const u of UNIT_TYPES) {
+    const sel = troopsSnapshot[u.id] || 0;
+    if (sel > 0) {
+      GameState.troops[u.id] = Math.max(0, (GameState.troops[u.id] || 0) - sel);
+      expeditionDraft.troops[u.id] = 0;
+    }
+  }
+  expeditionDraft.troops.citizen_militia = 0;
+
   if (leaderId) {
     const g = getGeneralById(leaderId);
     if (g) g.status = 'away_expedition';
@@ -4408,9 +4915,10 @@ function launchExpedition(campId) {
     daysLeft: camp.days,
     leaderId,
     marchFoodSpent: marchFoodNeed,
-    troopsSnapshot: { ...GameState.troops }
+    troopsSnapshot,
+    citizenMilitiaCount: citizenSel
   };
-  addLog(`【點將出征】大軍開拔清剿「${camp.name}」（隨軍耗糧 ${marchFoodNeed} 單位），預計往返 ${camp.days} 日！`, 'warn');
+  addLog(`【點將出征】點選 ${totalSelected} 名將士開拔清剿「${camp.name}」（隨軍耗糧 ${marchFoodNeed} 單位，留守常備軍 ${getTotalTroopsCount()} 人），預計往返 ${camp.days} 日！`, 'warn');
   AudioFX.play('alert');
   updateAllUI();
 }
@@ -4622,7 +5130,7 @@ document.addEventListener('keydown', (e) => {
 // ============================================================================
 // 存讀檔、治村典籍與自動化單元測試
 // ============================================================================
-const SAVE_KEY = 'shanhece_v1_4_0_20261128_';
+const SAVE_KEY = 'shanhece_v1_5_1_20261128_';
 
 function autoSave() {
   try { localStorage.setItem(SAVE_KEY + 'auto', JSON.stringify(GameState)); } catch (e) {}
@@ -4723,12 +5231,12 @@ function openRestartModal() {
 
 function openGuideModal() {
   openModal(
-    '📜 《山河策》治村典籍速查 (v1.4.0-20261128)',
+    '📜 《山河策》治村典籍速查 (v1.5.1-20261128)',
     `
-      <div class="card-item"><strong>1. 曆法、三級貨幣與 21 大類倉儲：</strong><div class="text-dim">1 年 120 天（四季各 30 天，最後 30 天為冬季）。1,000 文 = 1 銀兩、1,000 銀兩 = 1 黃金（納入第 21 大類貨幣）。日常口糧優先消耗鮮肉（0.5 抵 1 糧）。</div></div>
-      <div class="card-item"><strong>2. 格物院 T1～T10 五大科技樹（50 項典籍）：</strong><div class="text-dim">分為「格物本院、農牧醫政、百工巧藝、商貿通匯、軍武兵法」5 大分支 × 10 階，同分支需依序完成前一階方可立項研析；軍武兵法戰力採階梯連乘公式（最高約 2.16 倍）。</div></div>
-      <div class="card-item"><strong>3. 開局耕地與無上限擴張：</strong><div class="text-dim">開局 5 畝田固定為 3 稻（綠色）：1 麻（黃色）：1 藥（藍色）。將領與人口上限皆無硬性上限（每間民房 +4 床位），所有建築建造數量皆無上限。</div></div>
-      <div class="card-item"><strong>4. 全作戰詳細戰報與快捷鍵：</strong><div class="text-dim">守城、出城迎敵與主動剿匪皆生成完整 6 步戰報。空白鍵（Space）切換暫停／常速，Enter（含數字小鍵盤）推進 1 日；連點左上角「山河策」3 下可啟用開發者測試模式。</div></div>
+      <div class="card-item"><strong>1. 出征點將台與留守分離：</strong><div class="text-dim">於【兵馬司】可自選各兵種出征人數，率軍出征時僅扣除勾選兵員，未派出部隊留守村牆；遠征期間若遇流寇來襲，僅由留守部隊＋上牆民壯守城，凱旋後生還兵員自動歸建回村。</div></div>
+      <div class="card-item"><strong>2. 嚴格射程門檻逐回合戰報：</strong><div class="text-dim">接戰距離從 10 單位逐回合推進 1 單位，僅當「兵種射程 ≥ 當前距離」時該兵種才會開火輸出（未達射程僅推進、傷害為 0），每回合戰報皆詳列開火與推進兵種。</div></div>
+      <div class="card-item"><strong>3. 格物院 T1～T10 五大科技樹（50 項典籍）：</strong><div class="text-dim">分為「格物本院、農牧醫政、百工巧藝、商貿通匯、軍武兵法」5 大分支 × 10 階，同分支需依序完成前一階方可立項研析；軍武兵法戰力採階梯連乘公式（最高約 2.16 倍）。</div></div>
+      <div class="card-item"><strong>4. 操作快捷鍵與開發者測試：</strong><div class="text-dim">空白鍵（Space）切換暫停／常速，Enter（含數字小鍵盤）推進 1 日；連點左上角「山河策」3 下可啟用開發者測試模式。</div></div>
     `
   );
 }
@@ -4775,12 +5283,12 @@ function openSelfTestModal() {
       <span class="text-dim">${r.detail}</span>
     </div>
   `).join('');
-  openModal('🔍 自動化單元測試與規格核對報告 (v1.4.0)', html);
+  openModal('🔍 自動化單元測試與規格核對報告 (v1.5.1)', html);
 }
 
 window.onload = function () {
   try {
-    const saved = localStorage.getItem(SAVE_KEY + 'auto');
+    const saved = localStorage.getItem(SAVE_KEY + 'auto') || localStorage.getItem('shanhece_v1_4_0_20261128_auto');
     if (saved) {
       const parsed = JSON.parse(saved);
       const fresh = createInitialState();
