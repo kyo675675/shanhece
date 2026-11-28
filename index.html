@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《山河策：古風村落經營與征伐》v1.0.0-20261125</title>
+  <title>《山河策：古風村落經營與征伐》v1.4.0-20261128</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
-       1.2 黑紅水墨主題色票變數與 1.3 全局版面／流體字級規範 (v1.0.0-20261125)
+       2.1 黑紅水墨主題色票變數與 2.2 全局版面／流體字級規範 (v1.4.0-20261128)
        ========================================================================== */
     :root {
       --ink-void: #0d0b0a;
@@ -36,11 +36,7 @@
       --fs-hero: clamp(18px, 1.15vw, 22px);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100vw;
@@ -57,7 +53,6 @@
       user-select: none;
     }
 
-    /* 外層單屏全覽容器（1920x1080 基準，<=1180px 自動流式捲動） */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -76,7 +71,7 @@
       }
     }
 
-    /* 1.4-1 頂部「軍情烽火台列」(.beacon-header) */
+    /* 2.3-1 頂部「軍情烽火台列」(.beacon-header) */
     .beacon-header {
       min-height: 76px;
       padding: 8px 12px;
@@ -109,7 +104,11 @@
       font-weight: 900;
       letter-spacing: 2px;
       box-shadow: 0 0 10px rgba(201, 34, 34, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease;
     }
+
+    .seal-stamp:active { transform: scale(0.95); }
 
     .hero-sub {
       font-size: var(--fs-title);
@@ -145,9 +144,7 @@
       white-space: nowrap;
     }
 
-    .stat-capsule strong {
-      color: var(--amber);
-    }
+    .stat-capsule strong { color: var(--amber); }
 
     .beacon-status-box {
       background: var(--jade-soft);
@@ -196,7 +193,6 @@
       flex-wrap: wrap;
     }
 
-    /* 通用水墨按鈕規範 */
     button {
       font-family: inherit;
       font-size: var(--fs-btn);
@@ -215,10 +211,7 @@
       background: #3a322b;
     }
 
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
     button.btn-crimson {
       background: var(--crimson);
@@ -226,10 +219,7 @@
       color: #fff;
       font-weight: 700;
     }
-
-    button.btn-crimson:hover:not(:disabled) {
-      background: var(--crimson-bright);
-    }
+    button.btn-crimson:hover:not(:disabled) { background: var(--crimson-bright); }
 
     button.btn-jade {
       background: var(--jade);
@@ -237,10 +227,7 @@
       color: #fff;
       font-weight: 700;
     }
-
-    button.btn-jade:hover:not(:disabled) {
-      background: #47a37a;
-    }
+    button.btn-jade:hover:not(:disabled) { background: #47a37a; }
 
     button.btn-amber {
       background: #9e621b;
@@ -249,12 +236,24 @@
       font-weight: 700;
     }
 
-    button.btn-sm {
-      font-size: var(--fs-min);
-      padding: 3px 7px;
-    }
+    button.btn-sm { font-size: var(--fs-min); padding: 3px 7px; }
 
-    /* 1.4-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) */
+    /* 2.5 開發者測試模式快捷橫條 */
+    .dev-toolbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 5px 10px;
+      background: linear-gradient(90deg, rgba(201, 34, 34, 0.28), rgba(217, 138, 43, 0.22));
+      border: 1.5px solid var(--amber);
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .dev-toolbar.open { display: flex; }
+
+    /* 2.3-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) */
     .top-warehouse-bar {
       background: var(--ink-panel);
       border: 1.5px solid var(--line-strong);
@@ -282,9 +281,7 @@
     }
 
     @media (max-width: 1180px) {
-      .wh-grid-21 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+      .wh-grid-21 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     .wh-chip {
@@ -302,28 +299,10 @@
       overflow: hidden;
     }
 
-    .wh-chip:hover {
-      border-color: var(--amber);
-      background: var(--ink-elevated);
-    }
-
-    .wh-chip.active {
-      background: var(--crimson-soft);
-      border-color: var(--crimson-bright);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .wh-chip.currency-chip {
-      border-color: var(--amber);
-      background: var(--amber-soft);
-    }
-
-    .wh-chip-val {
-      color: var(--amber);
-      font-weight: 700;
-      margin-left: 4px;
-    }
+    .wh-chip:hover { border-color: var(--amber); background: var(--ink-elevated); }
+    .wh-chip.active { background: var(--crimson-soft); border-color: var(--crimson-bright); color: #fff; font-weight: 700; }
+    .wh-chip.currency-chip { border-color: var(--amber); background: var(--amber-soft); }
+    .wh-chip-val { color: var(--amber); font-weight: 700; margin-left: 4px; }
 
     .top-cat-drawer {
       margin-top: 6px;
@@ -333,14 +312,11 @@
       border-radius: 3px;
       display: none;
     }
-
-    .top-cat-drawer.open {
-      display: block;
-    }
+    .top-cat-drawer.open { display: block; }
 
     .drawer-items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 5px;
       margin-top: 5px;
     }
@@ -356,7 +332,7 @@
       font-size: var(--fs-min);
     }
 
-    /* 1.3 主工作區左右雙欄分割 */
+    /* 2.2 主工作區左右雙欄分割 */
     .main-workspace {
       display: grid;
       grid-template-columns: minmax(340px, 25vw) 1fr;
@@ -366,9 +342,7 @@
     }
 
     @media (max-width: 1180px) {
-      .main-workspace {
-        grid-template-columns: 1fr;
-      }
+      .main-workspace { grid-template-columns: 1fr; }
     }
 
     .left-column {
@@ -399,9 +373,11 @@
       font-weight: 700;
       color: var(--paper-ink);
       flex-shrink: 0;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    /* 1.4-3 左側山河實景畫布 */
+    /* 2.3-3 左側山河實景畫布 */
     .canvas-box {
       width: 100%;
       height: clamp(290px, 36vh, 390px);
@@ -412,11 +388,7 @@
       flex-shrink: 0;
     }
 
-    canvas#villageCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    canvas#villageCanvas { width: 100%; height: 100%; display: block; }
 
     .mini-status-row {
       display: grid;
@@ -438,24 +410,11 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    .mini-status-cell strong {
-      color: var(--paper-ink);
-    }
+    .mini-status-cell strong { color: var(--paper-ink); }
 
     /* 左側竹簡政務動態（最新5則空間） */
-    .log-panel {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .log-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .log-panel { flex: 1; min-height: 0; }
+    .log-feed { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex: 1; }
 
     .log-entry {
       padding: 4px 7px;
@@ -466,18 +425,12 @@
       color: var(--paper-ink);
       line-height: 1.35;
     }
-
     .log-entry.good { border-left-color: var(--jade); background: var(--jade-soft); }
     .log-entry.warn { border-left-color: var(--amber); background: var(--amber-soft); }
     .log-entry.danger { border-left-color: var(--crimson-bright); background: var(--crimson-soft); }
 
     /* 右側八大施政中樞 */
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-height: 0;
-    }
+    .right-column { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 
     .hub-nav {
       display: flex;
@@ -506,14 +459,8 @@
       box-shadow: 0 0 8px rgba(201, 34, 34, 0.45);
     }
 
-    .hub-content-panel {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 8px 10px;
-    }
+    .hub-content-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
 
-    /* 內部卡片、陣列與表單元素 */
     .card-item {
       background: var(--ink-card);
       border: 1px solid var(--line-ink);
@@ -532,30 +479,21 @@
       font-size: var(--fs-title);
       font-weight: 700;
       color: var(--paper-ink);
+      flex-wrap: wrap;
     }
 
     .text-dim { color: var(--paper-dim); font-size: var(--fs-min); }
     .text-muted { color: var(--paper-muted); font-size: var(--fs-min); }
+    .text-min { font-size: var(--fs-min); }
 
-    .array-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .array-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
+    .array-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .array-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 
     @media (max-width: 900px) {
-      .array-grid-3, .array-grid-2 {
-        grid-template-columns: 1fr;
-      }
+      .array-grid-3, .array-grid-2 { grid-template-columns: 1fr; }
     }
 
-    /* 6.6 橫向左右累加施工隊列 */
+    /* 橫向左右累加施工隊列 */
     .queue-horizontal {
       display: flex;
       flex-direction: row;
@@ -591,11 +529,7 @@
       border-radius: 3px;
       padding: 4px 7px;
     }
-
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--amber);
-    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--amber); }
 
     .badge {
       display: inline-block;
@@ -607,7 +541,6 @@
       background: var(--ink-elevated);
       color: var(--paper-dim);
     }
-
     .badge.jade { background: var(--jade-soft); border-color: var(--jade); color: #8ee0b8; }
     .badge.crimson { background: var(--crimson-soft); border-color: var(--crimson-bright); color: #ffb3b3; }
     .badge.amber { background: var(--amber-soft); border-color: var(--amber); color: #ffd08a; }
@@ -620,17 +553,11 @@
       border-radius: 3px;
       overflow: hidden;
     }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: var(--jade);
-      transition: width 0.2s ease;
-    }
-
+    .progress-bar-fill { height: 100%; background: var(--jade); transition: width 0.2s ease; }
     .progress-bar-fill.amber { background: var(--amber); }
     .progress-bar-fill.crimson { background: var(--crimson); }
 
-    /* 彈窗系統與 6.5 2倍大左右雙欄貨單視窗 (.manifest-2x) */
+    /* 彈窗與 2 倍大左右雙欄貨單視窗 (.manifest-2x) */
     .modal-mask {
       position: fixed;
       inset: 0;
@@ -641,10 +568,7 @@
       z-index: 100;
       padding: 12px;
     }
-
-    .modal-mask.open {
-      display: flex;
-    }
+    .modal-mask.open { display: flex; }
 
     .modal-dialog {
       width: min(760px, 95vw);
@@ -695,12 +619,7 @@
       gap: 8px;
     }
 
-    table.ink-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--fs-min);
-    }
-
+    table.ink-table { width: 100%; border-collapse: collapse; font-size: var(--fs-min); }
     table.ink-table th {
       position: sticky;
       top: 0;
@@ -710,16 +629,8 @@
       border-bottom: 1px solid var(--line-strong);
       text-align: left;
     }
-
-    table.ink-table td {
-      padding: 4px 6px;
-      border-bottom: 1px solid var(--line-ink);
-      color: var(--paper-ink);
-    }
-
-    table.ink-table tr:hover td {
-      background: rgba(255, 255, 255, 0.03);
-    }
+    table.ink-table td { padding: 4px 6px; border-bottom: 1px solid var(--line-ink); color: var(--paper-ink); }
+    table.ink-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
 
     .toast-stack {
       position: fixed;
@@ -750,14 +661,14 @@
 </head>
 <body>
 <div class="app-shell">
-  <!-- 1.4-1 頂部「軍情烽火台列」(.beacon-header) -->
+  <!-- 2.3-1 頂部「軍情烽火台列」(.beacon-header) -->
   <header class="beacon-header">
     <div class="brand-cluster">
-      <span class="seal-stamp">山河策</span>
+      <span class="seal-stamp" id="sealStampTrigger" title="清溪村印信（連點三下開啟開發者測試模式）" onclick="handleSealClick()">山河策</span>
       <div>
         <div class="hero-sub">清溪村・古風經營與征伐</div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
-          <span class="ver-tag">v1.0.0-20261125</span>
+          <span class="ver-tag">v1.4.0-20261128</span>
           <span id="selfTestBadge" class="ver-tag" style="cursor:pointer;color:#8ee0b8;border-color:var(--jade);" onclick="openSelfTestModal()">✔ 系統自檢通過</span>
         </div>
       </div>
@@ -773,8 +684,8 @@
 
     <div class="controls-cluster">
       <button id="btnSpd0" class="btn-crimson" onclick="setGameSpeed(0)">⏸ 暫停 (Space)</button>
-      <button id="btnSpd1" onclick="setGameSpeed(1)">▶ 常速 (1x)</button>
-      <button id="btnSpd2" onclick="setGameSpeed(2)">⏩ 疾行 (2x)</button>
+      <button id="btnSpd1" class="btn-jade" onclick="setGameSpeed(1)">▶ 常速 (1x)</button>
+      <button id="btnSpd2" class="btn-jade" onclick="setGameSpeed(2)">⏩ 疾行 (2x)</button>
       <button class="btn-jade" onclick="advanceOneDay()">⏭ +1日 (Enter)</button>
       <button onclick="openSaveModal()">💾 存讀檔</button>
       <button onclick="openGuideModal()">📜 典籍</button>
@@ -782,7 +693,22 @@
     </div>
   </header>
 
-  <!-- 1.4-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) -->
+  <!-- 2.5 隱藏開發者測試模式快捷橫條 -->
+  <section class="dev-toolbar" id="devToolbar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="badge crimson">🛠 開發者測試模式已啟用</span>
+      <span class="text-dim">快速測試注入（商品受當前村庫容量上限約束）：</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="btn-sm btn-jade" onclick="devAddAllItems100()">📦 所有商品 +100（不超倉儲上限）</button>
+      <button class="btn-sm btn-amber" onclick="devAddVagrants100()">👥 村口流民 +100</button>
+      <button class="btn-sm btn-crimson" onclick="devAddGenerals10()">🎖 村口在野將領 +10</button>
+      <button class="btn-sm" onclick="devAddCopper()">💰 銅錢 +10萬文</button>
+      <button class="btn-sm" onclick="toggleDevMode(false)">✕ 關閉測試模式</button>
+    </div>
+  </section>
+
+  <!-- 2.3-2 頂部「三行 21 大類摺疊倉庫」(.top-warehouse-bar) -->
   <section class="top-warehouse-bar">
     <div class="wh-top-meta">
       <div>
@@ -798,7 +724,7 @@
     <div class="top-cat-drawer" id="topCatDrawer"></div>
   </section>
 
-  <!-- 1.3 主工作區左右雙欄分割 -->
+  <!-- 2.2 主工作區左右雙欄分割 -->
   <main class="main-workspace">
     <!-- 左側欄位：山河實景 + 竹簡政務動態 -->
     <aside class="left-column">
@@ -844,7 +770,7 @@
   </main>
 </div>
 
-<!-- 通用與 2 倍大雙欄貨單彈窗 -->
+<!-- 通用與 2 倍大左右雙欄貨單彈窗 -->
 <div class="modal-mask" id="modalMask" onclick="if(event.target.id==='modalMask' && modalClosable) closeModal();">
   <div class="modal-dialog" id="modalDialog">
     <div class="modal-top">
@@ -861,7 +787,7 @@
 
 <script>
 /* ============================================================================
-   《山河策：古風村落經營與征伐》完整核心數據與遊戲引擎 (v1.0.0-20261125)
+   《山河策：古風村落經營與征伐》完整核心數據與遊戲引擎 (v1.4.0-20261128)
    ============================================================================ */
 
 const AudioFX = {
@@ -895,7 +821,26 @@ const AudioFX = {
   }
 };
 
-// 21大類定義（3行×7欄，第21類為貨幣）
+// 1.2 三級貨幣精確換算（1,000文 = 1銀兩，1,000銀兩 = 1黃金）
+function splitCurrency(totalCopper) {
+  const safe = Math.max(0, Math.floor(Number(totalCopper) || 0));
+  const gold = Math.floor(safe / 1000000);
+  const remAfterGold = safe % 1000000;
+  const silver = Math.floor(remAfterGold / 1000);
+  const copper = remAfterGold % 1000;
+  return { gold, silver, copper };
+}
+
+function fmtCopper(totalCopper) {
+  const { gold, silver, copper } = splitCurrency(totalCopper);
+  const arr = [];
+  if (gold > 0) arr.push(`${gold}黃金`);
+  if (silver > 0) arr.push(`${silver}銀兩`);
+  if (copper > 0 || arr.length === 0) arr.push(`${copper}文`);
+  return arr.join('');
+}
+
+// 3.2 二十一大類定義（3行×7欄，第21類為貨幣）
 const CATEGORIES_21 = [
   { id: 'food', name: '1. 食品' },
   { id: 'condiment', name: '2. 調味料' },
@@ -923,48 +868,40 @@ const CATEGORIES_21 = [
 const DYE_KEYS = ['sophora', 'gardenia', 'indigo', 'madder'];
 const CLOTH_KEYS = ['hemp_cloth', 'cotton_cloth', 'wool_cloth'];
 
-// 第5章 21大類商品完整設定（對齊定案價格、工坊、天數、任意染料／布料規則）
+// 3.2 二十一大類商品完整設定
 const ITEMS = {
-  // 1. 食品
   rice: { id: 'rice', name: '大米', cat: 'food', price: 2, src: 'native', desc: '稻田自種（120天/畝產75單位）' },
   fresh_meat: { id: 'fresh_meat', name: '鮮肉', cat: 'food', price: 5, src: 'native', desc: '狩獵小隊取得（0.5單位折抵1糧）' },
   rations: { id: 'rations', name: '乾糧', cat: 'food', price: 26, src: 'workshop', workshop: 'food_shop', days: 2, inputs: { rice: 2, sugar: 1 } },
   bacon: { id: 'bacon', name: '臘肉', cat: 'food', price: 24, src: 'workshop', workshop: 'food_shop', days: 4, inputs: { fresh_meat: 2, salt: 1 } },
 
-  // 2. 調味料
   oil: { id: 'oil', name: '油', cat: 'condiment', price: 22, src: 'workshop', workshop: 'food_shop', days: 2, inputs: { hemp: 3 } },
   salt: { id: 'salt', name: '鹽', cat: 'condiment', price: 10, src: 'trade', desc: '僅限貿易取得' },
   sugar: { id: 'sugar', name: '糖', cat: 'condiment', price: 18, src: 'trade', desc: '僅限貿易取得' },
 
-  // 3. 酒類
   rice_wine: { id: 'rice_wine', name: '米酒', cat: 'wine', price: 15, src: 'workshop', workshop: 'food_shop', days: 3, inputs: { rice: 4 } },
   spirits: { id: 'spirits', name: '烈酒', cat: 'wine', price: 50, src: 'workshop', workshop: 'food_shop', days: 6, inputs: { rice_wine: 2, coal: 1 } },
   aged_wine: { id: 'aged_wine', name: '陳年佳釀', cat: 'wine', price: 185, src: 'workshop', workshop: 'food_shop', days: 15, inputs: { spirits: 3, dried_fruit: 1 } },
 
-  // 4. 嗜好品
   dried_fruit: { id: 'dried_fruit', name: '果乾', cat: 'hobby', price: 16, src: 'trade', desc: '僅限貿易取得' },
   tobacco: { id: 'tobacco', name: '菸草', cat: 'hobby', price: 35, src: 'trade', desc: '僅限貿易取得' },
   tea: { id: 'tea', name: '茶葉', cat: 'hobby', price: 60, src: 'trade', desc: '僅限貿易取得' },
 
-  // 5. 醫藥品
   hemostatic: { id: 'hemostatic', name: '止血散', cat: 'medicine', price: 95, src: 'workshop', workshop: 'med_shop', days: 3, inputs: { hemp: 2, herb: 1 } },
   trauma_med: { id: 'trauma_med', name: '金創藥', cat: 'medicine', price: 360, src: 'workshop', workshop: 'med_shop', days: 6, inputs: { hemostatic: 2, mercury: 1 } },
   plague_pill: { id: 'plague_pill', name: '瘟疫丸', cat: 'medicine', price: 280, src: 'workshop', workshop: 'med_shop', days: 9, inputs: { hemostatic: 2, _any_spice: 2 } },
   panacea: { id: 'panacea', name: '疾病特效藥', cat: 'medicine', price: 1250, src: 'workshop', workshop: 'med_shop', days: 14, inputs: { plague_pill: 2, _any_incense_rare: 1 } },
 
-  // 6. 雜貨
   rope: { id: 'rope', name: '草繩', cat: 'sundries', price: 10, src: 'workshop', workshop: 'sundry_shop', days: 1, inputs: { hemp: 1 } },
   candle: { id: 'candle', name: '蠟燭', cat: 'sundries', price: 40, src: 'workshop', workshop: 'sundry_shop', days: 2, inputs: { oil: 1, rope: 1 } },
   books: { id: 'books', name: '書籍', cat: 'sundries', price: 120, src: 'workshop', workshop: 'sundry_shop', days: 8, inputs: { wood: 5, graphite: 2 } },
 
-  // 7. 家畜（統一於農場育種，僅消耗大米，定案時間與消耗）
   poultry: { id: 'poultry', name: '禽', cat: 'livestock', price: 40, src: 'farm', days: 21, inputs: { rice: 45 }, yieldMin: 3, yieldMax: 5 },
   pig: { id: 'pig', name: '豬', cat: 'livestock', price: 130, src: 'farm', days: 110, inputs: { rice: 400 }, yieldMin: 8, yieldMax: 14 },
   sheep: { id: 'sheep', name: '羊', cat: 'livestock', price: 160, src: 'farm', days: 145, inputs: { rice: 60 }, yieldMin: 1, yieldMax: 2 },
   cattle: { id: 'cattle', name: '牛', cat: 'livestock', price: 320, src: 'farm', days: 280, inputs: { rice: 125 }, yieldMin: 1, yieldMax: 1 },
   horse: { id: 'horse', name: '馬', cat: 'livestock', price: 520, src: 'farm', days: 320, inputs: { rice: 200 }, yieldMin: 1, yieldMax: 1 },
 
-  // 8. 礦石
   sand: { id: 'sand', name: '砂', cat: 'ore', price: 16, src: 'workshop', workshop: 'smelt_shop', days: 2, inputs: { stone: 2 } },
   iron_ore: { id: 'iron_ore', name: '鐵礦', cat: 'ore', price: 15, src: 'trade', desc: '僅限貿易取得' },
   lead_ore: { id: 'lead_ore', name: '鉛礦', cat: 'ore', price: 18, src: 'trade', desc: '僅限貿易取得' },
@@ -978,7 +915,6 @@ const ITEMS = {
   silver_ore: { id: 'silver_ore', name: '銀礦', cat: 'ore', price: 250, src: 'trade', desc: '僅限貿易取得' },
   gold_ore: { id: 'gold_ore', name: '金礦', cat: 'ore', price: 1000, src: 'trade', desc: '僅限貿易取得' },
 
-  // 9. 工業製品
   wood: { id: 'wood', name: '木材', cat: 'industrial', price: 4, src: 'native', desc: '伐木崗位自產（30單位/日）' },
   stone: { id: 'stone', name: '石材', cat: 'industrial', price: 6, src: 'native', desc: '採石崗位自產（10單位/日）' },
   coal: { id: 'coal', name: '煤', cat: 'industrial', price: 12, src: 'trade', desc: '僅限貿易取得' },
@@ -991,13 +927,11 @@ const ITEMS = {
   steel: { id: 'steel', name: '鋼材', cat: 'industrial', price: 185, src: 'workshop', workshop: 'smelt_shop', days: 8, inputs: { iron_bar: 2, coal: 2 } },
   stainless: { id: 'stainless', name: '不鏽鋼', cat: 'industrial', price: 720, src: 'workshop', workshop: 'smelt_shop', days: 12, inputs: { steel: 2, chrome_ore: 1, nickel_ore: 1 } },
 
-  // 10. 染料（僅限貿易取得）
   sophora: { id: 'sophora', name: '槐花', cat: 'dye', price: 20, src: 'trade', desc: '僅限貿易取得' },
   gardenia: { id: 'gardenia', name: '梔子', cat: 'dye', price: 24, src: 'trade', desc: '僅限貿易取得' },
   indigo: { id: 'indigo', name: '靛藍', cat: 'dye', price: 35, src: 'trade', desc: '僅限貿易取得' },
   madder: { id: 'madder', name: '茜草', cat: 'dye', price: 45, src: 'trade', desc: '僅限貿易取得' },
 
-  // 11. 纖維
   hemp: { id: 'hemp', name: '苧麻', cat: 'fiber', price: 6, src: 'native', desc: '麻田自種（120天/畝產80單位）' },
   herb: { id: 'herb', name: '草藥', cat: 'fiber', price: 15, src: 'native', desc: '藥田自種（120天/畝產75單位）' },
   fur: { id: 'fur', name: '皮毛', cat: 'fiber', price: 15, src: 'native', desc: '狩獵小隊取得', isWarm: true },
@@ -1007,14 +941,12 @@ const ITEMS = {
   silk_raw: { id: 'silk_raw', name: '蠶絲', cat: 'fiber', price: 120, src: 'trade', desc: '僅限貿易取得' },
   tiger_skin: { id: 'tiger_skin', name: '虎皮', cat: 'fiber', price: 600, src: 'trade', desc: '僅限貿易取得', isWarm: true },
 
-  // 12. 紡織品（羊毛絨衣、絲綢、錦緞消耗任意染料）
   hemp_cloth: { id: 'hemp_cloth', name: '麻布衣', cat: 'textile', price: 24, src: 'workshop', workshop: 'textile_shop', days: 3, inputs: { hemp: 3 }, isWarm: true },
   cotton_cloth: { id: 'cotton_cloth', name: '棉布衣', cat: 'textile', price: 75, src: 'workshop', workshop: 'textile_shop', days: 4, inputs: { cotton: 3 }, isWarm: true },
   wool_cloth: { id: 'wool_cloth', name: '羊毛絨衣', cat: 'textile', price: 100, src: 'workshop', workshop: 'textile_shop', days: 5, inputs: { wool: 3, _any_dye: 1 }, isWarm: true },
   silk: { id: 'silk', name: '絲綢', cat: 'textile', price: 420, src: 'workshop', workshop: 'textile_shop', days: 8, inputs: { silk_raw: 3, _any_dye: 1 } },
   brocade: { id: 'brocade', name: '錦緞', cat: 'textile', price: 1000, src: 'workshop', workshop: 'textile_shop', days: 12, inputs: { silk: 2, _any_dye: 2 } },
 
-  // 13. 武器與甲冑（皮甲消耗任意布衣 1 單位）
   blade: { id: 'blade', name: '刀', cat: 'weapon', price: 170, src: 'workshop', workshop: 'weapon_shop', days: 5, inputs: { iron_bar: 2, wood: 3 } },
   spear: { id: 'spear', name: '槍', cat: 'weapon', price: 180, src: 'workshop', workshop: 'weapon_shop', days: 5, inputs: { iron_bar: 2, wood: 5 } },
   shield: { id: 'shield', name: '盾', cat: 'weapon', price: 220, src: 'workshop', workshop: 'weapon_shop', days: 6, inputs: { wood: 6, iron_bar: 2, fur: 2 } },
@@ -1022,19 +954,17 @@ const ITEMS = {
   sword: { id: 'sword', name: '劍', cat: 'weapon', price: 410, src: 'workshop', workshop: 'weapon_shop', days: 8, inputs: { steel: 2, wood: 3 } },
   crossbow: { id: 'crossbow', name: '弩', cat: 'weapon', price: 600, src: 'workshop', workshop: 'weapon_shop', days: 10, inputs: { steel: 3, wood: 6 } },
   leather_armor: { id: 'leather_armor', name: '皮甲', cat: 'weapon', price: 120, src: 'workshop', workshop: 'weapon_shop', days: 5, inputs: { fur: 3, _any_cloth: 1 } },
+  iron_armor: { id: 'iron_armor', name: '精鍛鐵甲', cat: 'weapon', price: 320, src: 'workshop', workshop: 'weapon_shop', days: 8, inputs: { iron_bar: 3, fur: 2, _any_cloth: 1 } },
 
-  // 14. 火器
   gunpowder: { id: 'gunpowder', name: '火藥', cat: 'firearm', price: 110, src: 'workshop', workshop: 'weapon_shop', days: 6, inputs: { saltpeter: 3, coal: 2 } },
   greek_fire: { id: 'greek_fire', name: '猛火油', cat: 'firearm', price: 520, src: 'workshop', workshop: 'weapon_shop', days: 8, inputs: { petroleum: 2, saltpeter: 2 } },
   bomb: { id: 'bomb', name: '震天雷', cat: 'firearm', price: 500, src: 'workshop', workshop: 'weapon_shop', days: 10, inputs: { gunpowder: 3, iron_bar: 2 } },
   arquebus: { id: 'arquebus', name: '火銃', cat: 'firearm', price: 520, src: 'workshop', workshop: 'weapon_shop', days: 12, inputs: { steel: 2, brass: 1, wood: 4 } },
   cannon: { id: 'cannon', name: '大砲', cat: 'firearm', price: 1800, src: 'workshop', workshop: 'weapon_shop', days: 20, inputs: { steel: 5, bronze: 3, wood: 10, gunpowder: 3 } },
 
-  // 15. 貴金屬（僅限貿易取得）
   silver_ingot: { id: 'silver_ingot', name: '銀錠', cat: 'bullion', price: 1000, src: 'trade', desc: '僅限貿易取得' },
   gold_ingot: { id: 'gold_ingot', name: '金錠', cat: 'bullion', price: 1000000, src: 'trade', desc: '僅限貿易取得' },
 
-  // 16. 工藝品
   wood_carving: { id: 'wood_carving', name: '木雕', cat: 'craft', price: 30, src: 'workshop', workshop: 'sundry_shop', days: 4, inputs: { wood: 5 } },
   porcelain: { id: 'porcelain', name: '陶瓷', cat: 'craft', price: 120, src: 'workshop', workshop: 'sundry_shop', days: 6, inputs: { stone: 3, sand: 2, coal: 1 } },
   glassware: { id: 'glassware', name: '玻璃工藝品', cat: 'craft', price: 160, src: 'workshop', workshop: 'sundry_shop', days: 8, inputs: { sand: 4, lead_ore: 1, coal: 2 } },
@@ -1044,26 +974,22 @@ const ITEMS = {
   silver_craft: { id: 'silver_craft', name: '銀工藝品', cat: 'craft', price: 1100, src: 'workshop', workshop: 'art_shop', days: 12, inputs: { silver_ingot: 1, coal: 1 } },
   gold_craft: { id: 'gold_craft', name: '金工藝品', cat: 'craft', price: 1050000, src: 'workshop', workshop: 'art_shop', days: 18, inputs: { gold_ingot: 1, coal: 2 } },
 
-  // 17. 美術品
   wood_statue: { id: 'wood_statue', name: '木雕像', cat: 'art', price: 45, src: 'workshop', workshop: 'art_shop', days: 7, inputs: { wood: 8 } },
   stone_statue: { id: 'stone_statue', name: '石雕像', cat: 'art', price: 80, src: 'workshop', workshop: 'art_shop', days: 8, inputs: { stone: 10 } },
   instrument: { id: 'instrument', name: '樂器', cat: 'art', price: 450, src: 'workshop', workshop: 'art_shop', days: 10, inputs: { wood: 8, silk_raw: 2, brass: 1 } },
   painting: { id: 'painting', name: '畫', cat: 'art', price: 650, src: 'workshop', workshop: 'art_shop', days: 10, inputs: { silk: 1, graphite: 2, _any_dye: 2 } },
   bronze_statue: { id: 'bronze_statue', name: '青銅雕像', cat: 'art', price: 800, src: 'workshop', workshop: 'art_shop', days: 14, inputs: { bronze: 6, coal: 2 } },
 
-  // 18. 香料（僅限貿易取得）
   sandalwood: { id: 'sandalwood', name: '檀香', cat: 'incense', price: 240, src: 'trade', desc: '僅限貿易取得' },
   agarwood: { id: 'agarwood', name: '沉香', cat: 'incense', price: 650, src: 'trade', desc: '僅限貿易取得' },
   musk: { id: 'musk', name: '麝香', cat: 'incense', price: 1200, src: 'trade', desc: '僅限貿易取得' },
 
-  // 19. 香辛料（僅限貿易取得）
   star_anise: { id: 'star_anise', name: '八角', cat: 'spice', price: 30, src: 'trade', desc: '僅限貿易取得' },
   turmeric: { id: 'turmeric', name: '薑黃', cat: 'spice', price: 35, src: 'trade', desc: '僅限貿易取得' },
   peppercorn: { id: 'peppercorn', name: '花椒', cat: 'spice', price: 40, src: 'trade', desc: '僅限貿易取得' },
   cinnamon: { id: 'cinnamon', name: '桂皮', cat: 'spice', price: 55, src: 'trade', desc: '僅限貿易取得' },
   pepper: { id: 'pepper', name: '胡椒', cat: 'spice', price: 120, src: 'trade', desc: '僅限貿易取得' },
 
-  // 20. 寶石（僅限貿易取得）
   agate: { id: 'agate', name: '瑪瑙', cat: 'gem', price: 600, src: 'trade', desc: '僅限貿易取得' },
   amber: { id: 'amber', name: '琥珀', cat: 'gem', price: 900, src: 'trade', desc: '僅限貿易取得' },
   pearl: { id: 'pearl', name: '珍珠', cat: 'gem', price: 1500, src: 'trade', desc: '僅限貿易取得' },
@@ -1109,18 +1035,18 @@ function getInputDisplayName(key) {
   return SPECIAL_INPUT_LABELS[key] || (ITEMS[key] ? ITEMS[key].name : key);
 }
 
-// 第四章 7 大工坊建築規格（開局 0 座，建造無數量上限）
+// 3.3 七大工坊建築規格（開局 0 座，建造無數量上限）
 const WORKSHOP_TYPES = {
   food_shop: { id: 'food_shop', name: '糧釀食坊', wood: 60, stone: 20, days: 12, desc: '食品、調味料、酒類、嗜好品加工' },
   textile_shop: { id: 'textile_shop', name: '紡織染坊', wood: 70, stone: 20, days: 14, desc: '紡織品、高級服飾織造' },
   smelt_shop: { id: 'smelt_shop', name: '冶煉鑄造坊', wood: 60, stone: 60, days: 16, desc: '砂、鐵材、青銅、黃銅、鋼材、不鏽鋼冶煉' },
-  weapon_shop: { id: 'weapon_shop', name: '兵械軍工坊', wood: 80, stone: 60, days: 18, desc: '冷兵器、皮甲與各類火器鍛造' },
+  weapon_shop: { id: 'weapon_shop', name: '兵械軍工坊', wood: 80, stone: 60, days: 18, desc: '冷兵器、三級甲冑與各類火器鍛造' },
   med_shop: { id: 'med_shop', name: '醫館藥坊', wood: 60, stone: 30, days: 14, desc: '止血散、金創藥、瘟疫丸、疾病特效藥煉製' },
   sundry_shop: { id: 'sundry_shop', name: '百工雜貨坊', wood: 70, stone: 30, days: 12, desc: '草繩、蠟燭、書籍、木雕、陶瓷、玻璃與家具' },
   art_shop: { id: 'art_shop', name: '珍玩雅藝坊', wood: 80, stone: 50, days: 16, desc: '雕像、樂器、字畫與金銀青銅工藝品' }
 };
 
-// 第三章 將領五維與四級專長標籤（嚴格綁定最高能力值系別）
+// 4.1 將領五維與四級專長標籤（嚴格綁定最高能力值系別）
 const SPECIALTIES = {
   martial: [
     { name: '疾行', desc: '部隊移動速度%' },
@@ -1164,7 +1090,7 @@ const SPEC_TIERS = [
   { tier: '宗師', val: 0.20, label: '+20%' }
 ];
 
-// 6.1 五大政令設定
+// 4.2 五大政令設定
 const DECREES = [
   {
     id: 'agri',
@@ -1207,8 +1133,8 @@ const DECREES = [
     statName: '武略',
     options: [
       { id: 'patrol', name: '巡防戒備', desc: '城防 +25% 並解鎖流寇來襲預警（日耗 60 文＋每在崗府兵 +0.5 糧）', copper: 60, perSoldierFood: 0.5, items: {} },
-      { id: 'expedition', name: '枕戈待旦', desc: '出征戰力 +20%、行軍速度 +15%（日耗 120 文＋每在崗府兵 +0.8 糧）', copper: 120, perSoldierFood: 0.8, items: {} },
-      { id: 'drill', name: '操演練兵', desc: '操演提升將領武略且全軍士氣下限 +10（日耗 100 文＋每在崗府兵 +1.0 糧）', copper: 100, perSoldierFood: 1.0, items: {} }
+      { id: 'expedition', name: '枕戈待旦', desc: '出征戰力 +20%、行軍 +15%（日耗 120 文＋每府兵 +0.8 糧）', copper: 120, perSoldierFood: 0.8, items: {} },
+      { id: 'drill', name: '操演練兵', desc: '配合練兵崗每 7 天提升將領武略且全軍士氣下限 +10（日耗 100 文＋每在崗府兵 +1.0 糧）', copper: 100, perSoldierFood: 1.0, items: {} }
     ]
   },
   {
@@ -1224,9 +1150,8 @@ const DECREES = [
   }
 ];
 
-// 6.5 亞洲 36 座貿易城鎮版圖（31座啟用＋5座隱藏保留；平陽縣城低價含雜貨、工業製品、麻布衣、棉布衣、羊毛絨衣）
+// 5.2 亞洲 36 座貿易城鎮版圖（31座啟用＋5座隱藏保留）
 const TOWNS_BASE = [
-  // 八大核心商路
   { id: 'C01', name: '平陽縣城', region: '中原關內', days: 3, isCore8: true, lowItems: ['rope', 'candle', 'books', 'wood_carving', 'porcelain', 'glassware', 'furniture', 'wood', 'stone', 'coal', 'graphite', 'iron_bar', 'bronze', 'brass', 'steel', 'hemp_cloth', 'cotton_cloth', 'wool_cloth'], highItems: ['rice_wine', 'spirits', 'tea', 'silk', 'brocade', 'agate'] },
   { id: 'C02', name: '洛陽皇城', region: '中原關內', days: 12, isCore8: true, isLuoyang: true, lowItems: [], highItems: ['brocade', 'luxury_clothes', 'gold_craft', 'silver_craft', 'painting', 'musk', 'hetian_jade', 'jadeite', 'aged_wine'] },
   { id: 'N01', name: '北境礦鎮', region: '北方關外', days: 20, isCore8: true, isMilitaryBorder: true, lowItems: ['iron_ore', 'copper_ore', 'tin_ore', 'zinc_ore', 'lead_ore', 'coal'], highItems: ['rice', 'rations', 'bacon', 'hemp_cloth', 'spirits', 'blade', 'spear'] },
@@ -1236,7 +1161,6 @@ const TOWNS_BASE = [
   { id: 'S02', name: '嶺南港埠', region: '江南嶺南', days: 22, isCore8: true, lowItems: ['pepper', 'star_anise', 'cinnamon', 'sugar', 'pearl', 'dried_fruit'], highItems: ['silk', 'porcelain', 'books', 'tea', 'brass'] },
   { id: 'W01', name: '西域綠洲', region: '西域中亞', days: 25, isCore8: true, lowItems: ['cotton', 'hetian_jade', 'agate', 'amber', 'musk', 'sandalwood'], highItems: ['silk', 'brocade', 'tea', 'porcelain', 'iron_bar', 'steel'] },
 
-  // 其餘 23 座啟用城鎮（共 31 座啟用）
   { id: 'C03', name: '長安京兆', region: '中原關內', days: 14, lowItems: ['books', 'wood_carving', 'porcelain'], highItems: ['rice', 'rations', 'salt', 'horse', 'blade', 'sword'] },
   { id: 'C04', name: '汴梁水驛', region: '中原關內', days: 10, lowItems: ['rice', 'salt', 'sugar'], highItems: ['iron_ore', 'iron_bar', 'steel', 'arquebus', 'bomb'] },
   { id: 'C05', name: '邯鄲冶鐵城', region: '中原關內', days: 9, lowItems: ['iron_ore', 'coal'], highItems: ['hemp_cloth', 'cotton_cloth', 'rice_wine', 'spirits', 'tea'] },
@@ -1261,7 +1185,6 @@ const TOWNS_BASE = [
   { id: 'W06', name: '撒馬爾罕', region: '西域中亞', days: 36, lowItems: ['glassware', 'amber', 'gold_ore', 'petroleum'], highItems: ['silk', 'brocade', 'porcelain', 'tea', 'books'] },
   { id: 'W07', name: '天竺香料城', region: '西域中亞', days: 38, lowItems: ['pepper', 'sandalwood', 'agarwood', 'pearl', 'jadeite'], highItems: ['silk', 'porcelain', 'silver_ingot', 'steel'] },
 
-  // 5 座東亞與東南亞海商圈隱藏保留
   { id: 'E01', name: '扶桑長崎港', region: '東亞海商', days: 30, hidden: true, lowItems: ['silver_ore', 'copper_ore'], highItems: ['silk', 'books', 'porcelain'] },
   { id: 'E02', name: '高麗開京港', region: '東亞海商', days: 26, hidden: true, lowItems: ['tiger_skin', 'graphite'], highItems: ['silk', 'tea', 'porcelain'] },
   { id: 'E03', name: '琉球那霸津', region: '東亞海商', days: 28, hidden: true, lowItems: ['sugar', 'pearl'], highItems: ['iron_bar', 'porcelain', 'rice'] },
@@ -1269,59 +1192,123 @@ const TOWNS_BASE = [
   { id: 'E05', name: '三佛齊海峽', region: '東南亞海商', days: 36, hidden: true, lowItems: ['pepper', 'cinnamon', 'amber', 'gold_ore'], highItems: ['silk', 'porcelain', 'cotton_cloth'] }
 ];
 
-// 6.7 格物院科技樹（研發立項銅錢消耗 ×10 倍，格物士日耗 10 文銅錢）
-const TECHS = [
-  { id: 'plow', name: '《曲轅深耕犁》', cost: 4000, pts: 100, desc: '永久農田收成產量 +30%、開墾農地速度 +30%' },
-  { id: 'post_road', name: '《官道驛站網》', cost: 6000, pts: 140, desc: '永久遠行商隊與出征部隊往返移動速度 +50%' },
-  { id: 'forging', name: '《百鍊灌鋼法》', cost: 8000, pts: 180, desc: '永久冶煉與軍工坊生產速度 +25%，武器與城防效能 +15%' },
-  { id: 'herbal_compendium', name: '《本草濟世方》', cost: 5000, pts: 120, desc: '永久藥田產量 +25%、醫藥品救治效果 +30%' },
-  { id: 'siege_artillery', name: '《神機火器譜》', cost: 12000, pts: 240, desc: '解鎖大砲與火銃精準齊射，火器營與攻城戰力 +35%' }
+// ============================================================================
+// 7.1 格物院 T1～T10 五大科技樹完整設定（5 大分支 × 10 階 ＝ 共 50 項典籍）
+// ============================================================================
+const TECH_BRANCHES = [
+  { id: 'academy', name: '分支一：格物本院', subtitle: '格物院自身研析與院務強化' },
+  { id: 'agri_med', name: '分支二：農牧醫政', subtitle: '農田、倉儲、牧獵與傷兵醫藥' },
+  { id: 'craft_build', name: '分支三：百工巧藝', subtitle: '採集、營建、工坊製造與產線改裝' },
+  { id: 'trade_route', name: '分支四：商貿通匯', subtitle: '行商、商隊護衛、議價與城鎮佔有率' },
+  { id: 'military_art', name: '分支五：軍武兵法', subtitle: '冷兵器、甲冑、火器補給與攻守城略（連乘戰力）' }
 ];
 
-// 6.8 七大兵種四維與剪刀石頭布相剋環（直接編成無額外訓練消耗）
+const TECHS = [
+  // 分支一：格物本院 (academy T1~T10)
+  { id: 'acad_t1', branch: 'academy', tier: 1, name: '《格物致知札記》', days: 10, cost: 2500, desc: '格物院科技研發速度 +8%；格物士每日銅錢耗費 -10%（10 ➔ 9 文）' },
+  { id: 'acad_t2', branch: 'academy', tier: 2, name: '《算學籌策卷》', days: 14, cost: 4500, desc: '格物院科技研發銅錢消耗 -8%；研發完成時返還 5% 銅錢' },
+  { id: 'acad_t3', branch: 'academy', tier: 3, name: '《格物士訓條》', days: 18, cost: 7500, desc: '格物士工作效率 +10%；執掌【招撫格物令】時研發加成額外 +5%' },
+  { id: 'acad_t4', branch: 'academy', tier: 4, name: '《墨家機關圖譜》', days: 22, cost: 11000, desc: '格物院研發速度 +10%；【村莊建設】施工隊列推進效率 +8%' },
+  { id: 'acad_t5', branch: 'academy', tier: 5, name: '《典籍謄錄與校勘》', days: 26, cost: 16000, desc: '科技研發銅錢消耗 -10%；T6 以上科技研析天數 -8%' },
+  { id: 'acad_t6', branch: 'academy', tier: 6, name: '《百工格物總綱》', days: 30, cost: 22000, desc: '格物院研發速度 +12%；工坊與格物院雙線運作時，產出／研析效率各 +6%' },
+  { id: 'acad_t7', branch: 'academy', tier: 7, name: '《推衍格算秘錄》', days: 34, cost: 30000, desc: '科技研發銅錢消耗 -12%；高階科技研發保底進度 +10%' },
+  { id: 'acad_t8', branch: 'academy', tier: 8, name: '《太學格物集註》', days: 38, cost: 40000, desc: '格物院研發速度 +14%；格物士每日銅錢耗費再 -15%' },
+  { id: 'acad_t9', branch: 'academy', tier: 9, name: '《天工開物輯要》', days: 42, cost: 52000, desc: '全院科技效果加成 +8%；所有工坊與格物院連動效率 +10%' },
+  { id: 'acad_t10', branch: 'academy', tier: 10, name: '《格物通玄大典》', days: 48, cost: 68000, desc: '格物院研發速度 +16%；科技研發銅錢消耗 -15%，全村政務／生產／軍事協同 +5%' },
+
+  // 分支二：農牧醫政 (agri_med T1~T10)
+  { id: 'agri_t1', branch: 'agri_med', tier: 1, name: '《曲轅深耕犁》', days: 10, cost: 3000, desc: '稻田、麻田、藥田收成產量 +8%；開墾農地速度 +10%' },
+  { id: 'agri_t2', branch: 'agri_med', tier: 2, name: '《常平倉儲法》', days: 14, cost: 5000, desc: '糧倉超限腐壞／報廢機率 -15%；糧食儲存等效上限額外 +10%' },
+  { id: 'agri_t3', branch: 'agri_med', tier: 3, name: '《牧養圈欄制》', days: 18, cost: 8000, desc: '狩獵與家畜育種產出效率 +8%；家畜育種糧耗 -8%' },
+  { id: 'agri_t4', branch: 'agri_med', tier: 4, name: '《本草醫典與方劑》', days: 22, cost: 12000, desc: '輕／重傷兵每日自然康復進度 +10%；重傷每日惡化轉陣亡率由 10% 降至 7%' },
+  { id: 'agri_t5', branch: 'agri_med', tier: 5, name: '《水車灌溉渠》', days: 26, cost: 17000, desc: '稻田、麻田、藥田產量 +10%；開墾農地速度 +12%' },
+  { id: 'agri_t6', branch: 'agri_med', tier: 6, name: '《防疫與藥理精製》', days: 30, cost: 24000, desc: '醫藥品治療／製藥效率 +12%；疫病與冬季凍傷減員風險 -15%' },
+  { id: 'agri_t7', branch: 'agri_med', tier: 7, name: '《良種選育與輪作》', days: 34, cost: 32000, desc: '農田作物收成 +12%；作物生長週期等效加速 +8%' },
+  { id: 'agri_t8', branch: 'agri_med', tier: 8, name: '《廣積糧倉規》', days: 38, cost: 42000, desc: '糧倉腐壞／報廢機率再 -20%；全村日常口糧消耗效率 +6%' },
+  { id: 'agri_t9', branch: 'agri_med', tier: 9, name: '《神農百草全書》', days: 42, cost: 55000, desc: '藥田產量與醫藥品效能 +14%；重傷惡化轉陣亡率降至 4%' },
+  { id: 'agri_t10', branch: 'agri_med', tier: 10, name: '《富庶農牧通鑑》', days: 48, cost: 70000, desc: '農牧與醫藥綜合產出 +15%；極端天候／災荒抗性 +20%' },
+
+  // 分支三：百工巧藝 (craft_build T1~T10)
+  { id: 'craft_t1', branch: 'craft_build', tier: 1, name: '《水力鍛冶與機杼》', days: 10, cost: 3500, desc: '冶煉鑄造坊與紡織染坊生產速度 +8%；伐木、採石基礎產量 +8%' },
+  { id: 'craft_t2', branch: 'craft_build', tier: 2, name: '《營造規矩與工料法》', days: 14, cost: 5500, desc: '施工隊列建造速度 +10%；工坊產線改裝耗時由 14 天減為 12 天' },
+  { id: 'craft_t3', branch: 'craft_build', tier: 3, name: '《百工精鑄與分件》', days: 18, cost: 8500, desc: '全工坊完工額外產出 +1 機率 +6%；工坊改裝建材消耗 -10%' },
+  { id: 'craft_t4', branch: 'craft_build', tier: 4, name: '《高爐鼓風與淬火》', days: 22, cost: 12500, desc: '金屬冶煉與礦石加工效率 +10%；建材損耗 -10%' },
+  { id: 'craft_t5', branch: 'craft_build', tier: 5, name: '《織造提花與染整》', days: 26, cost: 18000, desc: '紡織染坊產出效率 +12%；衣物保暖與防寒效能 +10%' },
+  { id: 'craft_t6', branch: 'craft_build', tier: 6, name: '《巧匠營造合璧》', days: 30, cost: 25000, desc: '建築與城防建造速度 +12%；工坊產線改裝耗時再減為 10 天' },
+  { id: 'craft_t7', branch: 'craft_build', tier: 7, name: '《精工準模與量產》', days: 34, cost: 34000, desc: '全工坊生產速度 +12%；完工額外產出 +1 機率再 +6%' },
+  { id: 'craft_t8', branch: 'craft_build', tier: 8, name: '《百鍊千錘秘法》', days: 38, cost: 44000, desc: '軍械與高階工坊產出效率 +14%；工坊改裝建材消耗 -15%' },
+  { id: 'craft_t9', branch: 'craft_build', tier: 9, name: '《巨構營建法式》', days: 42, cost: 58000, desc: '城防與大型設施建造速度 +15%；施工隊列額外耗糧 -15%' },
+  { id: 'craft_t10', branch: 'craft_build', tier: 10, name: '《巧奪天工譜》', days: 48, cost: 74000, desc: '全工坊與營建綜合效率 +15%；完工額外產出 +1 機率 +8%' },
+
+  // 分支四：商貿通匯 (trade_route T1~T10)
+  { id: 'trade_t1', branch: 'trade_route', tier: 1, name: '《官道驛站網》', days: 10, cost: 3500, desc: '村莊出征與商隊往返行軍速度 +10%' },
+  { id: 'trade_t2', branch: 'trade_route', tier: 2, name: '《市舶與商約律例》', days: 14, cost: 6000, desc: '定期商約與遠行商隊累積目標城鎮「佔有率」速度 +10%；遇襲率 -10%' },
+  { id: 'trade_t3', branch: 'trade_route', tier: 3, name: '《會票與遠洋行紀》', days: 18, cost: 9000, desc: '買賣議價優勢額外 +6%；高階特產交易額度上限 +10%' },
+  { id: 'trade_t4', branch: 'trade_route', tier: 4, name: '《商路護衛與關津》', days: 22, cost: 13000, desc: '商隊遇襲機率再 -12%；商隊往返行軍速度 +10%' },
+  { id: 'trade_t5', branch: 'trade_route', tier: 5, name: '《商棧通匯法度》', days: 26, cost: 18500, desc: '定期商約轉運手續費減免 +8%；佔有率累積速度 +12%' },
+  { id: 'trade_t6', branch: 'trade_route', tier: 6, name: '《跨洲商道勘輿》', days: 30, cost: 26000, desc: '遠程商路行軍速度 +12%；高價商品議價區間上浮 +8%' },
+  { id: 'trade_t7', branch: 'trade_route', tier: 7, name: '《市易平準與估價》', days: 34, cost: 35000, desc: '低價商品採購倍數上限壓縮 +8%；買賣議價優勢額外 +8%' },
+  { id: 'trade_t8', branch: 'trade_route', tier: 8, name: '《商團聯保與信譽》', days: 38, cost: 46000, desc: '商隊遇襲機率 -15%；定期商約自動履約穩定度與佔有率 +12%' },
+  { id: 'trade_t9', branch: 'trade_route', tier: 9, name: '《萬里商路通鑑》', days: 42, cost: 60000, desc: '商隊行軍速度 +15%；遠程商路交易額度上限 +15%' },
+  { id: 'trade_t10', branch: 'trade_route', tier: 10, name: '《四海通商大典》', days: 48, cost: 76000, desc: '全商貿議價與佔有率累積效率 +15%；商路遇襲機率 -20%' },
+
+  // 分支五：軍武兵法 (military_art T1~T10)
+  { id: 'mil_t1', branch: 'military_art', tier: 1, name: '《百煉灌鋼軍械術》', days: 12, cost: 4500, powerMult: 1.06, desc: '全軍基礎戰力 × 1.06（+6%）；刀、槍、盾、劍、弩與甲冑戰力 +4%' },
+  { id: 'mil_t2', branch: 'military_art', tier: 2, name: '《神臂連弩與陣列》', days: 16, cost: 7500, powerMult: 1.08, desc: '全軍戰力 × 1.08（+8%）；弓弩手與守城防禦戰力額外 +8%' },
+  { id: 'mil_t3', branch: 'military_art', tier: 3, name: '《陣型協同與斥候》', days: 20, cost: 11500, powerMult: 1.08, desc: '全軍戰力 × 1.08（+8%）；出征行軍速度 +10%、戰前偵察準確度提升' },
+  { id: 'mil_t4', branch: 'military_art', tier: 4, name: '《重甲步騎與拒馬》', days: 24, cost: 16000, powerMult: 1.10, desc: '全軍戰力 × 1.10（+10%）；重甲與騎兵／槍兵戰力 +8%、戰後甲冑損耗 -10%' },
+  { id: 'mil_t5', branch: 'military_art', tier: 5, name: '《火藥配比與引信》', days: 28, cost: 22000, powerMult: 1.10, desc: '全軍戰力 × 1.10（+10%）；火銃／大砲消耗火藥量 -12%' },
+  { id: 'mil_t6', branch: 'military_art', tier: 6, name: '《神機火器與破城策》', days: 32, cost: 30000, powerMult: 1.12, desc: '全軍戰力 × 1.12（+12%）；攻打匪窩大營或城池額外 × 1.10' },
+  { id: 'mil_t7', branch: 'military_art', tier: 7, name: '《堅壁清野與守禦》', days: 36, cost: 39000, desc: '守城防禦戰力 +12%；守城時士卒傷亡率 -12%' },
+  { id: 'mil_t8', branch: 'military_art', tier: 8, name: '《精銳合擊與戰陣》', days: 40, cost: 50000, powerMult: 1.12, desc: '全軍戰力 × 1.12（+12%）；戰術相剋壓制效果 +10%' },
+  { id: 'mil_t9', branch: 'military_art', tier: 9, name: '《神機重砲營制》', days: 44, cost: 65000, desc: '火器戰力 +15%；火藥消耗再 -15%、攻城破防效率 +12%' },
+  { id: 'mil_t10', branch: 'military_art', tier: 10, name: '《武經總要與兵略》', days: 50, cost: 85000, powerMult: 1.15, desc: '全軍戰力 × 1.15（+15%）；全軍士氣與出征／守城綜合戰力 +12%' }
+];
+
+// 七大兵種四維與剪刀石頭布相剋環
 const UNIT_TYPES = [
   {
-    id: 'militia', name: '護村府兵', atk: 12, def: 10, range: 1, speed: 3, aoe: 1, food: 1.0,
+    id: 'militia', name: '護村府兵（步卒）', atk: 20, def: 30, range: 1, speed: 1.0, aoe: 1, food: 1.2,
     reqItems: {}, counters: ['archer'], counteredBy: ['cavalry'],
     desc: '無需軍械即可直接編成；在牆巡防每名額外 +30 城防'
   },
   {
-    id: 'sword_shield', name: '刀盾步卒', atk: 24, def: 28, range: 1, speed: 3, aoe: 1, food: 1.2,
-    reqItems: { blade: 1, shield: 1, leather_armor: 1 }, counters: ['archer', 'gunner'], counteredBy: ['cavalry'],
-    desc: '堅盾前排，剋制弓弩與火銃（+30% 傷害），懼騎兵（-20%）'
+    id: 'sword_shield', name: '刀盾兵', atk: 22, def: 36, range: 1, speed: 1.0, aoe: 1, food: 1.3,
+    reqItems: { blade: 1, shield: 1 }, counters: ['archer', 'gunner'], counteredBy: ['cavalry', 'spearman'],
+    desc: '有「刀」與「盾」即可直接編成；剋制弓弩（+30%）'
   },
   {
-    id: 'spearman', name: '長槍拒馬營', atk: 28, def: 22, range: 2, speed: 3, aoe: 1, food: 1.2,
-    reqItems: { spear: 1, leather_armor: 1 }, counters: ['cavalry'], counteredBy: ['sword_shield', 'archer'],
-    desc: '長槍拒馬專剋騎兵突擊（+30% 傷害），懼弓弩齊射（-20%）'
+    id: 'spearman', name: '長槍兵', atk: 25, def: 34, range: 2, speed: 0.9, aoe: 2, food: 1.3,
+    reqItems: { spear: 1 }, counters: ['cavalry'], counteredBy: ['sword_shield', 'gunner'],
+    desc: '有「槍」即可直接編成；距 2 拒馬反制騎兵（+30%）'
   },
   {
-    id: 'archer', name: '神臂弓弩手', atk: 30, def: 12, range: 5, speed: 3, aoe: 1, food: 1.2,
+    id: 'archer', name: '弓弩手', atk: 24, def: 38, range: 5, speed: 1.1, aoe: 1, food: 1.3,
     reqItems: { bow: 1 }, counters: ['spearman', 'militia'], counteredBy: ['sword_shield', 'cavalry'],
-    desc: '遠程先手壓制長槍陣（+30% 傷害），懼刀盾與騎兵（-20%）'
+    desc: '有「弓」或「弩」即可直接編成；射程 5 先制壓制'
   },
   {
-    id: 'crossbowman', name: '重甲連弩營', atk: 42, def: 18, range: 6, speed: 2, aoe: 1, food: 1.4,
-    reqItems: { crossbow: 1, leather_armor: 1 }, counters: ['spearman', 'cavalry'], counteredBy: ['sword_shield', 'gunner'],
-    desc: '重弩破甲，射程極遠，專破長槍與騎兵（+30% 傷害）'
+    id: 'crossbowman', name: '重甲連弩營', atk: 36, def: 42, range: 5, speed: 1.0, aoe: 1, food: 1.4,
+    reqItems: { crossbow: 1, iron_armor: 1 }, counters: ['spearman', 'cavalry'], counteredBy: ['sword_shield', 'gunner'],
+    desc: '配備連弩與精鍛鐵甲；遠程重創騎兵與槍陣（+30%）'
   },
   {
-    id: 'cavalry', name: '精銳鐵騎營', atk: 46, def: 24, range: 1, speed: 6, aoe: 1, food: 2.0,
-    reqItems: { blade: 1, leather_armor: 1, horse: 1 }, counters: ['archer', 'sword_shield', 'militia'], counteredBy: ['spearman', 'crossbowman'],
-    desc: '高機動突擊，剋制弓手與刀盾（+30% 傷害），懼長槍陣（-20%）'
+    id: 'cavalry', name: '精銳騎兵', atk: 40, def: 35, range: 2, speed: 1.3, aoe: 2, food: 2.0,
+    reqItems: { blade: 1, horse: 1 }, counters: ['archer', 'sword_shield', 'militia'], counteredBy: ['spearman', 'crossbowman'],
+    desc: '有「馬」及刀劍即可直接編成；高攻速突擊切後排（+30%）'
   },
   {
-    id: 'gunner', name: '神機火器營', atk: 68, def: 16, range: 7, speed: 2, aoe: 3, food: 1.6,
-    reqItems: { arquebus: 1, gunpowder: 1 }, counters: ['spearman', 'cavalry', 'sword_shield'], counteredBy: ['archer'],
-    desc: '火銃震天雷範圍轟擊（範圍 3），威力驚人'
+    id: 'gunner', name: '神機火器營', atk: 45, def: 42, range: 6, speed: 0.6, aoe: 3, food: 1.5,
+    reqItems: { arquebus: 1 }, counters: ['spearman', 'cavalry', 'sword_shield'], counteredBy: ['archer'],
+    desc: '有火銃／大砲即可直接編成；射程 6 範圍 3（戰前無火藥無法開火）'
   }
 ];
 
-// 6.8 匪窩清單（限剿 1 次消失）
+// 匪窩清單（限剿 1 次消失，未剿前使流寇來襲冷卻 -1 天）
 const BANDIT_CAMPS = [
-  { id: 'heifeng', name: '黑風寨', power: 260, days: 4, profile: 'archer', rewardCopper: 950, rewardRep: 85, loot: { rice: 120, iron_bar: 8, fur: 15 }, desc: '盤踞北坡的小股山賊，剿滅後可獲鐵材與糧草' },
-  { id: 'luori', name: '落日谷悍匪大營', power: 680, days: 8, profile: 'cavalry', rewardCopper: 2800, rewardRep: 210, loot: { steel: 6, horse: 3, silver_ingot: 1, gunpowder: 8 }, desc: '劫掠商道的悍匪老巢，戰利品極為豐厚' },
-  { id: 'wolf_ridge', name: '野狼嶺流寇大寨', power: 1250, days: 12, profile: 'spearman', rewardCopper: 5800, rewardRep: 380, loot: { gold_ingot: 1, hetian_jade: 1, steel: 15, silk: 10 }, desc: '重兵把守的流寇巨寨，蕩平後名震四方' }
+  { id: 'heifeng', name: '黑風寨匪窩', power: 420, days: 7, profile: 'archer', rewardCopper: 4500, rewardRep: 120, loot: { rice: 350, fresh_meat: 180, hemp_cloth: 15, blade: 5, iron_bar: 12 }, desc: '盤踞北坡的山賊老巢，未剿前使流寇冷卻 -1 天，剿滅後恢復 +1 天' },
+  { id: 'luori', name: '落日谷悍匪大營', power: 1150, days: 12, profile: 'cavalry', rewardCopper: 9000, rewardRep: 260, loot: { rice: 650, fresh_meat: 320, iron_armor: 8, steel: 15, horse: 4 }, desc: '劫掠商道的悍匪大營，蕩平後冷卻恢復並繳獲大批軍械物資' },
+  { id: 'wolf_ridge', name: '野狼嶺隨機匪窩', power: 1850, days: 15, profile: 'spearman', rewardCopper: 12000, rewardRep: 400, loot: { gold_ingot: 1, hetian_jade: 1, steel: 25, gunpowder: 20 }, desc: '重兵把守的流寇巨寨，限剿 1 次徹底消除邊患' }
 ];
 
 // 全局狀態與暫存變數
@@ -1329,9 +1316,16 @@ let GameState = null;
 let activeHub = 'decree';
 let tradeSubPage = 'market';
 let selectedWarehouseCat = '';
+let workshopFilterType = 'all';
+let techBranchFilter = 'all';
 let gameSpeed = 0;
 let tickInterval = null;
 let modalClosable = true;
+
+// 開發者測試模式連點三下狀態
+let devModeEnabled = false;
+let sealClickCount = 0;
+let sealClickTimer = null;
 
 let caravanDraft = { townId: 'C01', leaderId: '', porters: 4, cattle: 0, horses: 0, guards: 2, buyCart: {}, sellCart: {} };
 let contractDraft = { townId: 'C01', buyCart: {}, sellCart: {} };
@@ -1344,7 +1338,83 @@ function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// 3.1 將領生成（專長標籤嚴格綁定能力值最高的那一項所屬系別）
+// 2.5 開發者隱藏功能：左上角「山河策」連點三下
+function handleSealClick() {
+  AudioFX.play('click');
+  sealClickCount += 1;
+  if (sealClickTimer) clearTimeout(sealClickTimer);
+  if (sealClickCount >= 3) {
+    sealClickCount = 0;
+    toggleDevMode(!devModeEnabled);
+    return;
+  }
+  sealClickTimer = setTimeout(() => {
+    sealClickCount = 0;
+  }, 650);
+}
+
+function toggleDevMode(enable) {
+  devModeEnabled = !!enable;
+  const bar = document.getElementById('devToolbar');
+  if (bar) bar.classList.toggle('open', devModeEnabled);
+  if (devModeEnabled) {
+    AudioFX.play('win');
+    showToast('🛠 已開啟「開發者測試模式」！');
+  } else {
+    showToast('已關閉開發者測試模式');
+  }
+}
+
+function devAddAllItems100() {
+  const cap = getWarehouseCapacity();
+  let used = getTotalStockUsed();
+  let rem = Math.max(0, cap - used);
+  if (rem <= 0) {
+    showToast(`村庫已達上限（${used}/${cap}），無法再增加實物商品！`);
+    return;
+  }
+  let addedItems = 0;
+  let totalAddedUnits = 0;
+  for (const ik of Object.keys(ITEMS)) {
+    if (rem <= 0) break;
+    const add = Math.min(100, rem);
+    GameState.stock[ik] = (GameState.stock[ik] || 0) + add;
+    rem -= add;
+    addedItems += 1;
+    totalAddedUnits += add;
+  }
+  addLog(`【開發者測試】已為 ${addedItems} 項商品各補充至多 +100 單位（共 +${totalAddedUnits} 單位，未超過倉儲上限 ${cap}）。`, 'good');
+  AudioFX.play('coin');
+  updateAllUI();
+  showToast(`已補充 ${addedItems} 項商品（共 +${totalAddedUnits} 單位，倉儲 ${getTotalStockUsed()}/${cap}）`);
+}
+
+function devAddVagrants100() {
+  GameState.vagrantCount += 100;
+  addLog(`【開發者測試】村口流民 +100 人（目前村口候召流民 ${GameState.vagrantCount} 人）。`, 'good');
+  AudioFX.play('click');
+  updateAllUI();
+  showToast(`村口流民 +100（現有 ${GameState.vagrantCount} 人）`);
+}
+
+function devAddGenerals10() {
+  for (let i = 0; i < 10; i++) {
+    const g = generateGeneral(i === 0);
+    GameState.candidateGenerals.push(g);
+  }
+  addLog(`【開發者測試】村口在野將領 +10 位（目前村口候召將領 ${GameState.candidateGenerals.length} 位）。`, 'good');
+  AudioFX.play('win');
+  updateAllUI();
+  showToast(`村口在野將領 +10（現有 ${GameState.candidateGenerals.length} 位）`);
+}
+
+function devAddCopper() {
+  GameState.copper += 100000;
+  updateAllUI();
+  showToast('村庫銅錢 +100,000 文（100 銀兩）');
+}
+
+// 4.1 將領生成（專長標籤嚴格綁定能力值最高的那一項所屬系別）
 function generateGeneral(guaranteeAbove80 = false) {
   const name = SURNAMES[randInt(0, SURNAMES.length - 1)] + GIVEN_NAMES[randInt(0, GIVEN_NAMES.length - 1)];
   const stats = {
@@ -1383,7 +1453,6 @@ function generateGeneral(guaranteeAbove80 = false) {
   };
 }
 
-// 2.3 開局基礎配置（民房5、穀倉1、農田5畝固定稻3:麻1:藥1、工坊0座、人口19人、初始必有3名將領且至少1人>80）
 function createInitialState() {
   const stock = {};
   Object.keys(ITEMS).forEach(k => { stock[k] = 0; });
@@ -1410,20 +1479,18 @@ function createInitialState() {
 
   const townsState = {};
   TOWNS_BASE.forEach(t => {
-    townsState[t.id] = {
-      dev: randInt(25, 95), // 初始發展度隨機 <= 100
-      share: 0              // 我方佔有率 0% ~ 100%
-    };
+    townsState[t.id] = { dev: randInt(25, 95), share: 0 };
   });
 
   return {
-    version: 'v1.0.0-20261125',
+    version: 'v1.4.0-20261128',
     day: 1,
-    copper: 1800,
+    copper: 2800,
     reputation: 0,
     morale: 85,
     houses: 5,
     granaries: 1,
+    farms: 0,
     academies: 0,
     wallFort: 100,
     tradePosts: 0,
@@ -1455,7 +1522,7 @@ function createInitialState() {
 
     woodcutters: 2,
     quarrymen: 1,
-    workshops: [], // 初始 0 座工坊
+    workshops: [],
 
     builders: 1,
     buildQueue: [],
@@ -1466,6 +1533,8 @@ function createInitialState() {
     completedTechs: [],
 
     wallGuards: 1,
+    drillGuards: 0,
+    drillCounter: 0,
     troops: {
       militia: 1,
       sword_shield: 0,
@@ -1475,10 +1544,12 @@ function createInitialState() {
       cavalry: 0,
       gunner: 0
     },
+    captivesCount: 0,
     raidCooldown: 7,
     incomingRaid: null,
     clearedCamps: [],
     activeExpedition: null,
+    battleReports: [],
 
     towns: townsState,
     merchantCooldown: 4,
@@ -1486,28 +1557,564 @@ function createInitialState() {
     contracts: [],
 
     logs: [
-      { type: 'good', day: 1, text: '【開村立業】清溪村立基伊始：民房5間、穀倉1座、開局農田固定 3稻：1麻：1藥，麾下3位將領（含能力逾80奇才）已就位。' }
+      { type: 'good', day: 1, text: '【開村立業】清溪村立基伊始（v1.4.0）：民房5間、穀倉1座、開局農田固定 3稻：1麻：1藥，格物院 T1～T10 五大科技樹（50項典籍）已全數收錄。' }
     ]
   };
 }
 
-// 2.1 三級貨幣換算（1,000文=1銀兩，1,000銀兩=1黃金）
-function splitCurrency(totalCopper) {
-  const c = Math.max(0, Math.floor(totalCopper));
-  const gold = Math.floor(c / 1000000);
-  const rem = c % 1000000;
-  const silver = Math.floor(rem / 1000);
-  const copper = rem % 1000;
-  return { gold, silver, copper, total: c };
+// ============================================================================
+// 7.1 格物院 T1～T10 科技樹輔助函式（前置依序解鎖、銅錢減免、研析加速、連乘戰力）
+// ============================================================================
+function hasTech(id) {
+  return Array.isArray(GameState?.completedTechs) && GameState.completedTechs.includes(id);
 }
 
-function fmtCopper(totalCopper) {
-  const { gold, silver, copper } = splitCurrency(totalCopper);
-  const arr = [];
-  if (gold > 0) arr.push(`${gold}黃金`);
-  if (silver > 0) arr.push(`${silver}銀兩`);
-  if (copper > 0 || arr.length === 0) arr.push(`${copper}文`);
-  return arr.join('');
+function getTechEffectiveCost(tech) {
+  let discount = 0;
+  if (hasTech('acad_t2')) discount += 0.08;
+  if (hasTech('acad_t5')) discount += 0.10;
+  if (hasTech('acad_t7')) discount += 0.12;
+  if (hasTech('acad_t10')) discount += 0.15;
+  return Math.max(100, Math.round(tech.cost * (1 - discount)));
+}
+
+function getTechEffectiveDays(tech) {
+  let days = tech.days;
+  if (hasTech('acad_t5') && tech.tier >= 6) {
+    days = Math.max(1, Math.round(days * 0.92));
+  }
+  return days;
+}
+
+function isTechUnlocked(tech) {
+  if (tech.tier === 1) return true;
+  const prev = TECHS.find(t => t.branch === tech.branch && t.tier === tech.tier - 1);
+  return prev ? hasTech(prev.id) : true;
+}
+
+function getScholarDailyFeePerPerson() {
+  let fee = 10;
+  if (hasTech('acad_t1')) fee *= 0.90;
+  if (hasTech('acad_t8')) fee *= 0.85;
+  return Math.max(1, Math.round(fee * 10) / 10);
+}
+
+function getMilitaryTechMultiplier() {
+  let m = 1.0;
+  for (const t of TECHS) {
+    if (t.branch === 'military_art' && t.powerMult && hasTech(t.id)) {
+      m *= t.powerMult;
+    }
+  }
+  return m;
+}
+
+// ============================================================================
+// 6.4 作戰 6 步判定流程與全作戰詳細戰報系統
+// ============================================================================
+function consumeBattleGunpowder(troopsMap) {
+  const gunners = troopsMap.gunner || 0;
+  if (gunners > 0 && (GameState.stock.gunpowder || 0) > 0) {
+    let ammoMult = 1.0;
+    if (hasTech('mil_t5')) ammoMult *= 0.88;
+    if (hasTech('mil_t9')) ammoMult *= 0.85;
+    const used = Math.min(GameState.stock.gunpowder, Math.max(1, Math.ceil(gunners * 0.5 * ammoMult)));
+    GameState.stock.gunpowder -= used;
+    return used;
+  }
+  return 0;
+}
+
+function runDetailedBattle(cfg) {
+  const {
+    battleType,
+    battleTitle,
+    enemyName,
+    enemyTotalPower,
+    enemyProfile,
+    troopsMap,
+    leaderId = '',
+    marchFoodSpent = 0,
+    isTwoStageSortie = false,
+    campObj = null
+  } = cfg;
+
+  const steps = [];
+  const losses = {
+    dead: 0,
+    heavyWounded: 0,
+    lightWounded: 0,
+    capturedByEnemy: 0,
+    enemyDead: 0,
+    enemyWounded: 0,
+    captivesGained: 0
+  };
+  const consumption = {
+    marchFood: marchFoodSpent,
+    gunpowder: 0,
+    armorBroken: {},
+    medsUsed: {}
+  };
+  const lootSummary = {
+    copper: 0,
+    reputation: 0,
+    items: {}
+  };
+
+  // 第 1 步：戰前檢定
+  const isDefense = battleType === 'defense';
+  const hasGunpowder = (GameState.stock.gunpowder || 0) > 0;
+  const gunnersCount = troopsMap.gunner || 0;
+  let gunpowderUsed = 0;
+  if (gunnersCount > 0 && hasGunpowder) {
+    gunpowderUsed = consumeBattleGunpowder(troopsMap);
+    consumption.gunpowder = gunpowderUsed;
+  }
+
+  let totalMySoldiers = Object.values(troopsMap).reduce((a, b) => a + b, 0);
+  if (isDefense) {
+    totalMySoldiers += GameState.wallGuards + Math.max(0, getIdleVillagers());
+  }
+  const ironArmorAvail = Math.floor(GameState.stock.iron_armor || 0);
+  const leatherArmorAvail = Math.floor(GameState.stock.leather_armor || 0);
+  const ironEquipped = Math.min(totalMySoldiers, ironArmorAvail);
+  const leatherEquipped = Math.min(Math.max(0, totalMySoldiers - ironEquipped), leatherArmorAvail);
+  const unarmoredCount = Math.max(0, totalMySoldiers - ironEquipped - leatherEquipped);
+
+  const leaderObj = leaderId ? getGeneralById(leaderId) : null;
+  const techMult = getMilitaryTechMultiplier();
+  const matchup = getMatchupMultiplier(troopsMap, enemyProfile);
+  const profileNames = { archer: '弓弩遠程陣', cavalry: '精銳突擊騎', spearman: '長槍拒馬陣' };
+
+  let myMorale = Math.max(45, GameState.morale + (hasTech('mil_t10') ? 8 : 0));
+  let enemyMorale = 85;
+
+  steps.push(
+    `【第1步・戰前檢定】我軍初始士氣 ${myMorale}（連動民心 ${GameState.morale}），主將：${leaderObj ? `${leaderObj.name}（武略${leaderObj.stats.martial}·${leaderObj.specialty.name}）` : '村莊守備校尉'}，格物軍武連乘倍率 ${techMult.toFixed(2)}x。`
+  );
+  if (gunnersCount > 0) {
+    steps.push(
+      hasGunpowder
+        ? `【彈藥配發】神機火器營 ${gunnersCount} 人完成火藥配發，本戰預計消耗火藥 ${gunpowderUsed} 單位，火銃與大砲火力全開！`
+        : `【彈藥警報】村庫火藥告罄（0 單位）！神機火器營 ${gunnersCount} 人之火銃與大砲在戰前檢定中判定無法擊發！`
+    );
+  }
+  steps.push(
+    `【披甲與相剋】參戰總兵力 ${totalMySoldiers} 人（精鍛鐵甲 ${ironEquipped} 套、皮甲 ${leatherEquipped} 套、無甲 ${unarmoredCount} 人）；敵軍陣型「${profileNames[enemyProfile] || '流寇混編陣'}」，我軍陣型相剋總係數 ${Math.round(matchup * 100)}%。`
+  );
+
+  // 第 2 步：交戰階段判定（接戰距離 10 單位，逐回合推進 1 單位）
+  let baseMyPower = isDefense
+    ? getDefenseValues().wartime
+    : Math.max(20, calculateArmyPower(troopsMap, leaderId, true));
+  if (campObj && hasTech('mil_t6')) baseMyPower = Math.round(baseMyPower * 1.10);
+  const effectiveMyPower = Math.max(15, Math.round(baseMyPower * matchup));
+  const enemySoldiersInit = Math.max(6, Math.round(enemyTotalPower / 22));
+
+  let myActive = Math.max(1, totalMySoldiers);
+  let enemyActive = enemySoldiersInit;
+  let distance = 10;
+  let round = 0;
+  let totalDamageDealtToEnemy = 0;
+
+  const hasRanged = (troopsMap.archer || 0) + (troopsMap.crossbowman || 0) > 0 || isDefense;
+  const hasFirearm = gunnersCount > 0 && hasGunpowder;
+  const hasCavalry = (troopsMap.cavalry || 0) > 0;
+
+  while (round < 10 && myActive > 0 && enemyActive > 0 && myMorale >= 40 && enemyMorale >= 40) {
+    round += 1;
+    distance = Math.max(0, distance - 1);
+
+    let phaseLabel = '近戰接陣段';
+    let myRoundFactor = 1.0;
+    if (distance >= 6) {
+      phaseLabel = '超遠重火與城防先制段';
+      myRoundFactor = hasFirearm ? (hasTech('mil_t9') ? 1.50 : 1.35) : (hasRanged ? 0.95 : 0.45);
+    } else if (distance >= 3) {
+      phaseLabel = '遠程弓弩齊射壓制段';
+      myRoundFactor = (hasRanged || hasFirearm) ? (hasTech('mil_t2') ? 1.35 : 1.25) : 0.65;
+    } else if (distance >= 1) {
+      phaseLabel = '中近戰長槍拒馬與騎兵衝鋒段';
+      myRoundFactor = hasCavalry ? 1.25 : 1.10;
+    } else {
+      phaseLabel = '白刃肉搏與範圍爆發決戰段';
+      myRoundFactor = 1.15;
+    }
+
+    const powerRatio = effectiveMyPower / Math.max(30, enemyTotalPower);
+    const enemyDmg = Math.max(1, Math.min(enemyActive, Math.ceil((enemySoldiersInit * 0.16) * powerRatio * myRoundFactor * (0.9 + Math.random() * 0.25))));
+    const defCasualtyMult = (isDefense && hasTech('mil_t7')) ? 0.88 : 1.0;
+    const myDmg = Math.max(0, Math.min(myActive, Math.floor((totalMySoldiers * 0.11) / Math.max(0.45, powerRatio) * (distance <= 5 ? 1.1 : 0.65) * defCasualtyMult * (0.85 + Math.random() * 0.3))));
+
+    enemyActive = Math.max(0, enemyActive - enemyDmg);
+    myActive = Math.max(0, myActive - myDmg);
+    totalDamageDealtToEnemy += enemyDmg;
+
+    const myMoraleDrop = myDmg > 0 ? Math.max(2, Math.round((myDmg / Math.max(1, totalMySoldiers)) * 48)) : 1;
+    const enemyMoraleDrop = enemyDmg > 0 ? Math.max(4, Math.round((enemyDmg / Math.max(1, enemySoldiersInit)) * 55)) : 2;
+    myMorale = Math.max(15, myMorale - myMoraleDrop);
+    enemyMorale = Math.max(10, enemyMorale - enemyMoraleDrop);
+
+    steps.push(
+      `【第${round}回合｜接戰距離 ${distance} 單位｜${phaseLabel}】我軍擊傷殲敵 ${enemyDmg} 人（敵剩餘可戰 ${enemyActive} 人，士氣降至 ${enemyMorale}）；我方負傷退線 ${myDmg} 人（我剩餘可戰 ${myActive} 人，士氣 ${myMorale}）。`
+    );
+
+    if (enemyActive <= 0 || enemyMorale < 40 || myActive <= 0 || myMorale < 40) break;
+  }
+
+  // 第 3 步：勝負判定
+  const enemyRouted = enemyMorale < 40 && enemyActive > 0;
+  const enemyWiped = enemyActive <= 0;
+  const myRouted = myMorale < 40 && myActive > 0;
+  const isVictory = (enemyRouted || enemyWiped) && !myRouted && myActive > 0;
+  const totalMyCasualties = Math.max(0, totalMySoldiers - myActive);
+  const totalEnemyCasualties = Math.max(0, enemySoldiersInit - enemyActive);
+
+  let outcomeSummary = '';
+  if (isVictory) {
+    outcomeSummary = enemyRouted
+      ? `我軍大勝！敵軍士氣跌破 40（${enemyMorale} 點）全線潰敗，潰兵盡數就擒！`
+      : `我軍大勝！敵軍可出戰兵力歸零，全殲來犯之敵！`;
+    steps.push(`【第3步・勝負判定】${outcomeSummary}`);
+  } else if (isTwoStageSortie && totalDamageDealtToEnemy > 0) {
+    const dmgRatio = Math.min(0.75, Math.max(0.18, totalDamageDealtToEnemy / Math.max(1, enemySoldiersInit)));
+    const newEnemyPower = Math.max(40, Math.round(enemyTotalPower * (1 - dmgRatio)));
+    outcomeSummary = `出城迎敵第一階段挫敵鋒芒！削弱敵軍 ${Math.round(dmgRatio * 100)}% 戰力（敵軍戰力降至 ${newEnemyPower} 點），我軍撤回村牆準備第二階段守城！`;
+    steps.push(`【第3步・兩階段迎敵銜接】${outcomeSummary}`);
+    cfg._remainingEnemyPower = newEnemyPower;
+  } else {
+    outcomeSummary = myRouted
+      ? `我軍士氣跌破 40（${myMorale} 點）陣腳動搖，被迫敗退！`
+      : `我軍可出戰兵力耗盡，攻堅／守備失利！`;
+    steps.push(`【第3步・勝負判定】${outcomeSummary}`);
+  }
+
+  // 第 4 步：傷亡分流與戰俘結算
+  if (totalMyCasualties > 0) {
+    const armorProtect = (ironEquipped * 0.65 + leatherEquipped * 0.35) / Math.max(1, totalMySoldiers);
+    const deadRate = isVictory ? Math.max(0.05, 0.22 - armorProtect * 0.15) : Math.max(0.15, 0.40 - armorProtect * 0.20);
+    let deadCnt = Math.floor(totalMyCasualties * deadRate);
+    deadCnt = Math.min(deadCnt, Math.max(0, GameState.totalVillagers - 3));
+    const remWound = Math.max(0, totalMyCasualties - deadCnt);
+    const heavyCnt = Math.floor(remWound * (isVictory ? 0.30 : 0.45));
+    const lightCnt = Math.max(0, remWound - heavyCnt);
+
+    losses.dead = deadCnt;
+    losses.heavyWounded = heavyCnt;
+    losses.lightWounded = lightCnt;
+
+    GameState.totalVillagers = Math.max(3, GameState.totalVillagers - deadCnt);
+    GameState.heavyWounded += heavyCnt;
+    GameState.lightWounded += lightCnt;
+
+    if (!isVictory && !isTwoStageSortie) {
+      const capRate = myRouted ? 1.0 : (randInt(10, 50) / 100);
+      const lostCaptives = Math.min(GameState.heavyWounded + GameState.lightWounded, Math.round(remWound * capRate));
+      if (lostCaptives > 0) {
+        const takeHeavy = Math.min(GameState.heavyWounded, lostCaptives);
+        GameState.heavyWounded -= takeHeavy;
+        const takeLight = Math.min(GameState.lightWounded, lostCaptives - takeHeavy);
+        GameState.lightWounded -= takeLight;
+        GameState.totalVillagers = Math.max(3, GameState.totalVillagers - lostCaptives);
+        losses.capturedByEnemy = lostCaptives;
+      }
+    }
+  }
+
+  losses.enemyDead = Math.round(totalEnemyCasualties * 0.45);
+  losses.enemyWounded = Math.max(0, totalEnemyCasualties - losses.enemyDead);
+  if (isVictory) {
+    const captureRate = enemyRouted ? 1.0 : (randInt(10, 50) / 100);
+    const basePool = enemyRouted ? Math.max(2, totalEnemyCasualties) : Math.max(1, losses.enemyWounded);
+    losses.captivesGained = Math.max(1, Math.round(basePool * captureRate));
+    GameState.captivesCount = (GameState.captivesCount || 0) + losses.captivesGained;
+  }
+
+  steps.push(
+    `【第4步・傷亡與戰俘分流】我軍陣亡 ${losses.dead} 人、重傷 ${losses.heavyWounded} 人、輕傷 ${losses.lightWounded} 人${losses.capturedByEnemy > 0 ? `（敗退被俘 ${losses.capturedByEnemy} 人）` : ''}；敵軍陣亡 ${losses.enemyDead} 人、負傷 ${losses.enemyWounded} 人${losses.captivesGained > 0 ? `，我軍俘獲敵卒 ${losses.captivesGained} 人押入大營` : ''}。`
+  );
+
+  // 第 5 步：裝備損耗與戰後醫藥品即時救治
+  const armorLossReduce = hasTech('mil_t4') ? 0.90 : 1.0;
+  if (ironEquipped > 0 && totalMyCasualties > 0) {
+    const brokenIron = Math.min(ironEquipped, Math.max(1, Math.ceil(ironEquipped * (randInt(10, 15) / 100) * armorLossReduce)));
+    GameState.stock.iron_armor = Math.max(0, (GameState.stock.iron_armor || 0) - brokenIron);
+    consumption.armorBroken['精鍛鐵甲'] = brokenIron;
+  }
+  if (leatherEquipped > 0 && totalMyCasualties > 0) {
+    const brokenLeather = Math.min(leatherEquipped, Math.max(1, Math.ceil(leatherEquipped * (randInt(15, 25) / 100) * armorLossReduce)));
+    GameState.stock.leather_armor = Math.max(0, (GameState.stock.leather_armor || 0) - brokenLeather);
+    consumption.armorBroken['皮甲'] = brokenLeather;
+  }
+
+  let savedHeavy = 0;
+  if (losses.heavyWounded > 0 && (GameState.stock.trauma_med || 0) > 0) {
+    const useTrauma = Math.min(losses.heavyWounded, Math.floor(GameState.stock.trauma_med));
+    GameState.stock.trauma_med -= useTrauma;
+    GameState.heavyWounded = Math.max(0, GameState.heavyWounded - useTrauma);
+    GameState.lightWounded += useTrauma;
+    savedHeavy += useTrauma;
+    consumption.medsUsed['金創藥'] = useTrauma;
+  }
+  const remWoundedToTreat = losses.lightWounded + Math.max(0, losses.heavyWounded - savedHeavy);
+  if (remWoundedToTreat > 0 && (GameState.stock.hemostatic || 0) > 0) {
+    const useHemo = Math.min(remWoundedToTreat, Math.floor(GameState.stock.hemostatic));
+    GameState.stock.hemostatic -= useHemo;
+    const instantHeal = Math.min(GameState.lightWounded, Math.ceil(useHemo * 0.5));
+    GameState.lightWounded = Math.max(0, GameState.lightWounded - instantHeal);
+    consumption.medsUsed['止血散'] = useHemo;
+  }
+
+  const armorLossStr = Object.entries(consumption.armorBroken).map(([k, v]) => `${k}×${v}`).join('、') || '無甲冑破損';
+  const medUseStr = Object.entries(consumption.medsUsed).map(([k, v]) => `${k}×${v}`).join('、') || '未消耗醫藥品（自然休養）';
+  steps.push(
+    `【第5步・裝備損耗與戰後救治】軍需損耗：隨軍糧草 ${consumption.marchFood} 單位、火藥 ${consumption.gunpowder} 單位、甲冑破損（${armorLossStr}）；戰地救護：${medUseStr}。`
+  );
+
+  // 第 6 步：戰利品、聲望與狀態結算
+  if (isVictory) {
+    const lootScale = 1 + (GameState.reputation / 750);
+    if (campObj) {
+      lootSummary.copper = campObj.rewardCopper;
+      lootSummary.reputation = campObj.rewardRep;
+      GameState.copper += campObj.rewardCopper;
+      GameState.reputation = Math.min(1500, GameState.reputation + campObj.rewardRep);
+      for (const [ik, qty] of Object.entries(campObj.loot || {})) {
+        GameState.stock[ik] = (GameState.stock[ik] || 0) + qty;
+        lootSummary.items[ITEMS[ik]?.name || ik] = qty;
+      }
+    } else {
+      const cGain = Math.round(randInt(320, 720) * lootScale);
+      const rGain = randInt(25, 50);
+      const riceGain = Math.round(randInt(40, 110) * lootScale);
+      const meatGain = Math.round(randInt(20, 60) * lootScale);
+      const ironGain = randInt(2, 6);
+      lootSummary.copper = cGain;
+      lootSummary.reputation = rGain;
+      GameState.copper += cGain;
+      GameState.reputation = Math.min(1500, GameState.reputation + rGain);
+      GameState.stock.rice += riceGain;
+      GameState.stock.fresh_meat += meatGain;
+      GameState.stock.iron_bar += ironGain;
+      lootSummary.items['大米'] = riceGain;
+      lootSummary.items['鮮肉'] = meatGain;
+      lootSummary.items['鐵材'] = ironGain;
+    }
+    GameState.morale = Math.min(100, GameState.morale + 8);
+  } else if (!isTwoStageSortie) {
+    if (isDefense) {
+      const lossCopper = Math.min(GameState.copper, enemyTotalPower * 2);
+      const lossRice = Math.min(GameState.stock.rice, Math.round(enemyTotalPower * 0.5));
+      GameState.copper -= lossCopper;
+      GameState.stock.rice -= lossRice;
+      lootSummary.copper = -lossCopper;
+      if (lossRice > 0) lootSummary.items['遭劫大米'] = -lossRice;
+      GameState.reputation = Math.max(0, GameState.reputation - 30);
+      lootSummary.reputation = -30;
+    }
+    GameState.morale = Math.max(10, GameState.morale - 12);
+  }
+
+  const lootText = Object.entries(lootSummary.items).map(([k, v]) => `${k} ${v >= 0 ? '+' : ''}${v}`).join('、') || '無實物繳獲';
+  steps.push(
+    `【第6步・戰後總結】財貨聲望：銅錢 ${lootSummary.copper >= 0 ? '+' : ''}${fmtCopper(Math.abs(lootSummary.copper))}，聲望 ${lootSummary.reputation >= 0 ? '+' : ''}${lootSummary.reputation}；物資明細：${lootText}。`
+  );
+
+  const report = {
+    id: 'rep_' + Date.now() + '_' + randInt(10, 99),
+    day: GameState.day,
+    battleType,
+    battleTitle,
+    enemyName,
+    enemyTotalPower,
+    effectiveMyPower,
+    isVictory,
+    isTwoStageSortie: isTwoStageSortie && !isVictory,
+    outcomeSummary,
+    steps,
+    losses,
+    consumption,
+    lootSummary
+  };
+
+  if (!Array.isArray(GameState.battleReports)) GameState.battleReports = [];
+  GameState.battleReports.unshift(report);
+  if (GameState.battleReports.length > 40) GameState.battleReports.length = 40;
+
+  return report;
+}
+
+function openBattleReportModal(report) {
+  if (!report) return;
+  const statusBadge = report.isVictory
+    ? `<span class="badge jade">✔ 戰役大捷</span>`
+    : (report.isTwoStageSortie ? `<span class="badge amber">⚔ 第一階段挫敵（轉入守城）</span>` : `<span class="badge crimson">✘ 戰役失利</span>`);
+
+  const stepsHtml = report.steps.map(s => `
+    <div class="log-entry ${report.isVictory ? 'good' : (report.isTwoStageSortie ? 'warn' : 'danger')}">${s}</div>
+  `).join('');
+
+  const armorLossStr = Object.entries(report.consumption.armorBroken).map(([k, v]) => `${k} ×${v}`).join('、') || '無';
+  const medsUsedStr = Object.entries(report.consumption.medsUsed).map(([k, v]) => `${k} ×${v}`).join('、') || '無';
+  const lootItemsStr = Object.entries(report.lootSummary.items).map(([k, v]) => `${k} <strong>${v >= 0 ? '+' : ''}${v}</strong>`).join(' ｜ ') || '無實物繳獲';
+
+  const contentHtml = `
+    <div class="card-item" style="border-color:${report.isVictory ? 'var(--jade)' : 'var(--crimson-bright)'};">
+      <div class="card-head">
+        <span>第 ${report.day} 日 · ${report.battleTitle}（敵首：${report.enemyName}）</span>
+        ${statusBadge}
+      </div>
+      <div class="text-dim">我軍有效戰力：<strong>${report.effectiveMyPower}</strong> 點 ｜ 敵軍預估戰力：<strong>${report.enemyTotalPower}</strong> 點 ｜ ${report.outcomeSummary}</div>
+    </div>
+
+    <div class="card-item" style="background:var(--ink-deep);">
+      <div class="card-head"><span>📜 逐回合推演與 6 步作戰過程記錄</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto;">
+        ${stepsHtml}
+      </div>
+    </div>
+
+    <div class="array-grid-3">
+      <div class="card-item">
+        <div class="card-head"><span>🩸 雙方傷亡與戰俘統計</span></div>
+        <div class="text-min">我軍陣亡：<strong style="color:#ffb3b3;">${report.losses.dead}</strong> 人</div>
+        <div class="text-min">我軍重傷：<strong style="color:#ffd08a;">${report.losses.heavyWounded}</strong> 人</div>
+        <div class="text-min">我軍輕傷：<strong>${report.losses.lightWounded}</strong> 人</div>
+        ${report.losses.capturedByEnemy > 0 ? `<div class="text-min" style="color:#ffb3b3;">我軍被俘：<strong>${report.losses.capturedByEnemy}</strong> 人</div>` : ''}
+        <div class="text-min" style="border-top:1px solid var(--line-ink);padding-top:3px;">敵軍陣亡 <strong>${report.losses.enemyDead}</strong> 人 ／ 負傷 <strong>${report.losses.enemyWounded}</strong> 人</div>
+        <div class="text-min" style="color:#8ee0b8;">俘獲敵卒（可招降）：<strong>${report.losses.captivesGained}</strong> 人</div>
+      </div>
+
+      <div class="card-item">
+        <div class="card-head"><span>📦 軍需彈藥與裝備損耗</span></div>
+        <div class="text-min">隨軍糧草消耗：<strong>${report.consumption.marchFood}</strong> 單位</div>
+        <div class="text-min">火藥彈藥消耗：<strong>${report.consumption.gunpowder}</strong> 單位</div>
+        <div class="text-min">甲冑戰損破損：<strong>${armorLossStr}</strong></div>
+        <div class="text-min" style="border-top:1px solid var(--line-ink);padding-top:3px;color:#8ee0b8;">醫藥品救治：<strong>${medsUsedStr}</strong></div>
+      </div>
+
+      <div class="card-item">
+        <div class="card-head"><span>💰 繳獲商品與戰果結算</span></div>
+        <div class="text-min">貨幣結算：<strong style="color:var(--amber);">${report.lootSummary.copper >= 0 ? '+' : '-'}${fmtCopper(Math.abs(report.lootSummary.copper))}</strong></div>
+        <div class="text-min">聲望變動：<strong>${report.lootSummary.reputation >= 0 ? '+' : ''}${report.lootSummary.reputation}</strong> 點</div>
+        <div class="text-min" style="border-top:1px solid var(--line-ink);padding-top:3px;">繳獲物資：${lootItemsStr}</div>
+      </div>
+    </div>
+  `;
+
+  openModal(`⚔ 軍機處詳細戰報 · ${report.battleTitle}`, contentHtml);
+}
+
+function openBattleHistoryModal() {
+  const list = GameState.battleReports || [];
+  const html = list.length === 0
+    ? '<div class="text-dim">目前尚無任何作戰戰報紀錄。</div>'
+    : list.map((r, idx) => `
+      <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+        <div>
+          <strong>[第${r.day}日] ${r.battleTitle}</strong>
+          <span class="badge ${r.isVictory ? 'jade' : 'crimson'}" style="margin-left:6px;">${r.isVictory ? '大捷' : (r.isTwoStageSortie ? '挫敵轉守城' : '失利')}</span>
+          <div class="text-dim">傷亡（亡${r.losses.dead}/重${r.losses.heavyWounded}/輕${r.losses.lightWounded}）｜俘獲 ${r.losses.captivesGained} 人｜銅錢 ${r.lootSummary.copper >= 0 ? '+' : '-'}${fmtCopper(Math.abs(r.lootSummary.copper))}</div>
+        </div>
+        <button class="btn-sm btn-jade" onclick="openBattleReportModal(GameState.battleReports[${idx}])">📜 查閱完整戰報</button>
+      </div>
+    `).join('');
+  openModal(`📜 兵馬司歷次作戰戰報卷宗（共 ${list.length} 份）`, html);
+}
+
+function resolveVillageRaidDefense(raid) {
+  const report = runDetailedBattle({
+    battleType: 'defense',
+    battleTitle: '清溪村守城防禦戰',
+    enemyName: raid.name,
+    enemyTotalPower: raid.power,
+    enemyProfile: raid.profile,
+    troopsMap: { ...GameState.troops },
+    leaderId: GameState.decrees.military.leaderId || '',
+    marchFoodSpent: 0,
+    isTwoStageSortie: false
+  });
+
+  if (report.isVictory) {
+    AudioFX.play('win');
+    addLog(`【守村大捷】擊退「${raid.name}」！繳獲 ${fmtCopper(report.lootSummary.copper)}、俘虜 ${report.losses.captivesGained} 人，詳細戰報已歸檔。`, 'good');
+  } else {
+    AudioFX.play('alert');
+    addLog(`【村防失守】「${raid.name}」攻破村牆！詳情請查閱兵馬司戰報。`, 'danger');
+  }
+  setGameSpeed(0);
+  openBattleReportModal(report);
+}
+
+function executeSortieIntercept() {
+  const raid = GameState.incomingRaid;
+  if (!raid) return;
+  const armyPower = calculateArmyPower(GameState.troops, '', true);
+  if (armyPower <= 0) {
+    showToast('請先編成野戰部隊（或確認神機營火藥庫存）方可出城迎敵！');
+    return;
+  }
+  const sortieFood = Math.max(1, getTotalTroopsCount()) * 2;
+  consumeFood(sortieFood);
+
+  const cfg = {
+    battleType: 'sortie',
+    battleTitle: '出城主動迎敵戰',
+    enemyName: raid.name,
+    enemyTotalPower: raid.power,
+    enemyProfile: raid.profile,
+    troopsMap: { ...GameState.troops },
+    leaderId: GameState.decrees.military.leaderId || '',
+    marchFoodSpent: sortieFood,
+    isTwoStageSortie: true
+  };
+  const report = runDetailedBattle(cfg);
+
+  if (report.isVictory) {
+    GameState.incomingRaid = null;
+    AudioFX.play('win');
+    addLog(`【出城大捷】我軍主動出擊全殲「${raid.name}」！俘虜 ${report.losses.captivesGained} 人，詳細戰報已生成。`, 'good');
+  } else {
+    raid.power = cfg._remainingEnemyPower || Math.max(40, Math.round(raid.power * 0.65));
+    AudioFX.play('alert');
+    addLog(`【野戰挫敵】出城迎擊重創流寇（剩餘戰力 ${raid.power}），殘寇將於 ${raid.daysLeft} 日後抵達進行二次守城！`, 'warn');
+  }
+  updateAllUI();
+  openBattleReportModal(report);
+}
+
+function resolveExpedition(exp) {
+  const camp = BANDIT_CAMPS.find(c => c.id === exp.campId);
+  if (exp.leaderId) {
+    const g = getGeneralById(exp.leaderId);
+    if (g) g.status = 'idle';
+  }
+
+  const report = runDetailedBattle({
+    battleType: 'expedition',
+    battleTitle: `遠征清剿「${camp?.name || exp.name}」`,
+    enemyName: camp?.name || exp.name,
+    enemyTotalPower: camp?.power || 500,
+    enemyProfile: camp?.profile || 'archer',
+    troopsMap: exp.troopsSnapshot,
+    leaderId: exp.leaderId,
+    marchFoodSpent: exp.marchFoodSpent || 0,
+    isTwoStageSortie: false,
+    campObj: camp
+  });
+
+  if (report.isVictory && camp) {
+    GameState.clearedCamps.push(camp.id);
+    GameState.raidCooldown += 1;
+    AudioFX.play('win');
+    addLog(`【蕩平匪巢】剿滅「${camp.name}」獲賞 ${fmtCopper(camp.rewardCopper)}、俘虜 ${report.losses.captivesGained} 人，冷卻期恢復 +1 天！`, 'good');
+  } else {
+    AudioFX.play('alert');
+    addLog(`【征討失利】攻打「${camp?.name || '匪窩'}」失利撤回，詳細戰報已歸檔至兵馬司！`, 'danger');
+  }
+  GameState.activeExpedition = null;
+  setGameSpeed(0);
+  openBattleReportModal(report);
 }
 
 function getMaxPopulation() {
@@ -1515,7 +2122,8 @@ function getMaxPopulation() {
 }
 
 function getWarehouseCapacity() {
-  return 500 + GameState.granaries * 3000;
+  const baseCap = 500 + GameState.granaries * 3000;
+  return hasTech('agri_t2') ? Math.round(baseCap * 1.10) : baseCap;
 }
 
 function getTotalStockUsed() {
@@ -1529,7 +2137,8 @@ function getWarmClothesCount() {
   for (const k in ITEMS) {
     if (ITEMS[k].isWarm) sum += (GameState.stock[k] || 0);
   }
-  return Math.floor(sum);
+  const bonus = hasTech('craft_t5') ? 1.10 : 1.0;
+  return Math.floor(sum * bonus);
 }
 
 function getTotalTroopsCount() {
@@ -1551,7 +2160,7 @@ function getAllocatedLabor() {
   const craftW = GameState.woodcutters + GameState.quarrymen + wsW;
   const buildW = GameState.builders;
   const scholarW = GameState.scholars;
-  const milW = GameState.wallGuards + getTotalTroopsCount() + getExpeditionSoldiersCount();
+  const milW = GameState.wallGuards + (GameState.drillGuards || 0) + getTotalTroopsCount() + getExpeditionSoldiersCount();
   const caravanW = GameState.activeCaravans.reduce((a, c) => a + (c.porters || 0) + (c.guards || 0), 0);
   const woundW = GameState.lightWounded + GameState.heavyWounded;
   const inVillageGens = GameState.generals.filter(g => g.status === 'idle').length;
@@ -1562,6 +2171,7 @@ function getIdleVillagers() {
   return Math.max(0, GameState.totalVillagers - getAllocatedLabor());
 }
 
+// 4.2 執掌加成計算公式（整合《格物士訓條》加成）
 function getDecreeBonus(decreeId) {
   const dCfg = DECREES.find(d => d.id === decreeId);
   const dSt = GameState.decrees[decreeId];
@@ -1570,7 +2180,8 @@ function getDecreeBonus(decreeId) {
   if (!gen || gen.status !== 'idle') return 0;
   const statVal = gen.stats[dCfg.statKey] || 0;
   const specBonus = gen.specialty.category === dCfg.statKey ? gen.specialty.bonus : 0;
-  return (statVal / 100) + specBonus;
+  const techExtra = (decreeId === 'scholar' && hasTech('acad_t3')) ? 0.05 : 0;
+  return (statVal / 100) + specBonus + techExtra;
 }
 
 function getGeneralById(id) {
@@ -1579,7 +2190,7 @@ function getGeneralById(id) {
 
 function addLog(text, type = 'info') {
   GameState.logs.unshift({ day: GameState.day, text, type });
-  if (GameState.logs.length > 100) GameState.logs.length = 100;
+  if (GameState.logs.length > 120) GameState.logs.length = 120;
 }
 
 function showToast(msg) {
@@ -1596,70 +2207,85 @@ function showToast(msg) {
   }, 2400);
 }
 
-// 6.8 戰力與剪刀石頭布相剋（剋制 +30% / 被剋 -20%）
+// 攻堅與守城戰力計算（整合 T1～T10 軍武兵法科技）
 function calculateArmyPower(troopsMap, leaderId = '', isFieldOrSiege = true) {
-  let totalAtk = 0;
-  let totalDef = 0;
+  let total = 0;
+  const hasGunpowder = (GameState.stock.gunpowder || 0) > 0;
+  const hasIronArmor = (GameState.stock.iron_armor || 0) > 0;
+  const hasLeatherArmor = (GameState.stock.leather_armor || 0) > 0;
+  const armorBonus = hasIronArmor ? 28 : (hasLeatherArmor ? 12 : 0);
+
   for (const u of UNIT_TYPES) {
     const cnt = troopsMap[u.id] || 0;
     if (cnt <= 0) continue;
-    let a = u.atk;
-    let d = u.def;
-    if (GameState.completedTechs.includes('forging')) {
-      a *= 1.15;
-      d *= 1.15;
+    if (u.id === 'gunner' && !hasGunpowder) continue;
+
+    let baseStat = isFieldOrSiege ? u.atk : u.def;
+    if (hasTech('mil_t1')) baseStat *= 1.04;
+    if (u.id === 'archer' || u.id === 'crossbowman') {
+      if (hasTech('mil_t2')) baseStat *= 1.08;
     }
-    if (u.id === 'gunner' && GameState.completedTechs.includes('siege_artillery')) {
-      a *= 1.35;
-    }
-    totalAtk += a * cnt;
-    totalDef += d * cnt;
+    if ((u.id === 'cavalry' || u.id === 'spearman') && hasTech('mil_t4')) baseStat *= 1.08;
+    if (u.id === 'gunner' && hasTech('mil_t9')) baseStat *= 1.15;
+
+    total += (baseStat + armorBonus * 0.5) * cnt;
   }
-  let mult = 1.0;
+
+  let mult = getMilitaryTechMultiplier();
+  if (hasTech('mil_t10')) mult *= 1.12;
+  if (!isFieldOrSiege && hasTech('mil_t7')) mult *= 1.12;
   if (GameState.decrees.military.option === 'expedition' && isFieldOrSiege) {
-    mult += 0.20 + getDecreeBonus('military') * 0.5;
+    mult *= (1 + 0.20 + getDecreeBonus('military') * 0.5);
   }
   if (leaderId) {
     const gen = getGeneralById(leaderId);
     if (gen) {
-      mult += gen.stats.martial / 200;
-      if (gen.specialty.name === '陷陣') mult += gen.specialty.bonus;
-      if (gen.specialty.name === '佈陣') totalDef *= (1 + gen.specialty.bonus);
+      mult *= (1 + (gen.stats.martial * 0.35) / 15);
+      if (gen.specialty.name === '陷陣') mult *= (1 + gen.specialty.bonus);
+      if (gen.specialty.name === '佈陣') mult *= (1 + gen.specialty.bonus);
     }
   }
   const moraleMult = 0.7 + (GameState.morale / 100) * 0.5;
-  return Math.round((totalAtk + totalDef * 0.8) * mult * moraleMult);
+  return Math.round(total * mult * moraleMult);
 }
 
+// 剪刀石頭布相剋（剋制 +30% / 被剋 -20%，《精銳合擊與戰陣》再 +10%）
 function getMatchupMultiplier(troopsMap, enemyProfile) {
   let mult = 1.0;
+  const counterBonus = hasTech('mil_t8') ? 0.33 : 0.30;
   for (const u of UNIT_TYPES) {
     const cnt = troopsMap[u.id] || 0;
     if (cnt <= 0) continue;
-    if (u.counters.includes(enemyProfile)) mult += 0.30;
+    if (u.counters.includes(enemyProfile)) mult += counterBonus;
     if (u.counteredBy.includes(enemyProfile)) mult -= 0.20;
   }
-  return Math.max(0.5, Math.min(1.6, mult));
+  return Math.max(0.5, Math.min(1.65, mult));
 }
 
 function getDefenseValues() {
   let peacetime = GameState.wallFort + GameState.wallGuards * 30;
-  if (GameState.completedTechs.includes('forging')) peacetime = Math.round(peacetime * 1.15);
   if (GameState.decrees.military.option === 'patrol') {
     peacetime = Math.round(peacetime * (1 + 0.25 + getDecreeBonus('military') * 0.5));
   }
-  const wartime = peacetime + calculateArmyPower(GameState.troops, '', false);
+  if (hasTech('mil_t2')) peacetime = Math.round(peacetime * 1.08);
+  if (hasTech('mil_t7')) peacetime = Math.round(peacetime * 1.12);
+
+  const militiaWallBonus = (GameState.troops.militia || 0) * 30;
+  const citizenWallBonus = Math.max(0, getIdleVillagers()) * 15;
+  const wartime = peacetime + militiaWallBonus + citizenWallBonus + calculateArmyPower(GameState.troops, '', false);
   return { peacetime, wartime };
 }
 
-// 6.5 發展度等級與我方佔有率議價區間
 function getTownLevel(dev) {
   return Math.min(10, Math.max(1, Math.ceil(dev / 100)));
 }
 
 function getTownBuyLimit(townId) {
   const ts = GameState.towns[townId] || { dev: 50, share: 0 };
-  return 10 + (getTownLevel(ts.dev) - 1) * 5;
+  let base = 10 + (getTownLevel(ts.dev) - 1) * 5;
+  if (hasTech('trade_t3')) base = Math.round(base * 1.10);
+  if (hasTech('trade_t9')) base = Math.round(base * 1.15);
+  return base;
 }
 
 function getShareTierBounds(share, isLuoyang = false) {
@@ -1676,19 +2302,29 @@ function getTownItemPrices(townId, itemId, isMerchant = false, merchantMult = nu
   const bounds = getShareTierBounds(ts.share, town?.isLuoyang);
 
   let supplyMult = 1.15;
-  if (town.lowItems.includes(itemId)) supplyMult = (bounds.low[0] + bounds.low[1]) / 2;
-  else if (town.highItems.includes(itemId)) supplyMult = (bounds.high[0] + bounds.high[1]) / 2;
+  if (town.lowItems.includes(itemId)) {
+    const lowCap = hasTech('trade_t7') ? Math.max(0.55, bounds.low[1] * 0.92) : bounds.low[1];
+    supplyMult = (bounds.low[0] + lowCap) / 2;
+  } else if (town.highItems.includes(itemId)) {
+    const highFloor = hasTech('trade_t6') ? bounds.high[0] * 1.08 : bounds.high[0];
+    supplyMult = (highFloor + bounds.high[1]) / 2;
+  }
+
+  let tradeAdvantage = 0;
+  if (hasTech('trade_t3')) tradeAdvantage += 0.04;
+  if (hasTech('trade_t7')) tradeAdvantage += 0.05;
+  if (hasTech('trade_t10')) tradeAdvantage += 0.08;
 
   const seasonIdx = Math.floor(((GameState.day - 1) % 120) / 30);
   if (seasonIdx === 3 && (item.cat === 'food' || item.isWarm)) supplyMult *= 1.15;
   if (seasonIdx === 2 && item.cat === 'food') supplyMult *= 0.90;
 
-  let buyPrice = Math.ceil(item.price * supplyMult);
-  let sellPrice = Math.floor(item.price * supplyMult * 0.95);
+  let buyPrice = Math.ceil(item.price * supplyMult * (1 - tradeAdvantage));
+  let sellPrice = Math.floor(item.price * supplyMult * 0.95 * (1 + tradeAdvantage));
 
   if (isMerchant && merchantMult) {
-    buyPrice = Math.ceil(item.price * supplyMult * merchantMult.sellMult);
-    sellPrice = Math.floor(item.price * supplyMult * merchantMult.buyMult);
+    buyPrice = Math.ceil(item.price * supplyMult * merchantMult.sellMult * (1 - tradeAdvantage));
+    sellPrice = Math.floor(item.price * supplyMult * merchantMult.buyMult * (1 + tradeAdvantage));
   }
 
   if (GameState.decrees.trade.option === 'state_arms' && town.isMilitaryBorder) {
@@ -1737,42 +2373,78 @@ function advanceOneDay() {
       }
     }
 
-    // 2. 格物院科研推演（每名格物士日耗 10 文銅錢）
+    // 2. 護村府兵練兵崗位
+    if ((GameState.drillGuards || 0) > 0) {
+      GameState.drillCounter = (GameState.drillCounter || 0) + 1;
+      if (GameState.drillCounter >= 7) {
+        GameState.drillCounter = 0;
+        const milLeaderId = GameState.decrees.military.leaderId;
+        const gen = milLeaderId ? getGeneralById(milLeaderId) : null;
+        const gain = 1 + GameState.drillGuards;
+        if (gen && gen.status === 'idle') {
+          gen.stats.martial = Math.min(100, gen.stats.martial + gain);
+          addLog(`【校場操演】練兵崗位滿 7 日，執掌將領「${gen.name}」武略提升 +${gain} 點（現為 ${gen.stats.martial}）！`, 'good');
+        }
+        GameState.morale = Math.min(100, GameState.morale + 5);
+      }
+    }
+
+    // 3. 格物院 T1～T10 科研推演
     if (GameState.scholars > 0) {
-      const fee = GameState.scholars * 10;
-      if (GameState.copper >= fee) {
-        GameState.copper -= fee;
+      const feePerScholar = getScholarDailyFeePerPerson();
+      const totalFee = Math.round(GameState.scholars * feePerScholar);
+      if (GameState.copper >= totalFee) {
+        GameState.copper -= totalFee;
         if (GameState.activeTechId) {
           const tech = TECHS.find(t => t.id === GameState.activeTechId);
           if (tech) {
-            let mult = 1 + GameState.scholars * 0.12;
+            const effDays = getTechEffectiveDays(tech);
+            let mult = 1 + GameState.scholars * (hasTech('acad_t3') ? 0.11 : 0.10);
+            if (hasTech('acad_t1')) mult += 0.08;
+            if (hasTech('acad_t4')) mult += 0.10;
+            if (hasTech('acad_t6')) mult += (GameState.workshops.length > 0 ? 0.18 : 0.12);
+            if (hasTech('acad_t7')) mult += 0.10;
+            if (hasTech('acad_t8')) mult += 0.14;
+            if (hasTech('acad_t9')) mult *= 1.08;
+            if (hasTech('acad_t10')) mult += 0.16;
+
             if (GameState.decrees.scholar.option === 'research') {
               mult += 0.40 + getDecreeBonus('scholar') * 0.5;
             }
-            GameState.techProgress += 5 * mult;
-            if (GameState.techProgress >= tech.pts) {
+            GameState.techProgress += 1 * mult;
+            if (GameState.techProgress >= effDays) {
               GameState.completedTechs.push(tech.id);
               GameState.activeTechId = '';
               GameState.techProgress = 0;
-              GameState.reputation = Math.min(1500, GameState.reputation + 45);
-              addLog(`【格物大成】成功研發${tech.name}！全村聲望 +45。`, 'good');
+              const repGain = 25 + tech.tier * 10;
+              GameState.reputation = Math.min(1500, GameState.reputation + repGain);
+
+              let refundMsg = '';
+              if (hasTech('acad_t2')) {
+                const refund = Math.round(getTechEffectiveCost(tech) * 0.05);
+                GameState.copper += refund;
+                refundMsg = `（《算學籌策卷》返還 ${fmtCopper(refund)}）`;
+              }
+              addLog(`【格物大成】成功研析 T${tech.tier}${tech.name}${refundMsg}！全村聲望 +${repGain}。`, 'good');
               AudioFX.play('win');
             }
           }
         }
       } else {
-        addLog('【格物院】銅錢不足支付格物士日俸（10文/人），今日研發暫停。', 'warn');
+        addLog(`【格物院】銅錢不足支付格物士日俸（${totalFee}文），今日研發暫停。`, 'warn');
       }
     }
 
-    // 3. 軍糧與全村口糧消耗（優先鮮肉 0.5 單位折抵 1 單位糧食）
+    // 4. 軍糧與全村口糧消耗
     let troopFood = 0;
     for (const u of UNIT_TYPES) troopFood += (GameState.troops[u.id] || 0) * u.food;
     if (troopFood > 0) consumeFood(troopFood);
 
-    const fed = consumeFood(GameState.totalVillagers * 1.0);
+    const minMorale = GameState.decrees.military.option === 'drill' ? 20 : 10;
+    const foodEff = hasTech('agri_t8') ? 0.94 : 1.0;
+    const fed = consumeFood(GameState.totalVillagers * 1.0 * foodEff);
     if (!fed) {
-      GameState.morale = Math.max(10, GameState.morale - 6);
+      GameState.morale = Math.max(minMorale, GameState.morale - 6);
       if (Math.random() < 0.25 && GameState.totalVillagers > 3) {
         GameState.totalVillagers -= 1;
         addLog('【斷糧饑荒】村庫糧肉告罄，1 名村民饑餓離世，民心下滑！', 'danger');
@@ -1783,32 +2455,37 @@ function advanceOneDay() {
       GameState.morale = Math.min(100, GameState.morale + 1);
     }
 
-    // 4. 冬季防寒檢定（每年最後 30 天）
+    // 5. 冬季防寒檢定
     if (isWinter) {
       const warm = getWarmClothesCount();
-      if (warm < GameState.totalVillagers && Math.random() < 0.18 && GameState.totalVillagers > 3) {
+      const freezeChance = (hasTech('agri_t6') ? 0.15 : 0.18) * (hasTech('agri_t10') ? 0.80 : 1.0);
+      if (warm < GameState.totalVillagers && Math.random() < freezeChance && GameState.totalVillagers > 3) {
         GameState.totalVillagers -= 1;
-        GameState.morale = Math.max(10, GameState.morale - 5);
+        GameState.morale = Math.max(minMorale, GameState.morale - 5);
         addLog(`【寒冬凍餒】禦寒衣物（${warm}件）少於人口（${GameState.totalVillagers + 1}人），1 名村民受凍折損！`, 'danger');
       }
     }
 
-    // 5. 傷兵自然康復與醫藥品救治
+    // 6. 傷兵自然康復與醫藥品救治
     processWoundedDaily();
 
-    // 6. 農牧司：單田獨立排工生長（120天）與收成彈窗
-    const harvestBonus = (GameState.decrees.agri.option === 'harvest' ? (0.25 + getDecreeBonus('agri') * 0.4) : 0)
-      + (GameState.completedTechs.includes('plow') ? 0.30 : 0)
-      + (GameState.completedTechs.includes('herbal_compendium') ? 0.10 : 0);
+    // 7. 農牧司：單田獨立排工生長（120天）與收成彈窗
+    let harvestBonus = GameState.decrees.agri.option === 'harvest' ? (0.25 + getDecreeBonus('agri') * 0.4) : 0;
+    if (hasTech('agri_t1')) harvestBonus += 0.08;
+    if (hasTech('agri_t5')) harvestBonus += 0.10;
+    if (hasTech('agri_t7')) harvestBonus += 0.12;
+    if (hasTech('agri_t10')) harvestBonus += 0.15;
 
+    const growSpeed = hasTech('agri_t7') ? 1.08 : 1.0;
     const harvested = [];
     for (const f of GameState.fields) {
       if (f.workers > 0) {
-        f.progress += 1;
+        f.progress += growSpeed;
         if (f.progress >= 120) {
           const workerMult = 1 + (f.workers - 1) * 0.10;
           const baseYield = f.crop === 'hemp' ? 80 : 75;
-          const amt = Math.round(baseYield * workerMult * (1 + harvestBonus));
+          const herbExtra = (f.crop === 'herb' && hasTech('agri_t9')) ? 0.14 : 0;
+          const amt = Math.round(baseYield * workerMult * (1 + harvestBonus + herbExtra));
           GameState.stock[f.crop] = (GameState.stock[f.crop] || 0) + amt;
           f.progress = 0;
           harvested.push({ fieldId: f.id, crop: f.crop, amount: amt });
@@ -1816,13 +2493,14 @@ function advanceOneDay() {
       }
     }
 
-    // 山林狩獵小隊（每 5 人 1 隊，每日結算 1~50 鮮肉與皮毛，20% 傷亡風險）
+    // 山林狩獵小隊
     if (GameState.huntTeams > 0) {
       let meatSum = 0;
       let furSum = 0;
+      const huntMult = 1 + (hasTech('agri_t3') ? 0.08 : 0) + (hasTech('agri_t10') ? 0.15 : 0);
       for (let i = 0; i < GameState.huntTeams; i++) {
-        meatSum += randInt(1, 50);
-        furSum += randInt(1, 12);
+        meatSum += Math.round(randInt(8, 22) * huntMult);
+        furSum += Math.round(randInt(1, 10) * huntMult);
         if (Math.random() < 0.20 && GameState.totalVillagers > 4) {
           if (Math.random() < 0.65) {
             GameState.lightWounded += 1;
@@ -1837,12 +2515,12 @@ function advanceOneDay() {
       GameState.stock.fur += furSum;
     }
 
-    // 農場家畜育種（固定 3 人，僅耗大米）
-    if (GameState.farmBreedActive && GameState.farmBreedItem) {
+    // 農場家畜育種
+    if (GameState.farms > 0 && GameState.farmBreedActive && GameState.farmBreedItem) {
       const it = ITEMS[GameState.farmBreedItem];
       const curCnt = Math.floor(GameState.stock[it.id] || 0);
       if (Math.floor(curCnt / 2) >= 1) {
-        let spd = 1.0;
+        let spd = 1.0 + (hasTech('agri_t3') ? 0.08 : 0) + (hasTech('agri_t10') ? 0.15 : 0);
         if (GameState.decrees.agri.option === 'pasture') spd += 0.25 + getDecreeBonus('agri') * 0.4;
         GameState.farmBreedProgress += spd;
         if (GameState.farmBreedProgress >= it.days) {
@@ -1856,18 +2534,38 @@ function advanceOneDay() {
       }
     }
 
-    // 7. 伐木（30/日）、採石（10/日）與 7 大工坊生產／改裝
-    if (GameState.woodcutters > 0) GameState.stock.wood += GameState.woodcutters * 30;
-    if (GameState.quarrymen > 0) GameState.stock.stone += GameState.quarrymen * 10;
+    // 8. 伐木、採石與 7 大工坊生產／改裝
+    const gatherMult = hasTech('craft_t1') ? 1.08 : 1.0;
+    if (GameState.woodcutters > 0) GameState.stock.wood += Math.round(GameState.woodcutters * 30 * gatherMult);
+    if (GameState.quarrymen > 0) GameState.stock.stone += Math.round(GameState.quarrymen * 10 * gatherMult);
 
-    let shopSpd = 1.0;
-    if (GameState.decrees.craft.option === 'shop_speed') shopSpd += 0.25 + getDecreeBonus('craft') * 0.4;
-    if (GameState.completedTechs.includes('forging')) shopSpd += 0.25;
-    const extraChance = GameState.decrees.craft.option === 'masterwork' ? (0.15 + getDecreeBonus('craft') * 0.2) : 0;
+    let baseShopSpd = 1.0;
+    if (GameState.decrees.craft.option === 'shop_speed') baseShopSpd += 0.25 + getDecreeBonus('craft') * 0.4;
+    if (hasTech('craft_t7')) baseShopSpd += 0.12;
+    if (hasTech('craft_t10')) baseShopSpd += 0.15;
+    if (hasTech('acad_t6') && GameState.scholars > 0) baseShopSpd += 0.06;
+    if (hasTech('acad_t9')) baseShopSpd += 0.10;
+    if (hasTech('acad_t10')) baseShopSpd += 0.05;
+
+    let extraChance = GameState.decrees.craft.option === 'masterwork' ? (0.15 + getDecreeBonus('craft') * 0.2) : 0;
+    if (hasTech('craft_t3')) extraChance += 0.06;
+    if (hasTech('craft_t7')) extraChance += 0.06;
+    if (hasTech('craft_t10')) extraChance += 0.08;
+    const craftLeader = GameState.decrees.craft.leaderId ? getGeneralById(GameState.decrees.craft.leaderId) : null;
+    if (craftLeader && craftLeader.status === 'idle' && craftLeader.specialty.name === '百鍊') {
+      extraChance += craftLeader.specialty.bonus;
+    }
 
     for (const ws of GameState.workshops) {
+      let typeSpd = baseShopSpd;
+      if (hasTech('craft_t1') && (ws.type === 'smelt_shop' || ws.type === 'textile_shop')) typeSpd += 0.08;
+      if (hasTech('craft_t4') && ws.type === 'smelt_shop') typeSpd += 0.10;
+      if (hasTech('craft_t5') && ws.type === 'textile_shop') typeSpd += 0.12;
+      if (hasTech('craft_t8') && ws.type === 'weapon_shop') typeSpd += 0.14;
+      if (hasTech('agri_t6') && ws.type === 'med_shop') typeSpd += 0.12;
+
       if (ws.remodelDays > 0) {
-        ws.remodelDays = Math.max(0, ws.remodelDays - 1 * shopSpd);
+        ws.remodelDays = Math.max(0, ws.remodelDays - 1 * typeSpd);
         if (ws.remodelDays === 0) {
           ws.recipe = ws.pendingRecipe;
           ws.pendingRecipe = '';
@@ -1887,19 +2585,23 @@ function advanceOneDay() {
       if (!enough) continue;
 
       const workerMult = 1 + (ws.workers - 1) * 0.25;
-      ws.progress += workerMult * shopSpd;
+      ws.progress += workerMult * typeSpd;
       if (ws.progress >= it.days) {
         for (const [rk, need] of Object.entries(it.inputs || {})) consumeInputStock(rk, need);
         let qty = 1;
-        if (Math.random() < extraChance) qty += 1;
+        if (Math.random() < extraChance) {
+          qty += 1;
+          addLog(`【精工百鍊】${WORKSHOP_TYPES[ws.type].name}觸發百鍊奇效，額外產出 1 單位「${it.name}」！`, 'good');
+        }
         GameState.stock[it.id] = (GameState.stock[it.id] || 0) + qty;
         ws.progress = 0;
       }
     }
 
-    // 8. 施工隊列（橫向左右累加，開工扣料，築城隊施工期間每人每日額外耗糧 +1）
+    // 9. 施工隊列
     if (GameState.buildQueue.length > 0 && GameState.builders > 0) {
-      consumeFood(GameState.builders * 1.0);
+      const buildFoodMult = hasTech('craft_t9') ? 0.85 : 1.0;
+      consumeFood(GameState.builders * 1.0 * buildFoodMult);
       const task = GameState.buildQueue[0];
       if (!task.started) {
         if (GameState.stock.wood >= task.wood && GameState.stock.stone >= task.stone) {
@@ -1913,8 +2615,14 @@ function advanceOneDay() {
       if (task.started) {
         let bMult = 1 + Math.max(0, GameState.builders - 5) * 0.12;
         if (GameState.decrees.craft.option === 'build_rush') bMult += 0.25 + getDecreeBonus('craft') * 0.4;
+        if (hasTech('acad_t4')) bMult += 0.08;
+        if (hasTech('craft_t2')) bMult += 0.10;
+        if (hasTech('craft_t6')) bMult += 0.12;
+        if (hasTech('craft_t9') && task.type === 'wall') bMult += 0.15;
+        if (hasTech('craft_t10')) bMult += 0.15;
         if (task.type === 'field' && GameState.decrees.agri.option === 'reclaim') bMult += 0.25 + getDecreeBonus('agri') * 0.4;
-        if (task.type === 'field' && GameState.completedTechs.includes('plow')) bMult += 0.30;
+        if (task.type === 'field' && hasTech('agri_t1')) bMult += 0.10;
+        if (task.type === 'field' && hasTech('agri_t5')) bMult += 0.12;
 
         task.progress += bMult;
         if (task.progress >= task.days) {
@@ -1924,10 +2632,13 @@ function advanceOneDay() {
       }
     }
 
-    // 9. 穀倉超限損耗檢定
+    // 10. 穀倉超限損耗檢定
     const cap = getWarehouseCapacity();
     const used = getTotalStockUsed();
-    if (used > cap && Math.random() < 0.30) {
+    let spoilChance = 0.30;
+    if (hasTech('agri_t2')) spoilChance *= 0.85;
+    if (hasTech('agri_t8')) spoilChance *= 0.80;
+    if (used > cap && Math.random() < spoilChance) {
       const loss = Math.min(GameState.stock.rice, Math.max(5, Math.ceil((used - cap) * 0.15)));
       if (loss > 0) {
         GameState.stock.rice -= loss;
@@ -1935,14 +2646,15 @@ function advanceOneDay() {
       }
     }
 
-    // 10. 商貿與軍事每日推演
+    // 11. 商貿與軍事每日推演
     processTradeDaily();
     processMilitaryDaily();
 
-    // 11. 定期流民與將領刷新（每 8 日）
+    // 12. 定期流民與將領刷新
     if (GameState.day % 8 === 0) {
       const isRecruit = GameState.decrees.scholar.option === 'recruit';
-      const newVag = randInt(2, isRecruit ? 6 : 4);
+      const scholarBonus = GameState.scholars * 2;
+      const newVag = randInt(2, isRecruit ? 6 : 4) + scholarBonus;
       GameState.vagrantCount += newVag;
       if (GameState.candidateGenerals.length > 0) {
         GameState.vagrantCount += GameState.candidateGenerals.length;
@@ -1957,7 +2669,7 @@ function advanceOneDay() {
       }
     }
 
-    // 12. 農田收成彈窗指定下期作物
+    // 13. 農田收成彈窗
     if (harvested.length > 0) {
       setGameSpeed(0);
       AudioFX.play('harvest');
@@ -1999,7 +2711,9 @@ function consumeFood(grainNeeded) {
 function processWoundedDaily() {
   if (GameState.lightWounded === 0 && GameState.heavyWounded === 0) return;
   const isMed = GameState.decrees.scholar.option === 'medical';
-  const medBonus = isMed ? (0.40 + getDecreeBonus('scholar') * 0.3) : 0;
+  let medBonus = isMed ? (0.40 + getDecreeBonus('scholar') * 0.3) : 0;
+  if (hasTech('agri_t4')) medBonus += 0.10;
+  if (hasTech('agri_t9')) medBonus += 0.14;
 
   let usedMed = false;
   for (const mk of ['panacea', 'trauma_med', 'plague_pill', 'hemostatic']) {
@@ -2015,7 +2729,10 @@ function processWoundedDaily() {
   }
 
   if (GameState.heavyWounded > 0 && !usedMed) {
-    const worsen = isMed ? 0.05 : 0.10;
+    let baseWorsen = 0.10;
+    if (hasTech('agri_t4')) baseWorsen = 0.07;
+    if (hasTech('agri_t9')) baseWorsen = 0.04;
+    const worsen = isMed ? baseWorsen * 0.5 : baseWorsen;
     if (Math.random() < worsen) {
       GameState.heavyWounded -= 1;
       if (GameState.totalVillagers > 3) GameState.totalVillagers -= 1;
@@ -2023,8 +2740,8 @@ function processWoundedDaily() {
     }
   }
 
-  const lightHeal = Math.min(0.95, (1 / 6) * (1 + medBonus) * (usedMed ? 2.1 : 1));
-  const heavyHeal = Math.min(0.85, (1 / 13) * (1 + medBonus) * (usedMed ? 2.1 : 1));
+  const lightHeal = Math.min(0.95, (1 / 6) * (1 + medBonus) * (usedMed ? 2.0 : 1));
+  const heavyHeal = Math.min(0.85, (1 / 13) * (1 + medBonus) * (usedMed ? 2.0 : 1));
   if (GameState.lightWounded > 0 && Math.random() < lightHeal) {
     GameState.lightWounded -= 1;
     addLog('【傷癒歸隊】1 名輕傷員已康復歸隊。', 'good');
@@ -2047,6 +2764,9 @@ function completeBuildTask(task) {
   } else if (task.type === 'granary') {
     GameState.granaries += 1;
     addLog(`【穀倉落成】新建穀倉 1 座，倉儲上限提升至 ${getWarehouseCapacity()} 單位！`, 'good');
+  } else if (task.type === 'farm') {
+    GameState.farms += 1;
+    addLog('【農場落成】新建農場 1 座，已解鎖【農牧司】家畜育種功能！', 'good');
   } else if (task.type === 'academy') {
     GameState.academies += 1;
     addLog('【蒙學落成】新建蒙學 1 座，格物士席位 +10 人！', 'good');
@@ -2074,12 +2794,14 @@ function completeBuildTask(task) {
 function processTradeDaily() {
   const isClosed = GameState.decrees.trade.option === 'closed_border';
 
-  // 遠行商隊推進
   for (let i = GameState.activeCaravans.length - 1; i >= 0; i--) {
     const cv = GameState.activeCaravans[i];
     if (isClosed) continue;
     let spd = 1.0;
-    if (GameState.completedTechs.includes('post_road')) spd += 0.50;
+    if (hasTech('trade_t1')) spd += 0.10;
+    if (hasTech('trade_t4')) spd += 0.10;
+    if (hasTech('trade_t6')) spd += 0.12;
+    if (hasTech('trade_t9')) spd += 0.15;
     if (cv.horses > 0) spd += 0.15;
     if (cv.leaderId) {
       const gen = getGeneralById(cv.leaderId);
@@ -2098,7 +2820,8 @@ function processTradeDaily() {
       const ts = GameState.towns[cv.townId];
       if (ts) {
         ts.dev = Math.min(1000, ts.dev + Math.max(1, Math.floor(cv.tradeVolume / 1000)));
-        ts.share = Math.min(100, ts.share + randInt(4, 8));
+        const shareMult = 1 + (hasTech('trade_t2') ? 0.10 : 0) + (hasTech('trade_t5') ? 0.12 : 0) + (hasTech('trade_t10') ? 0.15 : 0);
+        ts.share = Math.min(100, ts.share + Math.max(1, Math.round(randInt(4, 8) * shareMult)));
       }
       const repGain = Math.min(60, 15 + Math.floor(cv.tradeVolume / 500));
       GameState.reputation = Math.min(1500, GameState.reputation + repGain);
@@ -2108,9 +2831,9 @@ function processTradeDaily() {
     }
   }
 
-  // 定期商約結算
   if (!isClosed && GameState.tradePosts > 0) {
-    const feeRate = GameState.decrees.trade.option === 'free_trade' ? 0.20 : 0.30;
+    let feeRate = GameState.decrees.trade.option === 'free_trade' ? 0.20 : 0.30;
+    if (hasTech('trade_t5')) feeRate = Math.max(0.05, feeRate - 0.08);
     for (const ct of GameState.contracts) {
       ct.daysLeft -= 1;
       if (ct.daysLeft <= 0) {
@@ -2120,7 +2843,6 @@ function processTradeDaily() {
     }
   }
 
-  // 村口互市行商倒數
   if (!isClosed && !activeMerchant) {
     GameState.merchantCooldown -= 1;
     if (GameState.merchantCooldown <= 0) {
@@ -2157,7 +2879,8 @@ function executeContractCycle(ct, feeRate) {
   const ts = GameState.towns[ct.townId];
   if (ts) {
     ts.dev = Math.min(1000, ts.dev + Math.max(1, Math.floor((buyCost + sellEarn) / 1000)));
-    ts.share = Math.min(100, ts.share + 2);
+    const shareGain = (hasTech('trade_t8') || hasTech('trade_t10')) ? 3 : 2;
+    ts.share = Math.min(100, ts.share + shareGain);
   }
   addLog(`【商約履約】與「${ct.townName}」定期商約結算完成（扣轉運費 ${fmtCopper(fee)}），淨收支 ${net >= 0 ? '+' : ''}${fmtCopper(net)}。`, 'good');
 }
@@ -2199,11 +2922,11 @@ function triggerGateMerchant() {
 }
 
 function processMilitaryDaily() {
-  // 主動出征剿匪推進
   if (GameState.activeExpedition) {
     const exp = GameState.activeExpedition;
     let spd = 1.0;
-    if (GameState.completedTechs.includes('post_road')) spd += 0.50;
+    if (hasTech('trade_t1')) spd += 0.10;
+    if (hasTech('mil_t3')) spd += 0.10;
     if (GameState.decrees.military.option === 'expedition') spd += 0.15;
     if (exp.leaderId) {
       const g = getGeneralById(exp.leaderId);
@@ -2213,7 +2936,6 @@ function processMilitaryDaily() {
     if (exp.daysLeft <= 0) resolveExpedition(exp);
   }
 
-  // 流寇來襲預警與抵達
   if (GameState.incomingRaid) {
     GameState.incomingRaid.daysLeft -= 1;
     if (GameState.incomingRaid.daysLeft <= 0) {
@@ -2225,9 +2947,12 @@ function processMilitaryDaily() {
     GameState.raidCooldown -= 1;
     if (GameState.raidCooldown <= 0) {
       const isClosed = GameState.decrees.trade.option === 'closed_border';
-      GameState.raidCooldown = isClosed ? 14 : 7;
+      const activeCampsCount = BANDIT_CAMPS.filter(c => !GameState.clearedCamps.includes(c.id)).length;
+      const baseCd = isClosed ? 14 : 7;
+      GameState.raidCooldown = Math.max(3, baseCd - activeCampsCount);
+
       const repScale = 1 + (GameState.reputation / 500);
-      const power = Math.round(randInt(115, 225) * repScale);
+      const power = Math.round(randInt(115, 240) * repScale);
       const days = randInt(3, 10);
       const profiles = ['archer', 'cavalry', 'spearman'];
       GameState.incomingRaid = {
@@ -2244,103 +2969,8 @@ function processMilitaryDaily() {
   }
 }
 
-function resolveVillageRaidDefense(raid) {
-  const { wartime } = getDefenseValues();
-  const matchup = getMatchupMultiplier(GameState.troops, raid.profile);
-  const effectiveDef = Math.round(wartime * matchup);
-
-  if (effectiveDef >= raid.power) {
-    const lootScale = 1 + (GameState.reputation / 750);
-    const copperGain = Math.round(randInt(280, 650) * lootScale);
-    const repGain = randInt(25, 50);
-    GameState.copper += copperGain;
-    GameState.reputation = Math.min(1500, GameState.reputation + repGain);
-    if (effectiveDef < raid.power * 1.25 && Math.random() < 0.4) GameState.lightWounded += 1;
-    AudioFX.play('win');
-    addLog(`【守村大捷】軍民同心擊退「${raid.name}」！繳獲 ${fmtCopper(copperGain)}，聲望 +${repGain}。`, 'good');
-  } else {
-    const lossCopper = Math.min(GameState.copper, raid.power * 2);
-    const lossRice = Math.min(GameState.stock.rice, Math.round(raid.power * 0.5));
-    GameState.copper -= lossCopper;
-    GameState.stock.rice -= lossRice;
-    GameState.morale = Math.max(10, GameState.morale - 15);
-    GameState.reputation = Math.max(0, GameState.reputation - 30);
-    const dead = Math.min(Math.max(0, GameState.totalVillagers - 3), randInt(1, 3));
-    GameState.totalVillagers -= dead;
-    GameState.heavyWounded += 1;
-    AudioFX.play('alert');
-    addLog(`【村防失守】「${raid.name}」攻破村牆！劫走 ${fmtCopper(lossCopper)}、大米 ${lossRice} 單位，折損 ${dead} 人！`, 'danger');
-  }
-}
-
-// 6.8 出城迎敵 → 殘寇二次守城兩階段決斷
-function executeSortieIntercept() {
-  const raid = GameState.incomingRaid;
-  if (!raid) return;
-  const armyPower = calculateArmyPower(GameState.troops, '', true);
-  if (armyPower <= 0) {
-    showToast('請先編成野戰部隊方可出城迎敵！');
-    return;
-  }
-  const matchup = getMatchupMultiplier(GameState.troops, raid.profile);
-  const sortiePower = Math.round(armyPower * matchup);
-
-  if (sortiePower >= raid.power) {
-    const lootScale = 1 + (GameState.reputation / 750);
-    const copperGain = Math.round(randInt(350, 750) * lootScale);
-    const repGain = randInt(30, 55);
-    GameState.copper += copperGain;
-    GameState.reputation = Math.min(1500, GameState.reputation + repGain);
-    GameState.lightWounded += randInt(0, 1);
-    GameState.incomingRaid = null;
-    closeModal();
-    AudioFX.play('win');
-    addLog(`【出城大捷】我軍主動出擊全殲「${raid.name}」！繳獲 ${fmtCopper(copperGain)}，聲望 +${repGain}。`, 'good');
-    updateAllUI();
-  } else {
-    // 兩階段：野戰削弱敵軍後，殘寇繼續逼近進行二次守城
-    const remainingPower = Math.max(40, raid.power - Math.round(sortiePower * 0.85));
-    raid.power = remainingPower;
-    GameState.lightWounded += 1;
-    GameState.heavyWounded += 1;
-    closeModal();
-    AudioFX.play('alert');
-    addLog(`【野戰挫敵】出城迎擊重創流寇，敵軍戰力削弱為 ${remainingPower} 點，殘寇將於 ${raid.daysLeft} 日後抵達進行二次守城！`, 'warn');
-    updateAllUI();
-  }
-}
-
-function resolveExpedition(exp) {
-  const camp = BANDIT_CAMPS.find(c => c.id === exp.campId);
-  if (exp.leaderId) {
-    const g = getGeneralById(exp.leaderId);
-    if (g) g.status = 'idle';
-  }
-  const rawPower = calculateArmyPower(exp.troopsSnapshot, exp.leaderId, true);
-  const matchup = getMatchupMultiplier(exp.troopsSnapshot, camp?.profile || 'archer');
-  const finalPower = Math.round(rawPower * matchup);
-
-  if (camp && finalPower >= camp.power) {
-    GameState.clearedCamps.push(camp.id);
-    GameState.copper += camp.rewardCopper;
-    GameState.reputation = Math.min(1500, GameState.reputation + camp.rewardRep);
-    for (const [ik, qty] of Object.entries(camp.loot || {})) {
-      GameState.stock[ik] = (GameState.stock[ik] || 0) + qty;
-    }
-    GameState.lightWounded += randInt(0, 2);
-    AudioFX.play('win');
-    addLog(`【蕩平匪巢】大軍凱旋！剿滅「${camp.name}」獲賞 ${fmtCopper(camp.rewardCopper)} 與戰利品，聲望 +${camp.rewardRep}！`, 'good');
-  } else {
-    GameState.heavyWounded += randInt(1, 3);
-    GameState.morale = Math.max(10, GameState.morale - 12);
-    AudioFX.play('alert');
-    addLog(`【征討失利】攻打「${camp?.name || '匪窩'}」戰力不足（我軍 ${finalPower} vs 匪軍 ${camp?.power || 0}），大軍負傷撤回！`, 'danger');
-  }
-  GameState.activeExpedition = null;
-}
-
 // ============================================================================
-// 彈窗系統（收成彈窗、2倍大左右雙欄貨單、烽火迎敵）
+// 彈窗系統
 // ============================================================================
 function openModal(title, contentHtml, bottomHtml = '', closable = true, isManifest2x = false) {
   modalClosable = closable;
@@ -2358,7 +2988,6 @@ function closeModal() {
   document.getElementById('modalMask').classList.remove('open');
 }
 
-// 6.3 農牧司收成彈窗：同時安排下期種植種類
 function openHarvestModal(harvested) {
   const rows = harvested.map(hf => `
     <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
@@ -2401,7 +3030,6 @@ function confirmHarvestSow(fieldIds) {
   showToast('已完成下期作物播種安排');
 }
 
-// 6.5 2倍大左右雙欄各自倉庫貨單視窗 (.manifest-2x)
 function openManifestModal(mode, townIdOverride = null) {
   const townId = mode === 'merchant'
     ? activeMerchant.townId
@@ -2674,7 +3302,6 @@ function renderWarehouse21() {
     `;
   }).join('');
 
-  // 若有搜尋關鍵字或展開某大類，顯示抽屜明細
   if (kw) {
     const matched = Object.values(ITEMS).filter(it => it.name.toLowerCase().includes(kw));
     drawer.classList.add('open');
@@ -2764,7 +3391,7 @@ function renderHubPanel() {
   else if (activeHub === 'military') panel.innerHTML = renderMilitaryHub();
 }
 
-// 6.1 一、政令司
+// 一、政令司
 function renderDecreeHub() {
   const inVillageGens = GameState.generals.filter(g => g.status === 'idle');
   const cards = DECREES.map(d => {
@@ -2803,14 +3430,14 @@ function renderDecreeHub() {
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="panel-head">
         <span>一、政令司 · 五大施政綱領（每令限 1 名在村將領執掌）</span>
-        <span class="text-dim">將領出征或遠行商隊離村期間自動停止執掌加成</span>
+        <span class="text-dim">執掌加成％ = 對應能力值 + 四級專長（離村立即停效）</span>
       </div>
       ${cards}
     </div>
   `;
 }
 
-// 6.2 二、戶籍冊
+// 二、戶籍冊
 function renderCensusHub() {
   const maxPop = getMaxPopulation();
   const freeBeds = Math.max(0, maxPop - GameState.totalVillagers);
@@ -2860,7 +3487,7 @@ function renderCensusHub() {
       </div>
 
       <div class="card-item">
-        <div class="card-head"><span>★ 村口在野將領（逾期未招撫轉為一般流民）</span></div>
+        <div class="card-head"><span>★ 村口在野將領（共 ${GameState.candidateGenerals.length} 位・逾期未招撫轉為一般流民）</span></div>
         ${candHtml}
       </div>
 
@@ -2906,7 +3533,7 @@ function demoteGen(id) {
   updateAllUI();
 }
 
-// 6.3 三、農牧司（3欄陣列單田排工、未收成鎖定、收成彈窗指定、狩獵解說不標結算數字）
+// 三、農牧司
 function renderAgriHub() {
   const idle = getIdleVillagers();
   const cropBadges = {
@@ -2926,7 +3553,7 @@ function renderAgriHub() {
         </div>
         <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
         <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="text-dim">進度 ${f.progress}/120天（預估 ${estYield} 單位）</span>
+          <span class="text-dim">進度 ${Math.floor(f.progress)}/120天（基礎 ${estYield} 單位）</span>
           <div style="display:flex;align-items:center;gap:4px;">
             <button class="btn-sm" ${f.workers <= 0 ? 'disabled' : ''} onclick="adjustFieldWorkers(${f.id}, -1)">-</button>
             <strong>${f.workers}</strong>
@@ -2941,7 +3568,8 @@ function renderAgriHub() {
   const breedOpts = `<option value="">-- 選擇育種家畜（需庫存 ≥ 2 隻，僅耗大米） --</option>` + livestockKeys.map(k => {
     const it = ITEMS[k];
     const cnt = Math.floor(GameState.stock[k] || 0);
-    return `<option value="${k}" ${GameState.farmBreedItem === k ? 'selected' : ''}>${it.name}（現存 ${cnt} 隻｜週期 ${it.days}天｜耗大米 ${it.inputs.rice} 單位）</option>`;
+    const riceNeed = hasTech('agri_t3') ? Math.round(it.inputs.rice * 0.92) : it.inputs.rice;
+    return `<option value="${k}" ${GameState.farmBreedItem === k ? 'selected' : ''}>${it.name}（現存 ${cnt} 隻｜週期 ${it.days}天｜耗大米 ${riceNeed} 單位）</option>`;
   }).join('');
 
   return `
@@ -2969,15 +3597,15 @@ function renderAgriHub() {
 
         <div class="card-item">
           <div class="card-head">
-            <span>🐄 農場家畜育種（固定 3 名工人）</span>
-            <span class="badge ${GameState.farmBreedActive ? 'jade' : ''}">${GameState.farmBreedActive ? '育種進行中' : '未啟用'}</span>
+            <span>🐄 農場家畜育種（已建農場：${GameState.farms} 座｜固定 3 工人）</span>
+            <span class="badge ${GameState.farmBreedActive ? 'jade' : ''}">${GameState.farms <= 0 ? '需先建農場' : (GameState.farmBreedActive ? '育種進行中' : '未啟用')}</span>
           </div>
-          <select onchange="GameState.farmBreedItem=this.value; GameState.farmBreedProgress=0; if(!this.value) GameState.farmBreedActive=false; renderHubPanel();">
+          <select ${GameState.farms <= 0 ? 'disabled' : ''} onchange="GameState.farmBreedItem=this.value; GameState.farmBreedProgress=0; if(!this.value) GameState.farmBreedActive=false; renderHubPanel();">
             ${breedOpts}
           </select>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span class="text-dim">育種進度：${Math.floor(GameState.farmBreedProgress)} / ${GameState.farmBreedItem ? ITEMS[GameState.farmBreedItem].days : 0} 天</span>
-            <button class="btn-jade" onclick="toggleFarmBreed()">${GameState.farmBreedActive ? '暫停育種' : '指派 3 人開工'}</button>
+            <button class="btn-jade" ${GameState.farms <= 0 ? 'disabled' : ''} onclick="toggleFarmBreed()">${GameState.farmBreedActive ? '暫停育種' : '指派 3 人開工'}</button>
           </div>
         </div>
       </div>
@@ -3000,6 +3628,7 @@ function adjustHuntTeams(delta) {
 }
 
 function toggleFarmBreed() {
+  if (GameState.farms <= 0) { showToast('請先前往【村莊建設】興建「農場」'); return; }
   if (GameState.farmBreedActive) {
     GameState.farmBreedActive = false;
   } else {
@@ -3011,19 +3640,41 @@ function toggleFarmBreed() {
   updateAllUI();
 }
 
-// 6.4 四、工坊（同類型工坊集中排列、3 欄陣列式卡片、14 天改裝＋一半建築原料）
+// 四、工坊
+function getRemodelCostAndDays(wsType) {
+  const meta = WORKSHOP_TYPES[wsType];
+  let matMult = 0.5;
+  if (hasTech('craft_t3')) matMult *= 0.90;
+  if (hasTech('craft_t8')) matMult *= 0.85;
+  const hw = Math.ceil(meta.wood * matMult);
+  const hs = Math.ceil(meta.stone * matMult);
+  let days = 14;
+  if (hasTech('craft_t6')) days = 10;
+  else if (hasTech('craft_t2')) days = 12;
+  return { hw, hs, days };
+}
+
 function renderWorkshopHub() {
   const idle = getIdleVillagers();
   const typeKeys = Object.keys(WORKSHOP_TYPES);
+  const activeWs = GameState.workshops.filter(w => w.recipe && w.workers > 0 && w.remodelDays <= 0).length;
+  const remodelWs = GameState.workshops.filter(w => w.remodelDays > 0).length;
+
+  const filterBtns = `<button class="btn-sm ${workshopFilterType === 'all' ? 'btn-crimson' : ''}" onclick="workshopFilterType='all'; renderHubPanel();">全部 (${GameState.workshops.length})</button>` +
+    typeKeys.map(tk => {
+      const cnt = GameState.workshops.filter(w => w.type === tk).length;
+      if (cnt === 0) return '';
+      return `<button class="btn-sm ${workshopFilterType === tk ? 'btn-crimson' : ''}" onclick="workshopFilterType='${tk}'; renderHubPanel();">${WORKSHOP_TYPES[tk].name} (${cnt})</button>`;
+    }).join('');
 
   let sectionsHtml = '';
   for (const tk of typeKeys) {
+    if (workshopFilterType !== 'all' && workshopFilterType !== tk) continue;
     const list = GameState.workshops.filter(w => w.type === tk);
     if (list.length === 0) continue;
     const meta = WORKSHOP_TYPES[tk];
     const recipes = Object.values(ITEMS).filter(it => it.workshop === tk);
-    const halfWood = Math.ceil(meta.wood / 2);
-    const halfStone = Math.ceil(meta.stone / 2);
+    const { hw, hs, days: remDays } = getRemodelCostAndDays(tk);
 
     const cards = list.map((ws, idx) => {
       const curItem = ws.recipe ? ITEMS[ws.recipe] : null;
@@ -3035,12 +3686,13 @@ function renderWorkshopHub() {
       } else if (curItem) {
         statusLine = Object.entries(curItem.inputs || {}).map(([rk, need]) => {
           const have = getStockForInput(rk);
-          const ok = have >= need;
-          return `<span style="color:${ok ? '#8ee0b8' : '#ffb3b3'};">${getInputDisplayName(rk)}:${have}/${need}</span>`;
+          const color = have < need ? '#ffb3b3' : (have < need * 2 ? '#ffd08a' : '#8ee0b8');
+          const warnTag = have < need ? '⚠缺料' : (have < need * 2 ? '⚡將斷' : '');
+          return `<span style="color:${color};">${getInputDisplayName(rk)}:${have}/${need}${warnTag}</span>`;
         }).join(' ｜ ');
       }
 
-      const opts = `<option value="">-- 選擇生產項目（改裝需14天＋木${halfWood}石${halfStone}） --</option>` + recipes.map(r => {
+      const opts = `<option value="">-- 選擇生產項目（改裝需${remDays}天＋木${hw}石${hs}） --</option>` + recipes.map(r => {
         const inStr = Object.entries(r.inputs || {}).map(([rk, a]) => `${getInputDisplayName(rk)}×${a}`).join('+');
         return `<option value="${r.id}" ${ws.recipe === r.id ? 'selected' : ''}>${r.name}（${r.days}天｜耗 ${inStr}）</option>`;
       }).join('');
@@ -3069,7 +3721,7 @@ function renderWorkshopHub() {
     sectionsHtml += `
       <div class="card-item" style="background:var(--ink-deep);">
         <div class="card-head">
-          <span style="color:var(--amber);">🏭 ${meta.name}（同類集中：共 ${list.length} 座）</span>
+          <span style="color:var(--amber);">🏭 ${meta.name}（同類集中：共 ${list.length} 座｜改裝耗木${hw}石${hs}·${remDays}天）</span>
           <span class="text-dim">${meta.desc}</span>
         </div>
         <div class="array-grid-3">${cards}</div>
@@ -3080,15 +3732,15 @@ function renderWorkshopHub() {
   return `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="panel-head">
-        <span>四、工坊 · 百工匠人力調配與 3 欄陣列式產線管理</span>
-        <span class="badge amber">全村閒置勞力：${idle} 人</span>
+        <span>四、工坊 · 伐木採石與七大工坊產線管理（閒置勞力：${idle} 人）</span>
+        <span class="badge jade">運行中 ${activeWs} 座 ｜ 改裝中 ${remodelWs} 座 ｜ 總計 ${GameState.workshops.length} 座</span>
       </div>
 
       <div class="array-grid-2">
         <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;">
           <div>
-            <strong>🪓 山林伐木崗（日產木材 30 單位/人）</strong>
-            <div class="text-dim">當前日產：${GameState.woodcutters * 30} 單位</div>
+            <strong>🪓 山林伐木崗（日產木材 ${hasTech('craft_t1') ? '32' : '30'} 單位/人）</strong>
+            <div class="text-dim">當前日產：${Math.round(GameState.woodcutters * 30 * (hasTech('craft_t1') ? 1.08 : 1.0))} 單位</div>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
             <button class="btn-sm" ${GameState.woodcutters <= 0 ? 'disabled' : ''} onclick="adjustWoodStone('wood', -1)">-</button>
@@ -3098,8 +3750,8 @@ function renderWorkshopHub() {
         </div>
         <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;">
           <div>
-            <strong>⛏️ 採石場崗位（日產石材 10 單位/人）</strong>
-            <div class="text-dim">當前日產：${GameState.quarrymen * 10} 單位</div>
+            <strong>⛏️ 採石場崗位（日產石材 ${hasTech('craft_t1') ? '11' : '10'} 單位/人）</strong>
+            <div class="text-dim">當前日產：${Math.round(GameState.quarrymen * 10 * (hasTech('craft_t1') ? 1.08 : 1.0))} 單位</div>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
             <button class="btn-sm" ${GameState.quarrymen <= 0 ? 'disabled' : ''} onclick="adjustWoodStone('stone', -1)">-</button>
@@ -3109,6 +3761,7 @@ function renderWorkshopHub() {
         </div>
       </div>
 
+      ${GameState.workshops.length > 0 ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${filterBtns}</div>` : ''}
       ${sectionsHtml || `<div class="card-item"><div class="text-dim">村莊初始無任何工坊（0 座），請前往【六、村莊建設】興建各類工坊（建造無數量上限）。</div></div>`}
     </div>
   `;
@@ -3140,23 +3793,22 @@ function changeWorkshopRecipe(wsId, newRecipe) {
     return;
   }
   const meta = WORKSHOP_TYPES[ws.type];
-  const hw = Math.ceil(meta.wood / 2);
-  const hs = Math.ceil(meta.stone / 2);
+  const { hw, hs, days } = getRemodelCostAndDays(ws.type);
   if (GameState.stock.wood < hw || GameState.stock.stone < hs) {
-    showToast(`更改產線需支付一半建築原料（木材 ${hw}、石材 ${hs}），目前不足！`);
+    showToast(`更改產線需支付建築原料（木材 ${hw}、石材 ${hs}），目前不足！`);
     renderHubPanel();
     return;
   }
   GameState.stock.wood -= hw;
   GameState.stock.stone -= hs;
-  ws.remodelDays = 14;
+  ws.remodelDays = days;
   ws.pendingRecipe = newRecipe;
   ws.progress = 0;
-  addLog(`【工坊改裝】${meta.name}開始改裝產線為「${ITEMS[newRecipe].name}」，耗時 14 天（扣除木${hw}、石${hs}）。`, 'warn');
+  addLog(`【工坊改裝】${meta.name}開始改裝產線為「${ITEMS[newRecipe].name}」，耗時 ${days} 天（扣除木${hw}、石${hs}）。`, 'warn');
   updateAllUI();
 }
 
-// 6.5 五、商貿司（三大獨立子頁 + 2倍大左右雙欄貨單 + 31城鎮發展度與佔有率）
+// 五、商貿司
 function renderTradeHub() {
   const unlockedVisitors = getUnlockedVisitorTowns();
   const subNav = `
@@ -3256,7 +3908,6 @@ function renderTradeHub() {
     `;
   }
 
-  // 定期商約
   const townOpts = TOWNS_BASE.filter(t => !t.hidden).map(t => {
     const ts = GameState.towns[t.id];
     return `<option value="${t.id}" ${contractDraft.townId === t.id ? 'selected' : ''}>[${t.region}] ${t.name}（週期${t.days}天｜發展度${ts.dev}｜佔有率${ts.share}%）</option>`;
@@ -3355,21 +4006,23 @@ function createContract() {
   updateAllUI();
 }
 
-// 6.6 六、村莊建設（橫向左右累加施工隊列 .queue-horizontal，所有建築無上限）
+// 六、村莊建設
 function renderBuildHub() {
   const idle = getIdleVillagers();
+  const matReduce = hasTech('craft_t4') ? 0.90 : 1.0;
   const projects = [
     { type: 'field', name: '開墾新農地（+1 畝）', wood: 0, stone: 0, days: 21, desc: '無數量上限；開墾完成可指派農夫耕作' },
-    { type: 'house', name: '建設民房（+4 人口床位）', wood: 60, stone: 10, days: 10, desc: '無數量上限；擴充全村居住人口上限' },
-    { type: 'granary', name: '建設穀倉（+3,000 倉儲）', wood: 60, stone: 10, days: 15, desc: '無數量上限；擴充村庫實物儲存上限' },
-    { type: 'wall', name: '加固城防（+100 城防）', wood: 30, stone: 100, days: 15, desc: '無數量上限；强化村牆並增加實景城牆等級' },
-    { type: 'tradepost', name: '興建村口商棧（+1 商隊/商約）', wood: 80, stone: 40, days: 14, desc: '無數量上限；增加遠行商隊與定期商約席位' },
-    { type: 'academy', name: '建設蒙學（+10 格物士）', wood: 60, stone: 10, days: 15, desc: '無數量上限；擴充格物院科研席位' },
+    { type: 'house', name: '建設民房（+4 人口床位）', wood: Math.round(60 * matReduce), stone: Math.round(10 * matReduce), days: 10, desc: '無數量上限；擴充全村居住人口上限' },
+    { type: 'granary', name: '建設穀倉（+3,000 倉儲）', wood: Math.round(60 * matReduce), stone: Math.round(10 * matReduce), days: 15, desc: '無數量上限；擴充村庫實物儲存上限' },
+    { type: 'farm', name: '建設農場（解鎖家畜育種）', wood: Math.round(60 * matReduce), stone: Math.round(20 * matReduce), days: 12, desc: '解鎖【農牧司】禽、豬、羊、牛、馬育種功能' },
+    { type: 'wall', name: '加固城防（+100 城防）', wood: Math.round(30 * matReduce), stone: Math.round(100 * matReduce), days: 15, desc: '無數量上限；強化村牆並增加實景城牆等級' },
+    { type: 'tradepost', name: '興建村口商棧（+1 商隊/商約）', wood: Math.round(80 * matReduce), stone: Math.round(40 * matReduce), days: 14, desc: '無數量上限；增加遠行商隊與定期商約席位' },
+    { type: 'academy', name: '建設蒙學（+10 格物士）', wood: Math.round(60 * matReduce), stone: Math.round(10 * matReduce), days: 15, desc: '無數量上限；擴充格物院科研席位' },
     ...Object.values(WORKSHOP_TYPES).map(w => ({
       type: 'ws_' + w.id,
       name: `興建【${w.name}】`,
-      wood: w.wood,
-      stone: w.stone,
+      wood: Math.round(w.wood * matReduce),
+      stone: Math.round(w.stone * matReduce),
       days: w.days,
       desc: `無數量上限；${w.desc}`
     }))
@@ -3452,29 +4105,72 @@ function moveBuildQueue(idx, dir) {
   renderHubPanel();
 }
 
-// 6.7 七、格物院（日耗 10 文銅錢，科技立項銅錢 ×10 倍）
+// ============================================================================
+// 七、格物院（T1～T10 五大科技樹，5 大分支 × 10 階 ＝ 50 項典籍，前置依序解鎖）
+// ============================================================================
 function renderTechHub() {
   const idle = getIdleVillagers();
   const maxScholars = 5 + GameState.academies * 10;
+  const milMult = getMilitaryTechMultiplier().toFixed(2);
+  const feePer = getScholarDailyFeePerPerson();
 
-  const cards = TECHS.map(t => {
-    const done = GameState.completedTechs.includes(t.id);
-    const active = GameState.activeTechId === t.id;
-    const pct = done ? 100 : (active ? Math.min(100, Math.round((GameState.techProgress / t.pts) * 100)) : 0);
+  const branchButtons = `
+    <button class="btn-sm ${techBranchFilter === 'all' ? 'btn-crimson' : ''}" onclick="techBranchFilter='all'; renderHubPanel();">全部五大分支 (${GameState.completedTechs.length}/50)</button>
+    ${TECH_BRANCHES.map(b => {
+      const doneCnt = TECHS.filter(t => t.branch === b.id && hasTech(t.id)).length;
+      return `<button class="btn-sm ${techBranchFilter === b.id ? 'btn-crimson' : ''}" onclick="techBranchFilter='${b.id}'; renderHubPanel();">${b.name.replace(/^分支[一二三四五]：/, '')} (${doneCnt}/10)</button>`;
+    }).join('')}
+  `;
+
+  const visibleBranches = techBranchFilter === 'all'
+    ? TECH_BRANCHES
+    : TECH_BRANCHES.filter(b => b.id === techBranchFilter);
+
+  const branchesHtml = visibleBranches.map(b => {
+    const branchTechs = TECHS.filter(t => t.branch === b.id).sort((a, b) => a.tier - b.tier);
+    const doneCnt = branchTechs.filter(t => hasTech(t.id)).length;
+
+    const cardsHtml = branchTechs.map(t => {
+      const done = hasTech(t.id);
+      const unlocked = isTechUnlocked(t);
+      const active = GameState.activeTechId === t.id;
+      const effCost = getTechEffectiveCost(t);
+      const effDays = getTechEffectiveDays(t);
+      const pct = done ? 100 : (active ? Math.min(100, Math.round((GameState.techProgress / effDays) * 100)) : 0);
+
+      let statusTag = '';
+      if (done) statusTag = `<span class="badge jade">✔ 已通曉</span>`;
+      else if (active) statusTag = `<span class="badge crimson">🔬 研析中</span>`;
+      else if (unlocked) statusTag = `<span class="badge amber">可立項</span>`;
+      else statusTag = `<span class="badge">🔒 需先完成 T${t.tier - 1}</span>`;
+
+      return `
+        <div class="card-item" style="opacity:${(!done && !unlocked) ? 0.62 : 1};border-color:${done ? 'var(--jade)' : (active ? 'var(--crimson-bright)' : (unlocked ? 'var(--amber)' : 'var(--line-ink)'))};">
+          <div class="card-head">
+            <span><span class="badge">T${t.tier}</span> ${t.name}</span>
+            ${statusTag}
+          </div>
+          <div class="text-dim">${t.desc}</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill ${active ? 'amber' : ''}" style="width:${pct}%"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+            <span class="text-min">立項：<strong>${fmtCopper(effCost)}</strong> ｜ 進度：${done ? effDays : (active ? Math.floor(GameState.techProgress) : 0)}/${effDays}天</span>
+            ${done
+              ? '<span class="text-min" style="color:#8ee0b8;">永久生效</span>'
+              : (unlocked
+                ? `<button class="btn-sm btn-jade" ${active ? 'disabled' : ''} onclick="startTechResearch('${t.id}')">${active ? '研習中' : '立項研發'}</button>`
+                : `<button class="btn-sm" disabled>未解鎖</button>`)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
     return `
-      <div class="card-item" style="border-color:${done ? 'var(--jade)' : (active ? 'var(--crimson-bright)' : 'var(--line-ink)')};">
+      <div class="card-item" style="background:var(--ink-deep);">
         <div class="card-head">
-          <span>${t.name} ${done ? '<span class="badge jade">✔ 已通曉</span>' : ''}</span>
-          <span class="badge amber">立項費 ${fmtCopper(t.cost)}</span>
+          <span style="color:var(--amber);">${b.name}（已完成 ${doneCnt}/10 階）</span>
+          <span class="text-dim">${b.subtitle}</span>
         </div>
-        <div class="text-dim">${t.desc}</div>
-        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="text-min">進度：${done ? t.pts : (active ? Math.floor(GameState.techProgress) : 0)} / ${t.pts}</span>
-          ${done
-            ? '<span class="badge jade">永久生效</span>'
-            : `<button class="btn-sm btn-jade" ${active ? 'disabled' : ''} onclick="startTechResearch('${t.id}')">${active ? '正在研習中' : '立項研發'}</button>`}
-        </div>
+        <div class="array-grid-2">${cardsHtml}</div>
       </div>
     `;
   }).join('');
@@ -3482,15 +4178,21 @@ function renderTechHub() {
   return `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="panel-head">
-        <span>七、格物院 · 農工兵法典籍研發（格物士日耗 10 文銅錢）</span>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span>格物士：</span>
+        <span>七、格物院 · T1～T10 五大科技樹（50項典籍・軍武連乘總倍率：${milMult}x）</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="text-dim">格物士（日耗 ${feePer} 文/人）：</span>
           <button class="btn-sm" ${GameState.scholars <= 0 ? 'disabled' : ''} onclick="adjustScholars(-1)">-</button>
           <strong>${GameState.scholars} / ${maxScholars}</strong>
           <button class="btn-sm btn-jade" ${idle <= 0 || GameState.scholars >= maxScholars ? 'disabled' : ''} onclick="adjustScholars(1)">+</button>
         </div>
       </div>
-      <div class="array-grid-2">${cards}</div>
+
+      <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+        <div class="text-dim">同分支內必須依序完成前一階典籍（T1 ➔ T2 ➔ … ➔ T10）方可立項研析；可自由於不同分支之間切換研發進度。</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">${branchButtons}</div>
+      </div>
+
+      ${branchesHtml}
     </div>
   `;
 }
@@ -3505,26 +4207,36 @@ function adjustScholars(delta) {
 function startTechResearch(techId) {
   const tech = TECHS.find(t => t.id === techId);
   if (!tech) return;
-  if (GameState.copper < tech.cost) { showToast(`銅錢不足 ${fmtCopper(tech.cost)}`); return; }
-  GameState.copper -= tech.cost;
+  if (!isTechUnlocked(tech)) {
+    showToast(`同分支需先完成 T${tech.tier - 1} 典籍方可立項！`);
+    return;
+  }
+  const effCost = getTechEffectiveCost(tech);
+  if (GameState.copper < effCost) {
+    showToast(`銅錢不足 ${fmtCopper(effCost)}`);
+    return;
+  }
+  GameState.copper -= effCost;
   GameState.activeTechId = tech.id;
   GameState.techProgress = 0;
-  addLog(`【格物立項】格物院正式開題研發${tech.name}！`, 'good');
+  addLog(`【格物立項】格物院正式開題研發 T${tech.tier}${tech.name}（消耗 ${fmtCopper(effCost)}）！`, 'good');
+  AudioFX.play('click');
   updateAllUI();
 }
 
-// 6.8 八、兵馬司（七大兵種直接編成無額外消耗、剪刀石頭布相剋、出征匪窩）
+// 八、兵馬司
 function renderMilitaryHub() {
   const idle = getIdleVillagers();
   const { peacetime, wartime } = getDefenseValues();
   const armyPower = calculateArmyPower(GameState.troops, '', true);
   const inVillageGens = GameState.generals.filter(g => g.status === 'idle');
+  const gunPowderCount = Math.floor(GameState.stock.gunpowder || 0);
 
   const unitCards = UNIT_TYPES.map(u => {
     const cnt = GameState.troops[u.id] || 0;
     const reqs = Object.entries(u.reqItems);
     const reqStr = reqs.length === 0
-      ? '無需軍械裝備（無訓練天數或銅錢消耗）'
+      ? '無需軍械裝備（直接編成）'
       : reqs.map(([ik, amt]) => `${ITEMS[ik].name}×${amt}（庫存${Math.floor(GameState.stock[ik] || 0)}）`).join('、');
 
     let canBuild = idle >= 1;
@@ -3538,7 +4250,7 @@ function renderMilitaryHub() {
           <span>${u.name}</span>
           <span class="badge crimson">在編 ${cnt} 人</span>
         </div>
-        <div class="text-min">攻 <strong>${u.atk}</strong> ｜ 防 <strong>${u.def}</strong> ｜ 射程 <strong>${u.range}</strong> ｜ 攻速 <strong>${u.speed}</strong> ｜ 範圍 <strong>${u.aoe}</strong> ｜ 日糧 <strong>${u.food}</strong></div>
+        <div class="text-min">攻堅 <strong>${u.atk}</strong> ｜ 守城 <strong>${u.def}</strong> ｜ 射程 <strong>${u.range}</strong> ｜ 攻速 <strong>${u.speed}</strong> ｜ 範圍 <strong>${u.aoe}</strong> ｜ 日糧 <strong>${u.food}</strong></div>
         <div class="text-dim">裝備需求：${reqStr}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:4px;border-top:1px solid var(--line-ink);">
           <span class="text-min" style="color:#8ee0b8;">${u.desc}</span>
@@ -3573,15 +4285,18 @@ function renderMilitaryHub() {
   return `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="panel-head">
-        <span>八、兵馬司 · 七大兵種直接編成與相剋征伐</span>
-        <span class="badge amber">野戰軍力 ${armyPower} ｜ 戰時城防 ${wartime}</span>
+        <span>八、兵馬司 · 七大兵種直接編成、校場練兵與全戰役戰報</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge amber">野戰軍力 ${armyPower} ｜ 戰時城防 ${wartime} ｜ 火藥 ${gunPowderCount}</span>
+          <button class="btn-sm btn-crimson" onclick="openBattleHistoryModal()">📜 歷次作戰戰報 (${(GameState.battleReports || []).length})</button>
+        </div>
       </div>
 
       <div class="array-grid-2">
         <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;">
           <div>
-            <strong>🛡 村牆巡防府兵（實景城牆即時繪製）</strong>
-            <div class="text-dim">平時城防 ${peacetime} ｜ 閒置勞力 ${idle} 人</div>
+            <strong>🛡 村牆巡防府兵（+30城防/人）</strong>
+            <div class="text-dim">平時城防 ${peacetime}（含上牆民壯 +15/人）</div>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
             <button class="btn-sm" ${GameState.wallGuards <= 0 ? 'disabled' : ''} onclick="adjustWallGuards(-1)">-</button>
@@ -3589,16 +4304,37 @@ function renderMilitaryHub() {
             <button class="btn-sm btn-jade" ${idle <= 0 ? 'disabled' : ''} onclick="adjustWallGuards(1)">+</button>
           </div>
         </div>
-        <div class="card-item" style="flex-direction:row;align-items:center;gap:6px;">
-          <strong style="white-space:nowrap;">🎖 出征主將：</strong>
-          <select id="expLeaderSel" style="flex:1;">${genOpts}</select>
+        <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;">
+          <div>
+            <strong>🎯 校場練兵崗位（每 7 日提執掌武略）</strong>
+            <div class="text-dim">當前週期：${GameState.drillCounter || 0}/7 天（增 ${1 + (GameState.drillGuards || 0)} 點）</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button class="btn-sm" ${(GameState.drillGuards || 0) <= 0 ? 'disabled' : ''} onclick="adjustDrillGuards(-1)">-</button>
+            <strong>${GameState.drillGuards || 0} 人</strong>
+            <button class="btn-sm btn-jade" ${idle <= 0 ? 'disabled' : ''} onclick="adjustDrillGuards(1)">+</button>
+          </div>
         </div>
+      </div>
+
+      <div class="card-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+        <div>
+          <strong>⛓ 在押戰俘：${GameState.captivesCount || 0} 人</strong>
+          <span class="text-dim" style="margin-left:6px;">（擊潰敵軍或勝仗俘虜可招降轉為村莊勞力）</span>
+        </div>
+        <button class="btn-jade btn-sm" ${(GameState.captivesCount || 0) <= 0 || getMaxPopulation() <= GameState.totalVillagers ? 'disabled' : ''} onclick="recruitCaptives()">招降全部戰俘入籍</button>
       </div>
 
       <div class="array-grid-2">${unitCards}</div>
 
       <div class="card-item" style="background:var(--ink-deep);">
-        <div class="card-head"><span>🏴 周邊匪窩與主動剿匪（限剿 1 次消失｜剋制 +30% / 被剋 -20%）</span></div>
+        <div class="card-head">
+          <span>🏴 周邊匪窩與主動剿匪（限剿 1 次消失｜剋制 +30% / 被剋 -20%）</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="text-dim">出征主將：</span>
+            <select id="expLeaderSel">${genOpts}</select>
+          </div>
+        </div>
         ${GameState.activeExpedition
           ? `<div class="badge amber" style="padding:6px;">⚔ 大軍正在征討「${GameState.activeExpedition.name}」，剩餘 ${Math.ceil(GameState.activeExpedition.daysLeft)} 日凱旋！</div>`
           : campCards}
@@ -3610,6 +4346,22 @@ function renderMilitaryHub() {
 function adjustWallGuards(delta) {
   if (delta > 0 && getIdleVillagers() <= 0) return;
   GameState.wallGuards = Math.max(0, GameState.wallGuards + delta);
+  updateAllUI();
+}
+
+function adjustDrillGuards(delta) {
+  if (delta > 0 && getIdleVillagers() <= 0) return;
+  GameState.drillGuards = Math.max(0, (GameState.drillGuards || 0) + delta);
+  updateAllUI();
+}
+
+function recruitCaptives() {
+  const free = Math.max(0, getMaxPopulation() - GameState.totalVillagers);
+  const take = Math.min(GameState.captivesCount || 0, free);
+  if (take <= 0) return;
+  GameState.captivesCount -= take;
+  GameState.totalVillagers += take;
+  addLog(`【收編戰俘】成功招降 ${take} 名流寇俘虜入籍清溪村！`, 'good');
   updateAllUI();
 }
 
@@ -3637,6 +4389,14 @@ function launchExpedition(campId) {
   if (GameState.activeExpedition || getTotalTroopsCount() <= 0) return;
   const camp = BANDIT_CAMPS.find(c => c.id === campId);
   if (!camp) return;
+
+  const totalSoldiers = getTotalTroopsCount();
+  const marchFoodNeed = totalSoldiers * 3;
+  if (!consumeFood(marchFoodNeed)) {
+    showToast(`隨軍出發糧草不足（需 ${marchFoodNeed} 單位糧食／鮮肉）！`);
+    return;
+  }
+
   const leaderId = document.getElementById('expLeaderSel')?.value || '';
   if (leaderId) {
     const g = getGeneralById(leaderId);
@@ -3647,16 +4407,16 @@ function launchExpedition(campId) {
     name: camp.name,
     daysLeft: camp.days,
     leaderId,
+    marchFoodSpent: marchFoodNeed,
     troopsSnapshot: { ...GameState.troops }
   };
-  addLog(`【點將出征】大軍開拔清剿「${camp.name}」，預計往返 ${camp.days} 日！`, 'warn');
+  addLog(`【點將出征】大軍開拔清剿「${camp.name}」（隨軍耗糧 ${marchFoodNeed} 單位），預計往返 ${camp.days} 日！`, 'warn');
   AudioFX.play('alert');
   updateAllUI();
 }
 
 // ============================================================================
-// 1.4-3 左側「清溪村・山河實景」黑紅水墨 Canvas 繪製
-// （綠色稻田 #2e855c、黃色麻田 #c99b2c、藍色藥田 #3472a8、石砌村牆 #6e5c49 與牆頭朱砂紅守軍）
+// 左側「清溪村・山河實景」黑紅水墨 Canvas 繪製
 // ============================================================================
 function drawVillageCanvas() {
   const canvas = document.getElementById('villageCanvas');
@@ -3676,7 +4436,6 @@ function drawVillageCanvas() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 遠山墨影
   ctx.fillStyle = seasonIdx === 3 ? '#3a424a' : '#25201b';
   ctx.beginPath();
   ctx.moveTo(0, h * 0.44);
@@ -3686,11 +4445,9 @@ function drawVillageCanvas() {
   ctx.lineTo(0, h);
   ctx.fill();
 
-  // 村地墨土
   ctx.fillStyle = seasonIdx === 3 ? '#26292c' : '#201b16';
   ctx.fillRect(0, h * 0.40, w, h * 0.60);
 
-  // 清溪水帶
   ctx.fillStyle = '#1e3c4a';
   ctx.beginPath();
   ctx.moveTo(0, h * 0.88);
@@ -3699,7 +4456,6 @@ function drawVillageCanvas() {
   ctx.lineTo(0, h);
   ctx.fill();
 
-  // 石砌村牆 (#6e5c49) 與垛口
   const wallX = 14;
   const wallY = h * 0.34;
   const wallW = w - 28;
@@ -3721,7 +4477,6 @@ function drawVillageCanvas() {
   ctx.fillRect(wallX - 3, wallY - 5, tower, tower);
   ctx.fillRect(wallX + wallW - tower + 3, wallY - 5, tower, tower);
 
-  // 牆頭朱砂紅戰袍守軍（上限 12 名視覺代表）
   const totalWallSoldiers = GameState.wallGuards + (GameState.troops.militia || 0);
   const drawGuards = Math.min(12, Math.max(0, totalWallSoldiers));
   for (let i = 0; i < drawGuards; i++) {
@@ -3741,7 +4496,6 @@ function drawVillageCanvas() {
     ctx.stroke();
   }
 
-  // 分色耕地（綠稻 #2e855c、黃麻 #c99b2c、藍藥 #3472a8）
   const fieldDraw = Math.min(12, GameState.fields.length);
   for (let i = 0; i < fieldDraw; i++) {
     const f = GameState.fields[i];
@@ -3760,7 +4514,6 @@ function drawVillageCanvas() {
     ctx.strokeRect(fx, fy, 30, 14);
   }
 
-  // 民房與工坊群落
   const houseDraw = Math.min(10, GameState.houses);
   for (let i = 0; i < houseDraw; i++) {
     const hx = wallX + wallW * 0.52 + (i % 5) * 28;
@@ -3773,6 +4526,16 @@ function drawVillageCanvas() {
     ctx.lineTo(hx + 10, hy - 8);
     ctx.lineTo(hx + 22, hy);
     ctx.fill();
+  }
+
+  const wsDraw = Math.min(6, GameState.workshops.length);
+  for (let i = 0; i < wsDraw; i++) {
+    const wx = wallX + 14 + i * 44;
+    const wy = wallY + wallH - 28;
+    ctx.fillStyle = '#d98a2b';
+    ctx.fillRect(wx, wy, 34, 18);
+    ctx.strokeStyle = '#151210';
+    ctx.strokeRect(wx, wy, 34, 18);
   }
 }
 
@@ -3803,7 +4566,6 @@ function updateAllUI() {
   document.getElementById('popWoundCapsule').innerHTML = `人口 <strong>${GameState.totalVillagers}</strong>/<strong>${getMaxPopulation()}</strong>（閒置 <strong>${getIdleVillagers()}</strong>）｜輕傷：<strong>${GameState.lightWounded}</strong>｜重傷：<strong>${GameState.heavyWounded}</strong>`;
   document.getElementById('repCapCapsule').innerHTML = `聲望 <strong>${GameState.reputation}</strong>/1,500｜倉儲 <strong>${getTotalStockUsed().toLocaleString()}</strong>/<strong>${getWarehouseCapacity().toLocaleString()}</strong>`;
 
-  // 左側三格迷你狀態列
   const rCnt = GameState.fields.filter(f => f.crop === 'rice').length;
   const hCnt = GameState.fields.filter(f => f.crop === 'hemp').length;
   const mCnt = GameState.fields.filter(f => f.crop === 'herb').length;
@@ -3813,7 +4575,6 @@ function updateAllUI() {
     <div class="mini-status-cell">已建工坊：<strong>${GameState.workshops.length}</strong>座</div>
   `;
 
-  // 左側最新 5 則竹簡政務動態
   document.getElementById('logFeed').innerHTML = GameState.logs.slice(0, 5).map(l => `
     <div class="log-entry ${l.type || 'info'}"><strong>[第${l.day}日]</strong> ${l.text}</div>
   `).join('');
@@ -3844,7 +4605,6 @@ function setGameSpeed(spd) {
   else if (spd === 2) tickInterval = setInterval(advanceOneDay, 550);
 }
 
-// 1.4-4 快捷鍵設定（Enter / NumpadEnter 推進 1 日，Space 切換暫停／常速）
 document.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
@@ -3862,7 +4622,7 @@ document.addEventListener('keydown', (e) => {
 // ============================================================================
 // 存讀檔、治村典籍與自動化單元測試
 // ============================================================================
-const SAVE_KEY = 'shanhece_v1_0_0_20261125_';
+const SAVE_KEY = 'shanhece_v1_4_0_20261128_';
 
 function autoSave() {
   try { localStorage.setItem(SAVE_KEY + 'auto', JSON.stringify(GameState)); } catch (e) {}
@@ -3963,13 +4723,12 @@ function openRestartModal() {
 
 function openGuideModal() {
   openModal(
-    '📜 《山河策》治村典籍速查 (v1.0.0-20261125)',
+    '📜 《山河策》治村典籍速查 (v1.4.0-20261128)',
     `
       <div class="card-item"><strong>1. 曆法、三級貨幣與 21 大類倉儲：</strong><div class="text-dim">1 年 120 天（四季各 30 天，最後 30 天為冬季）。1,000 文 = 1 銀兩、1,000 銀兩 = 1 黃金（納入第 21 大類貨幣）。日常口糧優先消耗鮮肉（0.5 抵 1 糧）。</div></div>
-      <div class="card-item"><strong>2. 開局耕地與實景分色：</strong><div class="text-dim">開局 5 畝田固定為 3 稻（綠色）：1 麻（黃色）：1 藥（藍色）；單田獨立排工，未收成前不可更改種類，收成時彈窗指定下期作物。</div></div>
-      <div class="card-item"><strong>3. 無上限擴張與直接編成：</strong><div class="text-dim">村莊可容納將領數無上限、總人口無硬性上限（每間民房 +4 床位）、所有建築建造數量皆無上限；具備軍械即可直接編成兵種，無額外訓練消耗。</div></div>
-      <div class="card-item"><strong>4. 商貿發展度與佔有率：</strong><div class="text-dim">向城鎮每賺 1,000 文發展度 +1（共 10 級）；遠行商隊與定期商約累積佔有率（0%～100%）可壓低進貨倍數、拉高售出倍數。</div></div>
-      <div class="card-item"><strong>5. 快捷鍵操作：</strong><div class="text-dim">空白鍵（Space）切換暫停／常速，主鍵盤 Enter 與數字小鍵盤 NumpadEnter 皆可推進 1 日。</div></div>
+      <div class="card-item"><strong>2. 格物院 T1～T10 五大科技樹（50 項典籍）：</strong><div class="text-dim">分為「格物本院、農牧醫政、百工巧藝、商貿通匯、軍武兵法」5 大分支 × 10 階，同分支需依序完成前一階方可立項研析；軍武兵法戰力採階梯連乘公式（最高約 2.16 倍）。</div></div>
+      <div class="card-item"><strong>3. 開局耕地與無上限擴張：</strong><div class="text-dim">開局 5 畝田固定為 3 稻（綠色）：1 麻（黃色）：1 藥（藍色）。將領與人口上限皆無硬性上限（每間民房 +4 床位），所有建築建造數量皆無上限。</div></div>
+      <div class="card-item"><strong>4. 全作戰詳細戰報與快捷鍵：</strong><div class="text-dim">守城、出城迎敵與主動剿匪皆生成完整 6 步戰報。空白鍵（Space）切換暫停／常速，Enter（含數字小鍵盤）推進 1 日；連點左上角「山河策」3 下可啟用開發者測試模式。</div></div>
     `
   );
 }
@@ -3994,6 +4753,9 @@ function runSelfCheck() {
   const specOk = sample.generals.every(g => g.stats[g.specialty.category] === Math.max(...Object.values(g.stats)));
   check('開局必有 3 名將領（保底 >80 且專長綁定最高能力）', sample.generals.length === 3 && hasHigh && specOk, sample.generals.map(g => `${g.name}[${g.specialty.name}]`).join('、'));
 
+  const branchOk = TECH_BRANCHES.length === 5 && TECHS.length === 50 && TECH_BRANCHES.every(b => TECHS.filter(t => t.branch === b.id).length === 10);
+  check('格物院 T1～T10 五大科技樹（5 分支 × 10 階 ＝ 50 項）', branchOk, `共 ${TECH_BRANCHES.length} 大分支 / ${TECHS.length} 項典籍`);
+
   const activeT = TOWNS_BASE.filter(t => !t.hidden).length;
   const hiddenT = TOWNS_BASE.filter(t => t.hidden).length;
   check('亞洲 36 座貿易城鎮版圖（31 啟用 + 5 隱藏）', activeT === 31 && hiddenT === 5, `啟用 ${activeT} 座 / 隱藏 ${hiddenT} 座`);
@@ -4013,7 +4775,7 @@ function openSelfTestModal() {
       <span class="text-dim">${r.detail}</span>
     </div>
   `).join('');
-  openModal('🔍 自動化單元測試與規格核對報告', html);
+  openModal('🔍 自動化單元測試與規格核對報告 (v1.4.0)', html);
 }
 
 window.onload = function () {
