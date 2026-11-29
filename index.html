@@ -3594,6 +3594,11 @@ function processMilitaryDaily() {
       resolveVillageRaidDefense(r);
     }
   } else {
+    // 聲望 0 ～ 99（僻壤草村階段）處於新手和平免襲期，不主動觸發流寇來襲
+    if ((GameState.reputation || 0) < 100) {
+      return;
+    }
+
     GameState.raidCooldown -= 1;
     if (GameState.raidCooldown <= 0) {
       const isClosed = GameState.decrees.trade.option === 'closed_border';
@@ -3601,13 +3606,15 @@ function processMilitaryDaily() {
       const baseCd = isClosed ? 14 : 7;
       GameState.raidCooldown = Math.max(3, baseCd - activeCampsCount);
 
-      // 第九章 9.3 & 9.4：依五階聲望抽取流寇人數（10～300人）並套用強度係數
+      // 第九章 9.3 & 9.4：依五階聲望抽取流寇人數並套用強度係數；聲望 < 300 無遠程兵種
       const repTier = getReputationTier();
       const banditCount = randInt(repTier.banditCount[0], repTier.banditCount[1]);
       const baseSinglePower = randInt(16, 22);
       const power = Math.floor(baseSinglePower * banditCount * repTier.powerMult);
       const days = randInt(repTier.raidMinDays, 10);
-      const profiles = ['archer', 'cavalry', 'spearman'];
+      const profiles = (GameState.reputation || 0) < 300
+        ? ['cavalry', 'spearman']
+        : ['archer', 'cavalry', 'spearman'];
       const raidTitle = banditCount >= 200 ? '名震江湖巨寇主力' : (banditCount >= 100 ? '黑旗悍匪精銳' : '流竄山賊前鋒');
 
       GameState.incomingRaid = {
@@ -3615,7 +3622,7 @@ function processMilitaryDaily() {
         banditCount,
         power,
         daysLeft: days,
-        profile: profiles[randInt(0, 2)]
+        profile: profiles[randInt(0, profiles.length - 1)]
       };
       setGameSpeed(0);
       AudioFX.play('alert');
@@ -5605,6 +5612,9 @@ function updateAllUI() {
   if (GameState.incomingRaid) {
     beacon.className = 'raid-flash-banner';
     beacon.textContent = `⚠ 流寇來襲！${GameState.incomingRaid.daysLeft}日後抵達（戰力${GameState.incomingRaid.power}）`;
+  } else if ((GameState.reputation || 0) < 100) {
+    beacon.className = 'beacon-status-box';
+    beacon.textContent = `烽火台：僻壤免襲（聲望滿100啟警）`;
   } else {
     beacon.className = 'beacon-status-box';
     beacon.textContent = `烽火台：流寇約 ${GameState.raidCooldown} 日後`;
