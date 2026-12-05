@@ -437,6 +437,8 @@
     }
 
     .queue-horizontal {
+      min-height: 92px;
+      position: relative;
       display: flex;
       flex-direction: row;
       gap: 7px;
@@ -1004,11 +1006,11 @@ const ITEMS = {
   books: { id: 'books', name: '典籍書籍', cat: 'sundries', price: 120, src: 'workshop', workshop: 'sundry_shop', days: 8, inputs: { wood: 5, graphite: 2 } },
 
   // 7. 家畜
-  poultry: { id: 'poultry', name: '家禽', cat: 'livestock', price: 110, src: 'trade', desc: '商貿取得' },
+  poultry: { id: 'poultry', name: '家禽', cat: 'livestock', price: 20, src: 'trade', desc: '商貿取得' },
   sheep: { id: 'sheep', name: '綿羊', cat: 'livestock', price: 150, src: 'trade', desc: '商貿取得' },
   cattle: { id: 'cattle', name: '耕牛', cat: 'livestock', price: 300, src: 'trade', desc: '商貿取得（商隊每頭載重+200）' },
   horse: { id: 'horse', name: '戰馬', cat: 'livestock', price: 480, src: 'trade', desc: '商貿取得（騎兵坐騎／商隊加速）' },
-  pig: { id: 'pig', name: '生豬', cat: 'livestock', price: 850, src: 'trade', desc: '商貿取得' },
+  pig: { id: 'pig', name: '生豬', cat: 'livestock', price: 80, src: 'trade', desc: '商貿取得' },
 
   // 8. 礦石
   iron_ore: { id: 'iron_ore', name: '鐵礦', cat: 'ore', price: 15, src: 'trade', desc: '僅限商貿取得' },
@@ -1248,8 +1250,9 @@ const DECREES = [
     statName: '博學',
     options: [
       { id: 'rest', name: '閉關休養', desc: '休養生息，零額外消耗（開局預設）', copper: 0, items: {} },
-      { id: 'recruit', name: '開棚招賢', desc: '提升名將刷新機率與流民人數（日耗 80 文＋大米 15）', copper: 80, items: { rice: 15 } },
-      { id: 'research', name: '格物致知', desc: '研發速度 +40% 並疊加執掌加成（日耗 250 文）', copper: 250, items: {} }
+      { id: 'recruit', name: '開棚招賢', desc: '提升名將刷新機率與流民人數（日耗 80 文＋大米 15）', copper: 80, items: { rice: 15, fresh_meat: 5 } },
+      { id: 'research', name: '格物致知', desc: '研發速度 +40% 並疊加執掌加成（日耗 250 文）', copper: 250, items: {} },
+      { id: 'heal', name: '懸壺濟世', desc: '傷兵自然康復 +40%（日耗 100 文＋草藥 2）', copper: 100, items: { herb: 2 } }
     ]
   },
   {
@@ -1259,7 +1262,9 @@ const DECREES = [
     statName: '武略',
     options: [
       { id: 'rest', name: '閉關休養', desc: '休養生息，零額外消耗（開局預設）', copper: 0, items: {} },
-      { id: 'patrol', name: '巡防戒備', desc: '村莊總城防值 ×1.25（+25%）並疊加執掌加成（日耗 60 文）', copper: 60, items: {} }
+      { id: 'patrol', name: '巡防戒備', desc: '村莊總城防值 ×1.25（+25%）並疊加執掌加成（日耗 60 文）', copper: 60, items: {} },
+      { id: 'ready', name: '枕戈待旦', desc: '出征戰力 +20%（日耗 120 文）', copper: 120, items: {} },
+      { id: 'drill', name: '操演練兵', desc: '全村民心下限由 10 升至 20（日耗 100 文）', copper: 100, items: {} }
     ]
   },
   {
@@ -1547,7 +1552,7 @@ function handleSealClick() {
     toggleDevMode(!devModeEnabled);
     return;
   }
-  sealClickTimer = setTimeout(() => { sealClickCount = 0; }, 700);
+  sealClickTimer = setTimeout(() => { sealClickCount = 0; }, 1200);
 }
 
 function toggleDevMode(enable) {
@@ -1653,7 +1658,7 @@ function createInitialState() {
 
   const towns = {};
   TOWNS_BASE.forEach((tb, idx) => {
-    const initDev = tb.isCore8 ? randInt(35, 95) : randInt(20, 100);
+    const initDev = tb.isCore8 ? randInt(25, 95) : randInt(25, 95);
     towns[tb.id] = {
       id: tb.id,
       dev: initDev,
@@ -1671,17 +1676,7 @@ function createInitialState() {
 
   // 初始物資合計嚴格 1,000 單位（不超過開局穀倉上限 3,500）
   const initStock = {
-    rice: 360,
-    fresh_meat: 120,
-    wood: 220,
-    stone: 120,
-    hemp: 80,
-    herb: 30,
-    fur: 20,
-    hemp_cloth: 36,
-    cloth_armor: 6,
-    blade: 4,
-    shield: 4
+    rice: 420, wood: 200, stone: 110, hemp: 100, fresh_meat: 80, fur: 40, hemp_cloth: 30, herb: 20
   };
 
   return {
@@ -1695,7 +1690,7 @@ function createInitialState() {
     walls: 0,
     tradePosts: [],
     totalVillagers: 18,
-    vagrants: 4,
+    vagrants: 3,
     woundedLightList: [],
     woundedHeavyList: [],
     generals: [gen1, gen2, gen3],
@@ -1890,7 +1885,7 @@ function ensureTradePostsList() {
 
 function getTradePostTotalCapacity() {
   ensureTradePostsList();
-  return GameState.tradePosts.reduce((s, lv) => s + lv * 1000, 0);
+  return GameState.tradePosts.reduce((s, lv) => s + lv * 20, 0);
 }
 
 function getVillageDefenseValues() {
@@ -2058,16 +2053,17 @@ function advanceOneDay() {
   }
 
   // 3. 日常口糧與軍糧消耗（優先消耗鮮肉 0.5 折抵 1 糧，其次大米、乾糧、臘肉）
-  let foodNeed = GameState.totalVillagers * 1.0 + (GameState.jobs.builders || 0) * (hasTech('craft_t8') ? 0.5 : 1.0);
+  let foodNeed = GameState.totalVillagers * 1.0 + (GameState.buildQueue.length > 0 ? (GameState.jobs.builders || 0) * (hasTech('craft_t8') ? 0.5 : 1.0) : 0);
   if (hasTech('agri_t8')) foodNeed *= 0.92;
   consumeVillageFood(foodNeed);
 
   // 4. 冬季每 5 日防寒檢定
-  if (season.isWinter && season.dayOfSeason % 5 === 0) {
-    const warmNeed = GameState.totalVillagers * 2;
+  if (season.isWinter) {
+    const warmNeed = GameState.totalVillagers;
     const warmHave = getWarmClothingCount();
-    if (warmHave < warmNeed && GameState.totalVillagers > 4) {
-      const lost = Math.min(GameState.totalVillagers - 4, hasTech('agri_t6') ? 1 : randInt(1, 2));
+    if (warmHave < warmNeed) GameState.morale = Math.max(moraleFloor(), GameState.morale - 5);
+    if (warmHave < warmNeed && GameState.totalVillagers > 3 && Math.random() < (hasTech('agri_t6') ? 0.12 : 0.25)) {
+      const lost = 1;
       GameState.totalVillagers -= lost;
       rebalanceWorkersAfterLoss();
       addLog(`【寒冬凍餒】村庫禦寒衣物（${warmHave}件）低於全村需求（${warmNeed}件），凍斃 ${lost} 名村民！`, 'danger');
@@ -2080,7 +2076,7 @@ function advanceOneDay() {
     if (hasTech('agri_t7')) farmSpeed += 0.10;
     for (const f of GameState.fields) {
       if (f.workers > 0 && f.progress < 120) {
-        const workerMult = 1 + (f.workers - 1) * 0.12;
+        const workerMult = 1;
         f.progress = Math.min(120, f.progress + farmSpeed * workerMult);
         if (f.progress >= 120) {
           let yieldAmt = f.crop === 'hemp' ? 80 : 75;
@@ -2091,7 +2087,7 @@ function advanceOneDay() {
           if (hasTech('agri_t7')) yieldMult += 0.12;
           if (f.crop === 'herb' && hasTech('agri_t9')) yieldMult += 0.25;
           if (hasTech('agri_t10')) yieldMult += 0.20;
-          const totalYield = Math.round(yieldAmt * yieldMult);
+          const totalYield = Math.round(yieldAmt * yieldMult * (1 + Math.max(0, f.workers - 1) * 0.01));
           const got = addStockCapped(f.crop, totalYield);
           f.progress = 0;
           addLog(`【農田豐收】${ITEMS[f.crop].name}田成熟收割，入庫 ${got} 單位（應收 ${totalYield} 單位）。`, 'good');
@@ -2108,8 +2104,13 @@ function advanceOneDay() {
     let totalMeat = 0;
     let totalFur = 0;
     for (let i = 0; i < huntTeams; i++) {
-      totalMeat += Math.round(randInt(10, 28) * huntMult);
-      if (Math.random() < 0.65) totalFur += Math.round(randInt(2, 6) * huntMult);
+      totalMeat += Math.round(randInt(8, 22) * huntMult);
+      totalFur += Math.round(randInt(1, 10) * huntMult);
+      if (Math.random() < 0.20 && GameState.jobs.hunters > 0) {
+        GameState.jobs.hunters -= 1;
+        if (Math.random() < 0.35) { GameState.totalVillagers = Math.max(3, GameState.totalVillagers - 1); addLog('【狩獵遇險】1 名獵戶不幸身亡。', 'danger'); }
+        else { ensureWoundedLists(); GameState.woundedLightList.push({ count: 1, days: 6 }); addLog('【狩獵遇險】1 名獵戶受輕傷，休養 6 日。', 'warn'); }
+      }
     }
     const gotMeat = addStockCapped('fresh_meat', totalMeat);
     const gotFur = addStockCapped('fur', totalFur);
@@ -2161,7 +2162,7 @@ function advanceOneDay() {
     }
 
     if (w.inProgress) {
-      let typeSpeed = shopSpeed * (1 + (w.workers - 1) * 0.15);
+      let typeSpeed = shopSpeed * (1 + (w.workers - 1) * 0.25);
       if (w.type === 'smelt_shop' && hasTech('craft_t1')) typeSpeed += 0.15;
       if (w.type === 'textile_shop' && hasTech('craft_t3')) typeSpeed += 0.20;
       if (w.type === 'med_shop' && hasTech('agri_t6')) typeSpeed += 0.20;
@@ -2181,9 +2182,9 @@ function advanceOneDay() {
   }
 
   // 8. 村莊建設施工隊列（隊首推進）
-  if (GameState.buildQueue.length > 0 && (GameState.jobs.builders || 0) > 0) {
+  if (GameState.buildQueue.length > 0 && (GameState.jobs.builders || 0) >= (GameState.buildQueue[0].type === 'field' ? 1 : 5)) {
     const head = GameState.buildQueue[0];
-    let buildSpeed = 1 + Math.max(0, GameState.jobs.builders - 1) * 0.12;
+    let buildSpeed = 1 + Math.max(0, GameState.jobs.builders - (head.type === 'field' ? 1 : 5)) * 0.15;
     if (GameState.decrees.craft.option === 'build_rush') buildSpeed += getDecreeMultiplier('craft');
     if (hasTech('acad_t4')) buildSpeed += 0.10;
     if (hasTech('craft_t2')) buildSpeed += 0.15;
@@ -2198,21 +2199,17 @@ function advanceOneDay() {
   // 9. 格物院研析推進
   const scholars = GameState.jobs.scholars || 0;
   if (scholars > 0) {
-    const scholarCost = scholars * (hasTech('acad_t1') ? 9 : 10);
+    const scholarCost = Math.round(scholars * 10 * (hasTech('acad_t1') ? 0.9 : 1) * (hasTech('acad_t8') ? 0.85 : 1));
     if (GameState.copper >= scholarCost) {
       GameState.copper -= scholarCost;
       if (GameState.currentTech) {
         const tech = TECHS.find(t => t.id === GameState.currentTech.id);
         if (tech) {
-          let resSpeed = scholars * 0.5;
-          if (GameState.decrees.scholar.option === 'research') resSpeed *= (1 + getDecreeMultiplier('scholar'));
-          if (hasTech('acad_t1')) resSpeed *= 1.10;
-          if (hasTech('acad_t3')) resSpeed *= 1.12;
-          if (hasTech('acad_t6')) resSpeed *= 1.12;
-          if (hasTech('acad_t8')) resSpeed *= 1.15;
-          if (hasTech('acad_t10')) resSpeed *= 1.20;
+          const decBonus = GameState.decrees.scholar.option === 'research' ? getDecreeMultiplier('scholar') + (hasTech('acad_t3') ? 0.05 : 0) : 0;
+          const acadBonus = (hasTech('acad_t1') ? 0.10 : 0) + (hasTech('acad_t3') ? 0.12 : 0) + (hasTech('acad_t6') ? 0.12 : 0) + (hasTech('acad_t8') ? 0.15 : 0) + (hasTech('acad_t10') ? 0.20 : 0);
+          let resSpeed = scholars * (1 + decBonus) * (1 + acadBonus);
           GameState.currentTech.progress += resSpeed;
-          if (GameState.currentTech.progress >= tech.days) {
+          if (GameState.currentTech.progress >= getTechDays(tech)) {
             GameState.unlockedTechs.push(tech.id);
             GameState.currentTech = null;
             addLog(`【格物突破】典籍${tech.name}研析大成！${tech.desc}`, 'good');
@@ -2257,14 +2254,14 @@ function advanceOneDay() {
     ct.remDays -= 1;
     if (ct.remDays <= 0) {
       const tb = TOWNS_BASE.find(t => t.id === ct.townId);
-      ct.remDays = tb ? tb.days * 2 : 14;
+      ct.remDays = tb ? tb.days : 14;
       executeContractCycle(ct);
     }
   }
 
   // 12. 傷兵每日康復檢定
   ensureWoundedLists();
-  const healMult = hasTech('agri_t4') ? 1.20 : 1.0;
+  const healMult = (hasTech('agri_t4') ? 1.20 : 1.0) + (GameState.decrees.scholar.option === 'heal' ? 0.4 : 0);
   for (let i = GameState.woundedLightList.length - 1; i >= 0; i--) {
     GameState.woundedLightList[i].days -= healMult;
     if (GameState.woundedLightList[i].days <= 0) {
@@ -2313,7 +2310,7 @@ function advanceOneDay() {
       if (GameState.raidTimer <= 0) {
         const tier = getReputationTier();
         const cnt = randInt(tier.banditCount[0], tier.banditCount[1]);
-        const pwr = Math.round(cnt * 12 * tier.powerMult);
+        const pwr = Math.round(cnt * 22 * tier.powerMult);
         GameState.incomingRaid = {
           name: `${tier.title}流寇群`,
           count: cnt,
@@ -2345,6 +2342,8 @@ function advanceOneDay() {
   updateAllUI();
 }
 
+function moraleFloor() { return GameState.decrees.military.option === 'drill' ? 20 : 10; }
+
 function consumeVillageFood(foodUnitsNeeded) {
   let rem = foodUnitsNeeded;
   // 優先鮮肉（0.5 單位折抵 1 糧）
@@ -2361,6 +2360,12 @@ function consumeVillageFood(foodUnitsNeeded) {
     GameState.stock.rice = Math.max(0, +(GameState.stock.rice - takeRice).toFixed(2));
     rem -= takeRice;
   }
+  // 其次臘肉
+  if (rem > 0 && (GameState.stock.bacon || 0) > 0) {
+    const tkB = Math.min(GameState.stock.bacon, rem);
+    GameState.stock.bacon = Math.max(0, +(GameState.stock.bacon - tkB).toFixed(2));
+    rem -= tkB;
+  }
   // 其次乾糧
   if (rem > 0 && (GameState.stock.rations || 0) > 0) {
     const takeRations = Math.min(GameState.stock.rations, rem);
@@ -2368,9 +2373,9 @@ function consumeVillageFood(foodUnitsNeeded) {
     rem -= takeRations;
   }
   if (rem > 0.5) {
-    GameState.morale = Math.max(10, GameState.morale - 3);
+    GameState.morale = Math.max(moraleFloor(), GameState.morale - 6);
   } else {
-    GameState.morale = Math.min(100, GameState.morale + 1);
+    GameState.morale = Math.min(100, GameState.morale + 6);
   }
 }
 
@@ -2425,7 +2430,7 @@ function executeContractCycle(ct) {
   const tb = TOWNS_BASE.find(t => t.id === ct.townId);
   const ts = GameState.towns[ct.townId];
   if (!tb || !ts) return;
-  const feeRate = GameState.decrees.trade.option === 'free_trade' ? 0.20 : (hasTech('trade_t2') ? 0.25 : 0.30);
+  const feeRate = (GameState.decrees.trade.option === 'free_trade' ? 0.20 : 0.30) - (hasTech('trade_t2') ? 0.05 : 0);
 
   // 賣出
   for (const [ik, qty] of Object.entries(ct.sellCart || {})) {
@@ -2464,10 +2469,10 @@ function triggerVisitingMerchant(coreOnly = true) {
   activeMerchant = {
     townId: tb.id,
     townName: tb.name,
-    copperBudget: ts.dev * randInt(2, 8),
+    copperBudget: ts.dev * randInt(1, 10),
     stockForSale,
-    buyMult: +(1.1 + Math.random() * 0.6).toFixed(2),
-    sellMult: +(0.9 + Math.random() * 0.4).toFixed(2)
+    buyMult: +(1.1 + Math.random() * 0.9).toFixed(2),
+    sellMult: +(0.8 + Math.random() * 0.4).toFixed(2)
   };
   merchantBuyCart = {};
   merchantSellCart = {};
@@ -2484,19 +2489,20 @@ function setGameSpeed(spd) {
     tickInterval = null;
   }
   if (spd === 1) {
-    tickInterval = setInterval(advanceOneDay, 1200);
+    tickInterval = setInterval(advanceOneDay, 1400);
   } else if (spd === 2) {
-    tickInterval = setInterval(advanceOneDay, 450);
+    tickInterval = setInterval(advanceOneDay, 650);
   }
   updateTopHeaderUI();
 }
 
 document.addEventListener('keydown', (e) => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+  if (document.getElementById('modalMask')?.classList.contains('open')) return;
   if (e.code === 'Space') {
     e.preventDefault();
     setGameSpeed(gameSpeed === 0 ? 1 : 0);
-  } else if (e.code === 'Enter') {
+  } else if (e.code === 'Enter' || e.code === 'NumpadEnter') {
     e.preventDefault();
     advanceOneDay();
   }
@@ -2520,7 +2526,7 @@ function updateTopHeaderUI() {
     banner.textContent = '烽火台：僻壤免襲（聲望<100）';
   } else {
     banner.className = 'beacon-status-box';
-    banner.textContent = `烽火台：安靖（預警 ${GameState.raidCooldown > 0 ? '冷卻' + GameState.raidCooldown + '日' : GameState.raidTimer + '日後'}）`;
+    banner.textContent = GameState.raidCooldown > 0 ? `烽火台：剿匪冷卻 ${GameState.raidCooldown} 日` : `烽火台：流寇約 ${GameState.raidTimer} 日後`;
   }
 
   const def = getVillageDefenseValues();
@@ -3027,6 +3033,7 @@ function setWorkshopRecipe(wsId, recipeId) {
     GameState.stock.wood -= halfWood;
     GameState.stock.stone -= halfStone;
     w.retoolingDays = hasTech('craft_t4') ? 9 : 14;
+    w.workers = 0;
     addLog(`【工坊改裝】${wt.name}啟動產線改裝（耗木${halfWood}、石${halfStone}），需時 ${w.retoolingDays} 天。`, 'warn');
   }
   w.recipeId = recipeId;
@@ -3130,7 +3137,7 @@ function renderTradeHub(panel) {
     if (GameState.tradePosts.length === 0) {
       subHtml = `<div class="card-item"><div class="card-head"><span>尚未興建【村口商棧】</span></div><div class="text-dim">需先於「6. 村莊建設」興建村口商棧，方可簽訂定期自動履約商約。</div></div>`;
     } else {
-      const townOpts = TOWNS_BASE.filter(t => !t.hidden).map(t => `<option value="${t.id}" ${contractDraft.townId === t.id ? 'selected' : ''}>${t.name}（週期 ${t.days * 2} 天）</option>`).join('');
+      const townOpts = TOWNS_BASE.filter(t => !t.hidden).map(t => `<option value="${t.id}" ${contractDraft.townId === t.id ? 'selected' : ''}>${t.name}（週期 ${t.days} 天）</option>`).join('');
       const ctList = GameState.contracts.map((ct, idx) => {
         const tb = TOWNS_BASE.find(t => t.id === ct.townId);
         return `<div class="card-item">
@@ -3170,15 +3177,23 @@ function createNewContract() {
   if (!tb) return;
   GameState.contracts.push({
     townId: tb.id,
-    remDays: tb.days * 2,
+    remDays: tb.days,
     buyCart: {},
     sellCart: { rice: 30 }
   });
-  addLog(`【簽訂商約】與「${tb.name}」締結定期商約，每 ${tb.days * 2} 日自動結算交割。`, 'good');
+  addLog(`【簽訂商約】與「${tb.name}」締結定期商約，每 ${tb.days} 日自動結算交割。`, 'good');
   renderActiveHub();
 }
 
 function launchCaravan() {
+  if (GameState.caravans.length >= (GameState.tradePosts || []).length) {
+    showToast('遠行商隊名額不足：每座村口商棧提供 +1 支名額！');
+    return;
+  }
+  if (getTotalCaravanStashUsed() > 0) {
+    showToast('商隊暫存庫尚有貨物，請先撥補入村庫後再派商隊！');
+    return;
+  }
   if (!caravanDraft.leaderId) {
     showToast('請先指派 1 名在村將領擔任商隊領隊！');
     return;
@@ -3267,7 +3282,7 @@ function renderBuildHub(panel) {
     { type: 'granary', name: '建設穀倉（庫容 +3,000 單位）', wood: 60, stone: 10, days: 15 },
     { type: 'wall', name: '加固城防（基礎城防 +100 點）', wood: 30, stone: 100, days: 15 },
     { type: 'tradepost', name: '興建村口商棧（解鎖定期商約）', wood: 80, stone: 40, days: 14 },
-    { type: 'field', name: '開墾農地（新增 1 畝耕地）', wood: 20, stone: 0, days: 21 }
+    { type: 'field', name: '開墾農地（新增 1 畝耕地）', wood: 0, stone: 0, days: 21 }
   ];
 
   const wsProjects = Object.values(WORKSHOP_TYPES).map(wt => ({
@@ -3351,8 +3366,8 @@ function renderTechHub(panel) {
         <div class="card-head">
           <span>[T${t.tier}] ${t.name}</span>
           ${unlocked ? '<span class="badge jade">✔ 已研成</span>' :
-            (isResearching ? `<span class="badge amber">研析中 ${GameState.currentTech.progress.toFixed(1)}/${t.days}天</span>` :
-              `<button class="btn-sm btn-jade" onclick="startTechResearch('${t.id}')" ${!prevUnlocked || cur || GameState.copper < actualCost ? 'disabled' : ''}>立項 (${fmtCopper(actualCost)} / ${t.days}天)</button>`)}
+            (isResearching ? `<span class="badge amber">研析中 ${GameState.currentTech.progress.toFixed(1)}/${getTechDays(t)}天</span>` :
+              `<button class="btn-sm btn-jade" onclick="startTechResearch('${t.id}')" ${!prevUnlocked || cur || GameState.copper < actualCost ? 'disabled' : ''}>立項 (${fmtCopper(actualCost)} / ${getTechDays(t)}天)</button>`)}
         </div>
         <div class="text-dim">${t.desc}</div>
         ${!prevUnlocked ? `<div class="text-muted">前置需求：需先研成 [T${t.tier - 1}] ${prevTech.name}</div>` : ''}
@@ -3368,6 +3383,8 @@ function renderTechHub(panel) {
     <div class="array-grid-2">${cards}</div>
   `;
 }
+
+function getTechDays(t) { return (t.tier >= 6 && hasTech('acad_t5')) ? Math.round(t.days * 0.9) : t.days; }
 
 function startTechResearch(techId) {
   const t = TECHS.find(x => x.id === techId);
@@ -3871,14 +3888,20 @@ function departCaravanHome(caravanId) {
 // ============================================================================
 // 戰鬥系統：流寇守城迎敵與出征清剿匪窩
 // ============================================================================
+function unitTierMult(id) {
+  const t = GameState.units[id] || { T1: 0, T2: 0, T3: 0 };
+  const n = t.T1 + t.T2 + t.T3;
+  return n > 0 ? (t.T1 * 1.0 + t.T2 * 1.22 + t.T3 * 1.45) / n : 1;
+}
+
 function calculateArmyPower(troopMap, leaderId, isSiege = false, isDefending = false) {
   let rawAtk = 0;
   let rawDef = 0;
   for (const u of UNIT_TYPES) {
     const cnt = troopMap[u.id] || 0;
     if (cnt <= 0) continue;
-    rawAtk += cnt * u.atk;
-    rawDef += cnt * u.def;
+    rawAtk += cnt * u.atk * unitTierMult(u.id);
+    rawDef += cnt * u.def * unitTierMult(u.id);
   }
   let power = (rawAtk + rawDef) * 0.65;
   let techBonus = 1.0;
@@ -3886,7 +3909,7 @@ function calculateArmyPower(troopMap, leaderId, isSiege = false, isDefending = f
   if (hasTech('mil_t4')) techBonus += 0.25;
   if (hasTech('mil_t6')) techBonus += 0.30;
   if (isSiege && hasTech('mil_t7')) techBonus += 0.35;
-  power *= techBonus;
+  power *= techBonus * ((!isDefending && GameState.decrees.military.option === 'ready') ? 1.2 : 1);
 
   if (leaderId) {
     const g = getGeneralById(leaderId);
@@ -3937,16 +3960,17 @@ function resolveVillageDefense() {
   const ourPower = calculateArmyPower(inVillageTroops, topGen ? topGen.id : '', false, true);
 
   GameState.incomingRaid = null;
-  GameState.raidCooldown = GameState.decrees.trade.option === 'closed_border' ? 14 : 7;
+  GameState.raidCooldown = (GameState.decrees.trade.option === 'closed_border' ? 14 : 7) + (GameState.raidCooldownBonus || 0);
   GameState.raidTimer = randInt(5, 10);
 
   if (ourPower >= raid.power) {
     const tier = getReputationTier();
-    const copperGain = Math.round(raid.count * 18 * (1 + tier.defCopperBonus));
-    const lootVal = Math.round(raid.count * 25 * (1 + tier.defItemBonus));
+    const copperGain = Math.round(raid.power * (0.1 + Math.random() * 0.4 + tier.defCopperBonus));
+    const lootVal = Math.round(raid.power * (1 + Math.random() * 4 + tier.defItemBonus));
     GameState.copper += copperGain;
     const lootObj = grantLootItemsByValue(lootVal);
-    adjustReputation(randInt(12, 24));
+    adjustReputation(randInt(10, 25));
+    GameState.morale = Math.min(100, GameState.morale + 8);
     const lootStr = Object.entries(lootObj).map(([k, v]) => `${k}×${v}`).join('、') || '無';
     addLog(`【守村大捷】清溪村軍民同心擊潰「${raid.name}」！繳獲銅錢 ${fmtCopper(copperGain)}、戰利品（${lootStr}）！`, 'good');
     AudioFX.play('win');
@@ -3954,6 +3978,8 @@ function resolveVillageDefense() {
     const copperLost = Math.floor(GameState.copper * 0.35);
     GameState.copper -= copperLost;
     GameState.caravanStash = {};
+    GameState.morale = Math.max(moraleFloor(), GameState.morale - 12);
+    adjustReputation(-Math.max(30, Math.round(GameState.reputation * 0.15)));
     const lostPop = Math.min(Math.max(1, GameState.totalVillagers - 5), randInt(1, 3));
     GameState.totalVillagers -= lostPop;
     rebalanceWorkersAfterLoss();
@@ -4006,10 +4032,10 @@ function executeExpeditionNow(campId) {
 
   const ourPower = calculateArmyPower(troops, leaderId, true, false);
   if (ourPower >= camp.power) {
-    if (camp.id !== 'wolf_ridge') GameState.clearedCamps.push(camp.id);
+    if (camp.id !== 'wolf_ridge') { GameState.clearedCamps.push(camp.id); GameState.raidCooldownBonus = (GameState.raidCooldownBonus || 0) + 7; }
     const tier = getReputationTier();
-    const copperGain = Math.round(camp.power * 2.5 * (1 + tier.campCopperBonus));
-    const lootVal = Math.round(camp.power * 3.2 * (1 + tier.campItemBonus));
+    const copperGain = Math.round(camp.power * (1 + Math.random() * 4 + tier.campCopperBonus));
+    const lootVal = Math.round(camp.power * (5 + Math.random() * 5 + tier.campItemBonus));
     GameState.copper += copperGain;
     const lootObj = grantLootItemsByValue(lootVal);
     const repGain = camp.rewardRep || randInt(camp.rewardRepMin, camp.rewardRepMax);
@@ -4093,78 +4119,77 @@ function selectMapTown(townId) {
 // ============================================================================
 // 存讀檔、典籍總覽、重開與索引架構自檢彈窗
 // ============================================================================
+const SAVE_PREFIX = 'shanhece_v200_slot_';
+
 function openSaveModal() {
+  const rows = [1, 2, 3].map(i => {
+    let info = '（空槽）';
+    try {
+      const raw = localStorage.getItem(SAVE_PREFIX + i);
+      if (raw) { const d = JSON.parse(raw); info = `總第${d.day}日｜人口${d.totalVillagers}｜聲望${d.reputation}`; }
+    } catch (e) { info = '（存檔損毀）'; }
+    return `<div class="card-item" style="flex-direction:row;justify-content:space-between;align-items:center;">
+      <span>槽位 ${i}：<span class="text-dim">${info}</span></span>
+      <div style="display:flex;gap:6px;"><button class="btn-sm btn-jade" onclick="saveToSlot(${i})">儲存</button><button class="btn-sm btn-amber" onclick="loadFromSlot(${i})">讀取</button></div>
+    </div>`;
+  }).join('');
   openModal(
-    '💾 本機存讀檔與存檔碼匯出／匯入 (V2.0.0-20261205)',
-    `<div class="card-item">
-      <div class="card-head"><span>瀏覽器本機存檔槽位</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-jade" onclick="saveToLocal()">💾 立即儲存至本機</button>
-        <button class="btn-amber" onclick="loadFromLocal()">📂 讀取本機存檔</button>
-        <button onclick="exportSaveCode()">📋 產生並複製 JSON 存檔碼</button>
-      </div>
-      <textarea id="saveCodeBox" rows="5" placeholder="可在此貼上之前匯出的 JSON 存檔碼並點擊下方匯入..." style="width:100%;margin-top:6px;"></textarea>
+    '💾 多槽位存讀檔與存檔碼 (V2.0.0-20261205)',
+    rows + `<div class="card-item">
+      <div class="card-head"><span>存檔碼（Base64）</span><button class="btn-sm" onclick="exportSaveCode()">📋 產生並複製存檔碼</button></div>
+      <textarea id="saveCodeBox" rows="5" placeholder="貼上存檔碼後點擊下方匯入..." style="width:100%;"></textarea>
     </div>`,
-    `<button class="btn-crimson" onclick="importSaveCode()">📥 匯入存檔碼覆蓋進度</button>
-     <button onclick="closeModal()">關閉</button>`
+    `<button class="btn-crimson" onclick="importSaveCode()">📥 匯入存檔碼覆蓋進度</button><button onclick="closeModal()">關閉</button>`
   );
 }
 
-function saveToLocal() {
+function saveToSlot(i) {
   try {
-    const payload = JSON.stringify({ ...GameState, version: 'V2.0.0-20261205' });
-    localStorage.setItem('shanhece_save_v200', payload);
-    localStorage.setItem('shanhece_save_v167', payload);
-    showToast('✔ 已成功寫入本機存檔 (V2.0.0-20261205)！');
-  } catch (e) {
-    showToast('本機存檔寫入失敗');
-  }
+    localStorage.setItem(SAVE_PREFIX + i, JSON.stringify({ ...GameState, version: 'V2.0.0-20261205' }));
+    showToast(`✔ 已儲存至槽位 ${i}`);
+    openSaveModal();
+  } catch (e) { showToast('本機存檔寫入失敗'); }
 }
 
-function loadFromLocal() {
+function applyLoadedState(parsed) {
+  if (!parsed || typeof parsed.day !== 'number' || !parsed.stock) throw new Error('invalid');
+  GameState = parsed;
+  GameState.version = 'V2.0.0-20261205';
+  ensureWoundedLists();
+  ensureTradePostsList();
+  closeModal();
+  updateAllUI();
+}
+
+function loadFromSlot(i) {
   try {
-    const raw = localStorage.getItem('shanhece_save_v200') || localStorage.getItem('shanhece_save_v167');
-    if (!raw) {
-      showToast('找不到本機存檔紀錄！');
-      return;
-    }
-    GameState = JSON.parse(raw);
-    GameState.version = 'V2.0.0-20261205';
-    ensureWoundedLists();
-    ensureTradePostsList();
-    closeModal();
-    updateAllUI();
-    showToast('✔ 已成功讀取本機存檔 (V2.0.0-20261205)！');
-  } catch (e) {
-    showToast('存檔格式解析失敗');
-  }
+    const raw = localStorage.getItem(SAVE_PREFIX + i);
+    if (!raw) { showToast('此存檔槽尚無紀錄'); return; }
+    applyLoadedState(JSON.parse(raw));
+    showToast(`✔ 已讀取槽位 ${i}`);
+  } catch (e) { showToast('存檔資料損毀無法解析'); }
 }
 
 function exportSaveCode() {
   const box = document.getElementById('saveCodeBox');
   if (!box) return;
-  box.value = JSON.stringify({ ...GameState, version: 'V2.0.0-20261205' });
+  box.value = btoa(unescape(encodeURIComponent(JSON.stringify({ ...GameState, version: 'V2.0.0-20261205' }))));
   box.select();
   try { document.execCommand('copy'); } catch (e) {}
-  showToast('✔ 存檔碼已填入文字框並嘗試複製至剪貼簿！');
+  showToast('✔ 存檔碼已產生並嘗試複製');
 }
 
 function importSaveCode() {
   const box = document.getElementById('saveCodeBox');
-  if (!box || !box.value.trim()) return;
+  const code = box ? box.value.trim() : '';
+  if (!code) { showToast('存檔碼不可為空'); return; }
   try {
-    const parsed = JSON.parse(box.value.trim());
-    if (!parsed || typeof parsed.day !== 'number') throw new Error('invalid');
-    GameState = parsed;
-    GameState.version = 'V2.0.0-20261205';
-    ensureWoundedLists();
-    ensureTradePostsList();
-    closeModal();
-    updateAllUI();
-    showToast('✔ 成功匯入 JSON 存檔碼！');
-  } catch (e) {
-    showToast('存檔碼格式不正確，請確認完整貼上！');
-  }
+    let parsed;
+    try { parsed = JSON.parse(decodeURIComponent(escape(atob(code)))); }
+    catch (e) { parsed = JSON.parse(code); }
+    applyLoadedState(parsed);
+    showToast('✔ 成功匯入存檔碼');
+  } catch (e) { showToast('存檔碼格式不正確，請確認完整貼上'); }
 }
 
 function openRestartModal() {
@@ -4202,7 +4227,7 @@ function openGuideModal() {
       </div>
       <div class="card-item">
         <div class="card-head"><span>一、開局立基與二十一大類經濟</span></div>
-        <div class="text-dim">• 1 年 ＝ 120 日（春 1～30、夏 31～60、秋 61～90、冬 91～120）；冬季農田全面休耕，且每 5 日檢定禦寒衣物（每人需 2 件麻布衣／棉布衣／羊毛絨衣）。<br>• 商隊凱旋貨物先卸入村口「商隊暫存庫」，獨立核算不佔村庫上限（但若守村失利會全遭流寇洗劫）。</div>
+        <div class="text-dim">• 1 年 ＝ 120 日（春 1～30、夏 31～60、秋 61～90、冬 91～120）；冬季農田全面休耕，且每日檢定禦寒衣物（件數須不少於在籍人口，不足民心 -5 並有機率凍斃）。<br>• 商隊凱旋貨物先卸入村口「商隊暫存庫」，獨立核算不佔村庫上限（但若守村失利會全遭流寇洗劫）。</div>
       </div>
       <div class="card-item">
         <div class="card-head"><span>二、聲望五階與高風險高回報</span></div>
