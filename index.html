@@ -1177,11 +1177,21 @@ function getTierPowerMultiplier(tier) {
 }
 
 function createInitialState() {
-  const initGenerals = [
-    createGeneralObj('趙雲龍', { martial: 84, scholar: 52, agri: 48, craft: 55, trade: 46 }),
-    createGeneralObj('沈文淵', { martial: 45, scholar: 76, agri: 68, craft: 50, trade: 72 }),
-    createGeneralObj('林百川', { martial: 54, scholar: 48, agri: 74, craft: 78, trade: 51 })
-  ];
+  const initGenerals = [];
+  for (let i = 0; i < 3; i++) {
+    initGenerals.push(generateWildCandidateObj(initGenerals, false));
+  }
+  const hasOver80 = initGenerals.some(g =>
+    Object.values(g.stats || {}).some(v => v > 80)
+  );
+  if (!hasOver80 && initGenerals.length > 0) {
+    const luckyGen = initGenerals[Math.floor(Math.random() * initGenerals.length)];
+    const statKeys = ['martial', 'scholar', 'agri', 'craft', 'trade'];
+    const bestStat = statKeys[Math.floor(Math.random() * statKeys.length)];
+    luckyGen.stats[bestStat] = 81 + Math.floor(Math.random() * 14);
+    const rebuilt = createGeneralObj(luckyGen.name, luckyGen.stats);
+    initGenerals[initGenerals.indexOf(luckyGen)] = rebuilt;
+  }
 
   // 開局實物合計精準為 1,000 單位
   const initStock = { rice: 420, wood: 200, stone: 110, hemp: 100, fresh_meat: 80, fur: 40, hemp_cloth: 30, herb: 20 };
