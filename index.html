@@ -1013,7 +1013,7 @@ const BASIC_BUILDINGS = [
   { id: 'house', name: '建設民房', wood: 60, stone: 10, days: 10, minBuilders: 5, desc: '村莊總人口上限 +4 人' },
   { id: 'granary', name: '建設穀倉', wood: 60, stone: 10, days: 15, minBuilders: 5, desc: '倉庫總容量上限 +3,000 單位' },
   { id: 'wall', name: '加固城防', wood: 30, stone: 100, days: 15, minBuilders: 5, desc: '永久基礎城防值 +100 點' },
-  { id: 'tradepost', name: '村口商棧', wood: 600, stone: 400, days: 14, minBuilders: 5, desc: '遠行商隊上限 +1 支、定期商約上限 +1 份（初始 1 級 20 空間）' },
+  { id: 'tradepost', name: '村口商棧', wood: 80, stone: 40, days: 14, minBuilders: 5, desc: '遠行商隊上限 +1 支、定期商約上限 +1 份（初始 1 級 20 空間，最高可擴至 10 級 200 空間）' },
   { id: 'ranch', name: '建設農場', wood: 60, stone: 20, days: 12, minBuilders: 5, desc: '解鎖並增加農場座數（每座固定指派 3 名農麻戶育種家畜）' },
   { id: 'school', name: '興建蒙學', wood: 60, stone: 30, days: 14, minBuilders: 5, desc: '格物士編制上限 +10 人' }
 ];
@@ -3103,7 +3103,7 @@ function renderTradeCaravanSub(stashCount) {
     <div class="card-item">
       <div class="card-head"><span>🧭 編組新遠行商隊（可用名額 ${GameState.caravans.length} / ${GameState.tradePosts} 支）</span></div>
       ${GameState.tradePosts <= 0
-        ? `<div class="text-dim">尚未興建【村口商棧】（耗木 600 / 石 400），請先至【6. 村莊建設】建造商棧。</div>`
+        ? `<div class="text-dim">尚未興建【村口商棧】（耗木 80 / 石 40），請先至【6. 村莊建設】建造商棧。</div>`
         : `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select id="cvTownSel">
               ${unlockedTowns.map(t => `<option value="${t.id}">${t.name}（${t.region}・單程 ${t.dist}日）</option>`).join('')}
@@ -3755,12 +3755,12 @@ function renderBuildHub() {
       </div>
       ${GameState.tradePosts > 0 ? `
         <div class="card-item" style="margin-top:4px;">
-          <div class="card-head"><span>🏯 村口商棧擴建升級（升級僅增加商隊庫存空間 +20／級，不增加名額）</span></div>
+          <div class="card-head"><span>🏯 村口商棧擴建升級（1～10 級線性擴容，每升 1 級增加商隊居住空間 +20／耗木 600、石 400）</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${GameState.tradePostLevels.map((lv, idx) => {
-              const wCost = 300 * lv, sCost = 200 * lv;
-              const canUp = lv < 5 && (GameState.stock.wood || 0) >= wCost && (GameState.stock.stone || 0) >= sCost;
-              return `<button class="btn-sm btn-amber" onclick="upgradeTradePost(${idx})" ${!canUp ? 'disabled' : ''}>商棧 #${idx + 1} (Lv.${lv}・空間${lv * 20}) ${lv >= 5 ? '已滿級' : `升級需木${wCost}/石${sCost}`}</button>`;
+              const wCost = 600, sCost = 400;
+              const canUp = lv < 10 && (GameState.stock.wood || 0) >= wCost && (GameState.stock.stone || 0) >= sCost;
+              return `<button class="btn-sm btn-amber" onclick="upgradeTradePost(${idx})" ${!canUp ? 'disabled' : ''}>商棧 #${idx + 1} (Lv.${lv}/10・空間${lv * 20}) ${lv >= 10 ? '已滿級' : `升級需木${wCost}/石${sCost}`}</button>`;
             }).join('')}
           </div>
         </div>
@@ -3819,8 +3819,8 @@ function cancelBuildQueue(slotIdx) {
 function upgradeTradePost(idx) {
   ensureTradePostsList();
   const lv = GameState.tradePostLevels[idx];
-  if (!lv || lv >= 5) return;
-  const wCost = 300 * lv, sCost = 200 * lv;
+  if (!lv || lv >= 10) return;
+  const wCost = 600, sCost = 400;
   if ((GameState.stock.wood || 0) < wCost || (GameState.stock.stone || 0) < sCost) return;
   GameState.stock.wood -= wCost;
   GameState.stock.stone -= sCost;
