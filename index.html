@@ -3879,46 +3879,24 @@ function openDualManifestModal(mode, townId, caravanId = null) {
   const isTownViewOnly = mode === 'town';
   const merchant = isMerchant ? GameState.visitingMerchant : null;
   const caravan = isCaravan ? GameState.caravans.find(c => c.id === caravanId) : null;
-  const leftStock = isCaravan ? (caravan?.cargo || {}) : GameState.stock;
-  const rightStock = isMerchant ? (merchant?.stock || {}) : null;
+  const myStock = isCaravan ? (caravan?.cargo || {}) : GameState.stock;
+  const oppStock = isMerchant ? (merchant?.stock || {}) : null;
 
   const buyLimit = getTownPurchaseLimit(t);
-  const allLeftKeys = Object.keys(leftStock).filter(k => Math.floor(leftStock[k] || 0) > 0 && ITEMS[k]);
-  const allRightKeys = isMerchant ? Object.keys(rightStock).filter(k => Math.floor(rightStock[k] || 0) > 0 && ITEMS[k]) : (t.sell || []);
+  const allOppKeys = isMerchant ? Object.keys(oppStock).filter(k => Math.floor(oppStock[k] || 0) > 0 && ITEMS[k]) : (t.sell || []);
+  const allMyKeys = Object.keys(myStock).filter(k => Math.floor(myStock[k] || 0) > 0 && ITEMS[k]);
 
-  const leftRows = allLeftKeys.map(k => {
-    const item = ITEMS[k];
-    const maxQty = Math.floor(leftStock[k] || 0);
-    const { sellPrice } = getItemTradePricing(t, k, merchant);
-    return `
-      <div class="manifest-row">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span><strong>${item.name}</strong> <span class="badge">${item.source}</span></span>
-          <span class="text-jade">單價 ${sellPrice}文｜現存 ${maxQty}</span>
-        </div>
-        ${isTownViewOnly ? '' : `
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input type="range" min="0" max="${maxQty}" value="0" id="mSellRange_${k}" style="flex:1;" oninput="updateManifestDraft('sell', '${k}', this.value, ${sellPrice})">
-            <button class="btn-sm" onclick="stepManifestDraft('sell', '${k}', 1, ${maxQty}, ${sellPrice})">+1</button>
-            <button class="btn-sm" onclick="stepManifestDraft('sell', '${k}', 5, ${maxQty}, ${sellPrice})">+5</button>
-            <button class="btn-sm btn-jade" onclick="setManifestDraftMax('sell', '${k}', ${maxQty}, ${sellPrice})">全部</button>
-            <strong id="mSellVal_${k}" style="width:36px;text-align:right;">0</strong>
-          </div>
-        `}
-      </div>
-    `;
-  }).join('') || '<div class="text-dim">我方無可出售商品</div>';
-
-  const rightRows = allRightKeys.map(k => {
+  // 左側欄：對方貨源倉庫（城鎮／行商特產買入）
+  const oppRows = allOppKeys.map(k => {
     const item = ITEMS[k];
     if (!item) return '';
-    const maxQty = isMerchant ? Math.floor(rightStock[k] || 0) : buyLimit;
+    const maxQty = isMerchant ? Math.floor(oppStock[k] || 0) : buyLimit;
     const { buyPrice } = getItemTradePricing(t, k, merchant);
     return `
       <div class="manifest-row">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span><strong>${item.name}</strong> <span class="badge amber">產地特供</span></span>
-          <span class="text-amber">單價 ${buyPrice}文｜限購 ${maxQty}</span>
+          <span><strong>${item.name}</strong> <span class="badge amber">產地特供</span> <span class="text-muted">(基準 ${item.basePrice}文)</span></span>
+          <span class="text-amber">買入 ${buyPrice}文｜可購 ${maxQty}</span>
         </div>
         ${isTownViewOnly ? '' : `
           <div style="display:flex;align-items:center;gap:6px;">
@@ -3933,6 +3911,31 @@ function openDualManifestModal(mode, townId, caravanId = null) {
     `;
   }).join('') || '<div class="text-dim">該城鎮無特產供應</div>';
 
+  // 右側欄：我方清溪村倉庫 / 商隊貨艙（賣出）
+  const myRows = allMyKeys.map(k => {
+    const item = ITEMS[k];
+    const maxQty = Math.floor(myStock[k] || 0);
+    const { sellPrice } = getItemTradePricing(t, k, merchant);
+    const isHighDemand = (t.buy || []).includes(k);
+    return `
+      <div class="manifest-row">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span><strong>${item.name}</strong> <span class="badge ${isHighDemand ? 'jade' : ''}">${isHighDemand ? '高價收購' : item.source}</span> <span class="text-muted">(基準 ${item.basePrice}文)</span></span>
+          <span class="text-jade">收購 ${sellPrice}文｜庫存 ${maxQty}</span>
+        </div>
+        ${isTownViewOnly ? '' : `
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="range" min="0" max="${maxQty}" value="0" id="mSellRange_${k}" style="flex:1;" oninput="updateManifestDraft('sell', '${k}', this.value, ${sellPrice})">
+            <button class="btn-sm" onclick="stepManifestDraft('sell', '${k}', 1, ${maxQty}, ${sellPrice})">+1</button>
+            <button class="btn-sm" onclick="stepManifestDraft('sell', '${k}', 5, ${maxQty}, ${sellPrice})">+5</button>
+            <button class="btn-sm btn-jade" onclick="setManifestDraftMax('sell', '${k}', ${maxQty}, ${sellPrice})">全部</button>
+            <strong id="mSellVal_${k}" style="width:36px;text-align:right;">0</strong>
+          </div>
+        `}
+      </div>
+    `;
+  }).join('') || '<div class="text-dim">我方無可出售商品</div>';
+
   const myCopper = isCaravan ? (caravan?.copper || 0) : GameState.copper;
   const oppCopper = isMerchant ? (merchant?.copper || 0) : 99999999;
 
@@ -3941,22 +3944,22 @@ function openDualManifestModal(mode, townId, caravanId = null) {
     `<div class="manifest-split">
       <div class="manifest-col">
         <div class="manifest-col-head">
-          <strong>📤 我方賣出（${isCaravan ? '商隊貨艙' : '清溪村倉庫'}）</strong>
-          <span class="text-jade">我方銀錢：${fmtCopper(myCopper)}</span>
+          <strong>📥 對方貨源倉庫（${t.name}供應清單）</strong>
+          <span class="text-amber">對方銀錢：${isMerchant ? fmtCopper(oppCopper) : '城鎮府庫充足'}</span>
         </div>
-        ${leftRows}
+        ${oppRows}
       </div>
       <div class="manifest-col">
         <div class="manifest-col-head">
-          <strong>📥 對方特產（${t.name}供應清單）</strong>
-          <span class="text-amber">對方銀錢：${isMerchant ? fmtCopper(oppCopper) : '城鎮府庫充足'}</span>
+          <strong>📤 我方倉庫（${isCaravan ? '商隊貨艙' : '清溪村倉庫'}）</strong>
+          <span class="text-jade">我方銀錢：${fmtCopper(myCopper)}</span>
         </div>
-        ${rightRows}
+        ${myRows}
       </div>
     </div>
     <div class="manifest-tally-bar" id="manifestTallyBar">
-      <span>賣出總收入：<strong class="text-jade">0 文</strong></span>
       <span>買入總支出：<strong class="text-amber">0 文</strong></span>
+      <span>賣出總收入：<strong class="text-jade">0 文</strong></span>
       <span>淨收支結算：<strong>0 文</strong></span>
     </div>`,
     isTownViewOnly
@@ -3999,8 +4002,8 @@ function refreshManifestTally() {
   const bar = document.getElementById('manifestTallyBar');
   if (bar) {
     bar.innerHTML = `
-      <span>賣出總收入：<strong class="text-jade">+${fmtCopper(sellSum)}</strong></span>
       <span>買入總支出：<strong class="text-amber">-${fmtCopper(buySum)}</strong></span>
+      <span>賣出總收入：<strong class="text-jade">+${fmtCopper(sellSum)}</strong></span>
       <span>淨收支結算：<strong class="${net >= 0 ? 'text-jade' : 'text-crimson'}">${net >= 0 ? '+' : '-'}${fmtCopper(Math.abs(net))}</strong></span>
     `;
   }
