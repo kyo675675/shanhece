@@ -6564,7 +6564,7 @@ function tickEcology(){const z=ecologyState(),w=ensureEnemyWorld(),day=GameState
 // V2.4.14 軍事委託：獨立任務帳冊與兵力占用
 const COMMISSIONS=[
 ['商隊護送','商會','escort',6,'貨物'],['糧草押運','邊境守軍','escort',7,'軍糧'],['重要人物護送','縣衙','escort',5,'人物'],['搜捕逃犯','縣衙','search',6,'追蹤'],['人質救援','地方村落','search',5,'人質'],['失蹤人口搜尋','地方村落','search',7,'搜尋'],['村落巡防','地方村落','guard',6,'治安'],['據點戍守','地方官府','guard',8,'控制'],['馳援友軍','邊境守軍','relief',5,'友軍'],['軍隊斷後','戰區統帥','relief',6,'撤離'],['戰場偵察','邊境守軍','search',5,'情報'],['敵軍追擊','地方官府','search',5,'追擊'],['圍困敵軍','地方軍事勢力','siege',8,'封鎖'],['糧道保護','邊境守軍','guard',8,'運輸'],['敵方糧道截擊','戰區統帥','siege',6,'截擊'],['渡口爭奪','地方官府','siege',7,'渡口'],['城寨攻堅','地方軍事勢力','siege',9,'工事'],['城池解圍','戰區統帥','relief',7,'解圍'],['城池守衛','國家軍事機構','guard',9,'城防'],['軍事威懾','地方官府','siege',5,'威懾'],['地方平亂','地方官府','siege',9,'據點'],['災區維安','縣衙','guard',7,'救災'],['聯軍會戰','戰區統帥','relief',9,'戰役']];
-const COMMISSION_PROFILES=[[7,1,1],[9,.9,1],[6,1.1,1],[5,1.1,1],[8,.9,1],[4,1.2,0],[6,1,1],[10,.9,1],[9,1,1],[12,.9,1],[5,1.2,0],[8,1.1,1],[11,.9,1],[9,1,1],[12,1,1],[13,.9,1],[16,.8,1],[14,.9,1],[15,.8,1],[8,1.1,0],[13,.9,1],[5,1.2,0],[18,.8,1]];
+const COMMISSION_ENEMY=[7,9,6,5,8,0,6,10,9,12,0,8,11,9,12,13,16,14,15,0,13,0,18];
 
 // 星等、常賞（文）、國戰軍功（點）。沿用委託編號，舊榜與在途任務亦按同一表結算。
 const COMMISSION_BOUNTIES=[
@@ -6574,24 +6574,47 @@ const COMMISSION_BOUNTIES=[
  [4,9000,0],[5,12000,0],[5,11000,20],[5,13000,20],[1,1000,0],
  [4,8500,0],[1,900,0],[5,15000,20]
 ];
-function commissionAward(type,score,status){
+function commissionAward(type,success){
  const [stars,base,points]=COMMISSION_BOUNTIES[type];
- const rate=status?0:score>=90?120:score>=70?100:score>=40?50:0;
- const scale=n=>Math.floor(n*rate/100);
- const result=status||(rate===120?'圓滿完成':rate===100?'完成':rate===50?'部分完成':'任務失敗');
- return {result,pay:meritPay(scale(base)),merit:meritPay(scale(points)),
-  rep:rate?Math.floor(score/20)+scale(stars===5?6:stars===4?3:0):-2}
+ return success?{result:'成功',pay:meritPay(base),merit:meritPay(points),rep:stars===5?11:stars===4?8:5}
+               :{result:'失敗',pay:0,merit:0,rep:-2}
 }
+
+
+
+
+
+
+
 function bountyMoney(n){
  const {gold,silver,copper}=splitCurrency(n);
  return [gold&&'黃金 '+gold+' 兩',silver&&'白銀 '+silver+' 兩',copper&&'銅錢 '+copper+' 文'].filter(Boolean).join('、')||'銅錢 0 文'
 }
 function bountyNotice(type){
- const [stars,base,points]=COMMISSION_BOUNTIES[type],best=commissionAward(type,100);
- const extra=stars>=4?' · 另加聲望 '+(stars===5?6:3)+' 點':'';
- return `<span class="text-amber">${'★'.repeat(stars)}</span>　常賞 ${bountyMoney(base)}${extra}${points?' · 軍功 '+points+' 點':''}
- <div>圓滿可領 <strong class="text-jade">${bountyMoney(best.pay)}</strong>${best.merit?' · 軍功 '+best.merit+' 點':''}${edictOn('military','reward')?'（含論功行賞）':''}</div>`
+ const [stars]=COMMISSION_BOUNTIES[type],award=commissionAward(type,true);
+ return `<span class="text-amber">${'★'.repeat(stars)}</span>　事成給賞
+ <div class="text-jade">${bountyMoney(award.pay)} · 聲望 +${award.rep} 點${award.merit?' · 軍功 +'+award.merit+' 點':''}${edictOn('military','reward')?'（含論功行賞）':''}</div>`
 }
+const commissionOrders=[
+ '護送行商出境，擊退攔路之匪，保全貨物。','押運軍糧赴邊關，護糧車抵營。','護送縣衙要員，沿途提防伏兵。','循跡緝捕逃犯，掃清接應黨羽。','突入賊巢，迎回被擄鄉民。',
+ '分道訪查失蹤鄉民下落，將消息回報鄉里。','巡守村境，驅逐滋擾百姓的賊眾。','奉令戍守要隘，阻敵入境。','馳赴前線，援救受困友軍。','留守後路，掩護大軍撤離。',
+ '偵察敵軍動向，將軍情送回邊營。','追擊敗軍，截斷其退路。','封鎖敵營，攔截突圍之兵。','守住糧道，確保軍糧通行。','截擊敵軍運糧隊，斷其接濟。',
+ '奪取渡口，為友軍開路。','攻破敵寨，拔除沿途據點。','馳援孤城，擊退圍城之敵。','固守城垣，擊退來犯之軍。','列陣示威，震懾境內宵小。',
+ '奉令出兵，平定地方叛亂。','巡護災區，維持賑濟秩序。','與友軍合兵，迎戰敵國主力。'
+];
+function commissionBrief(type){
+ const [name,issuer,kind,d]=COMMISSIONS[type],enemy=COMMISSION_ENEMY[type];
+ const suggestion={escort:'刀盾兵、長槍兵',guard:'刀盾兵、弓弩手',search:'精銳騎兵',siege:'弓弩手、火銃兵、砲兵',relief:'精銳騎兵、長槍兵'};
+ return `<div class="card-item"><strong>${issuer}傳令</strong>${commissionOrders[type]}
+ <div>差期 ${d} 日，另備返程軍糧。${enemy?'第 '+Math.ceil(d/2)+' 日接戰，料敵 '+enemy+'～'+(enemy+4)+' 人。宜遣'+suggestion[kind]+'。':'此行無須交戰。'}</div>
+ <div>${enemy?'擊敗敵軍，':''}期滿返村覆命即為成功。${enemy?'戰敗、':''}撤軍、潰散或覆沒均為失敗，無賞。</div>${bountyNotice(type)}</div>`
+}
+
+
+
+
+
+
 function awardText(t){
  const lines=[t.pay?'賞賜'+bountyMoney(t.pay):'未領賞'];
  if(t.rep)lines.push('聲望 '+(t.rep>0?'+':'')+t.rep+' 點');
@@ -6634,29 +6657,63 @@ function commissionFinish(t,status){
  // 返村解編會清空隊伍；僅在尚未交接時判斷覆沒。
  if(!t.assetsSettled&&wiped(t)){
   loseParty(t);t.commissionSettlement=false;
-  s.history.unshift({id:t.id,type:t.type,result:'全軍覆沒',score:0,pay:0,day:GameState.day,events:t.events});return
+  s.history.unshift({id:t.id,type:t.type,result:'失敗',reason:'全軍覆沒',pay:0,day:GameState.day,events:t.events});return
  }
  if(!t.returning&&!t.assetsSettled){
-  t.finalStatus=status||null;t.pending=null;t.commissionSettlement=true;marchHome(t);return
+  t.finalStatus=status||commissionFailure(t);t.commissionSettlement=true;marchHome(t);return
  }
  if(!t.assetsSettled)return;
  t.commissionSettlement=false;
- const score=Math.max(0,Math.min(100,Math.round(Math.min(t.progress,t.integrity))));
- const award=commissionAward(t.type,score,t.finalStatus);
+ const reason=t.finalStatus||commissionFailure(t);const award=commissionAward(t.type,!reason);
+
  GameState.copper+=award.pay;
  const oldRep=GameState.reputation||0;
  GameState.reputation=Math.max(0,Math.min(1500,oldRep+award.rep));
  award.rep=GameState.reputation-oldRep;
  if(award.merit)nationState().merit+=award.merit;
- s.history.unshift({id:t.id,type:t.type,score,...award,day:GameState.day,events:t.events});
+ s.history.unshift({id:t.id,type:t.type,reason,...award,day:GameState.day,events:t.events});
  s.history=s.history.slice(0,40);
- addLog(`【軍府覆命】${COMMISSIONS[t.type][0]} · ${award.result}，${awardText(award)}。`,award.pay?'good':'normal')
+ addLog(`【軍府覆命】${COMMISSIONS[t.type][0]} · ${award.result}${reason?'（'+reason+'）':''}，${awardText(award)}。`,award.pay?'good':'normal')
 }
-function commissionChoice(id,choice){const t=commissionState().active.find(x=>x.id===id);if(!t||t.returning)return false;if(choice==='withdraw'){commissionFinish(t,'主動撤離');return true;}if(!t.pending||!['safe','risk'].includes(choice))return false;if(choice==='safe'){t.progress+=8;t.integrity=Math.min(100,t.integrity+5);}else{t.progress+=22;t.integrity=Math.max(0,t.integrity-12);}t.events.push(choice==='safe'?'穩健處置':'冒險推進');t.pending=null;return true;}
-function tickCommissions(){const s=commissionState();commissionOffers();if(s.lastDay>=GameState.day)return;s.lastDay=GameState.day;for(const t of [...s.active]){if(t.returning)continue;if(t.transport){eatTravel(t);if(t.dispersed||t.assetsSettled)continue;if(t.arrival&&GameState.day>=t.arrival){t.arrival=null;t.state='active';t.position='委託地點'}}const [name,issuer,kind,d,goal]=COMMISSIONS[t.type];t.elapsed++;if(t.pending){t.integrity-=8;t.events.push('軍令未決，延誤行動');t.pending=null;}const c=t.squadCounts,men=localPeople(t),mobile=(c.cavalry||0)*3+(c.footman||0),ranged=(c.archer||0)+(c.gunner||0)*2+(c.artillery||0)*5,guard=(c.shield_infantry||0)*2+(c.spearman||0)*2;const skill=kind==='search'?mobile:kind==='guard'?guard+men*.3:kind==='siege'?ranged+men*.2:kind==='relief'?mobile+guard:guard+mobile;const profile=COMMISSION_PROFILES[t.type];const threat=profile[0]+Math.floor(Math.random()*5);const gain=100/d*Math.min(1.4,.65+skill/Math.max(1,threat));t.progress=Math.min(100,t.progress+gain*profile[1]);if(t.elapsed===Math.ceil(d/2)&&profile[2]&&localPeople(t)>0){const force=makeEnemy("委託敵軍",threat,2,false);const rep=simulateSixStepBattle({title:name,mode:"site",commission:true,force,tiers:t.tiers,party:t,squadCounts:t.squadCounts});GameState.battleReports.unshift(rep);t.events.push("交戰："+rep.outcome+"，陣亡 "+rep.deadCount+"、被俘 "+rep.capturedCount);if(rep.outcome!=="win")t.integrity-=25;if(!localPeople(t)){commissionFinish(t,"任務失敗");continue;}}if(skill<threat)t.integrity-=Math.ceil((threat-skill)*.8);if(t.elapsed===2||t.elapsed===Math.ceil(d/2)){t.pending=kind==='escort'?'途中遇襲，選擇繞路或強行通過':kind==='search'?'發現線索，選擇穩健搜索或冒險追蹤':kind==='guard'?'防線告急，選擇固守或反擊':kind==='siege'?'敵軍補給暴露，選擇封鎖或突擊':'友軍告急，選擇整隊或急行';t.events.push(t.pending);}if(t.integrity<=0)commissionFinish(t,'任務失敗');else if(t.elapsed>=d)commissionFinish(t);}}
-function openCommission(id){const o=commissionState().offers.find(t=>t.id===id);if(!o)return;openModal(COMMISSIONS[o.type][0],bountyNotice(o.type)+'<div>返村覆命，照功給賞。戰勝所得隨軍攜回，以餘載為限。</div>'+REGULARS.map(u=>`<div class="manifest-row">${u.name}（可用 ${getHomeUnitCount(u)} 組）<input id="commission_${u.id}" type="number" min="0" max="${getHomeUnitCount(u)}" value="0"></div>`).join('')+militaryTransportInputs()+departureGearInputs()+'<div>預扣全程口糧與馬料，最多四隊並行。</div>',`<button onclick="confirmCommission(${id})">派遣</button><button onclick="closeModal()">取消</button>`);}
+function commissionFailure(t){
+ if(COMMISSION_ENEMY[t.type]&&!t.battleWon)return '交戰未勝';
+ return t.elapsed<COMMISSIONS[t.type][3]?'差期未滿':null
+}
+function commissionChoice(id,choice){
+ const t=commissionState().active.find(x=>x.id===id);
+ if(!t||t.returning||choice!=='withdraw')return false;
+ commissionFinish(t,'主動撤離');return true
+}
+function tickCommissions(){
+ const s=commissionState();commissionOffers();
+ if(s.lastDay>=GameState.day)return;
+ s.lastDay=GameState.day;
+ for(const t of [...s.active]){
+  if(t.returning)continue;
+  if(t.transport){
+   eatTravel(t);if(t.dispersed||t.assetsSettled)continue;
+   if(t.arrival&&GameState.day>=t.arrival){t.arrival=null;t.state='active';t.position='委託地點'}
+  }
+  const [name,,,days]=COMMISSIONS[t.type],enemy=COMMISSION_ENEMY[t.type];
+  t.elapsed++;
+  if(!localPeople(t)){commissionFinish(t,'無兵可戰');continue}
+  if(enemy&&t.elapsed===Math.ceil(days/2)){
+   const force=makeEnemy('委託敵軍',enemy+Math.floor(Math.random()*5),2,false);
+   const rep=simulateSixStepBattle({title:name,mode:'site',commission:true,force,tiers:t.tiers,party:t,squadCounts:t.squadCounts});
+   GameState.battleReports.unshift(rep);t.battleWon=rep.outcome==='win';
+   t.events.push((t.battleWon?'交戰得勝':'交戰未勝')+'，陣亡 '+rep.deadCount+' 人、被俘 '+rep.capturedCount+' 人');
+   if(!t.battleWon||!localPeople(t)){commissionFinish(t,t.battleWon?'無兵可戰':'交戰未勝');continue}
+  }
+  if(t.elapsed>=days)commissionFinish(t)
+ }
+}
+
+function openCommission(id){const o=commissionState().offers.find(t=>t.id===id);if(!o)return;openModal(COMMISSIONS[o.type][0],commissionBrief(o.type)+'<div>戰勝所得隨軍攜回，以餘載為限。</div>'+REGULARS.map(u=>`<div class="manifest-row">${u.name}（可用 ${getHomeUnitCount(u)} 組）<input id="commission_${u.id}" type="number" min="0" max="${getHomeUnitCount(u)}" value="0"></div>`).join('')+militaryTransportInputs()+departureGearInputs()+'<div>預扣全程口糧與馬料，最多四隊並行。</div>',`<button onclick="confirmCommission(${id})">派遣</button><button onclick="closeModal()">取消</button>`);}
 function confirmCommission(id){const c={};for(const u of UNIT_TYPES)c[u.id]=Number(document.getElementById('commission_'+u.id)?.value||0);if(commissionDispatch(id,c)){closeModal();updateAllUI();}else showToast('兵力、補給或委託名額不足。');}
-function renderCommissions(){commissionOffers();const s=commissionState();return `<div class="panel-box"><div class="section-title">軍事委託・${s.active.length} 隊</div><div class="text-dim">軍府賞格 · 依進度與目標完整度較低者評功。九成起加賞兩成，七成起照額給賞，四成起給半賞。未達四成、撤軍或覆沒皆無賞。論功行賞以返村當日為準。</div><div class="grid-3">${s.offers.filter(t=>t.expires>=GameState.day).map(t=>`<div class="card-item">${COMMISSIONS[t.type][0]}｜${COMMISSIONS[t.type][1]}<br>目標：${COMMISSIONS[t.type][4]}｜${COMMISSIONS[t.type][3]} 日<br>${bountyNotice(t.type)}<br>第 ${t.expires} 日截止 <button onclick="openCommission(${t.id})">受命</button></div>`).join('')||'暫無委託'}</div>${s.active.map(t=>`<div class="card-item">${COMMISSIONS[t.type][0]}｜${localPeople(t)} 人｜${t.elapsed+"/"+COMMISSIONS[t.type][3]+" 日"}｜進度 ${Math.round(t.progress)}%｜目標完整 ${Math.max(0,t.integrity)}%<br>${t.pending?escapeHtml(t.pending)+' <button onclick="commissionChoice('+t.id+',\'safe\');updateAllUI()">穩健</button> <button onclick="commissionChoice('+t.id+',\'risk\');updateAllUI()">冒險</button>':''} <button onclick="commissionChoice(${t.id},'withdraw');updateAllUI()">撤回</button></div>`).join('')}${s.history.slice(0,5).map(t=>`<div class="text-dim">第 ${t.day} 日｜${COMMISSIONS[t.type][0]}｜${escapeHtml(t.result)}｜${awardText(t)}</div>`).join('')}</div>`;}
+function renderCommissions(){commissionOffers();const s=commissionState();return `<div class="panel-box"><div class="section-title">軍事委託・${s.active.length} 隊</div><div class="text-dim">軍府賞格 · 交戰者須得勝，期滿返村給賞。失敗無賞。論功行賞以返村當日為準。</div><div class="grid-3">${s.offers.filter(t=>t.expires>=GameState.day).map(t=>`<div class="card-item">${COMMISSIONS[t.type][0]}｜${COMMISSIONS[t.type][1]}<br>目標：${COMMISSIONS[t.type][4]}｜${COMMISSIONS[t.type][3]} 日<br>${bountyNotice(t.type)}<br>第 ${t.expires} 日截止 <button onclick="viewOrders(${t.type})">軍令詳情</button> <button onclick="openCommission(${t.id})">受命</button></div>`).join('')||'暫無委託'}</div>${s.active.map(t=>`<div class="card-item">${COMMISSIONS[t.type][0]}｜${localPeople(t)} 人｜${t.elapsed+"/"+COMMISSIONS[t.type][3]+" 日"}｜${COMMISSION_ENEMY[t.type]?(t.battleWon?'已得勝':'待接戰'):'奉命辦差'} <button onclick="viewOrders(${t.type})">軍令詳情</button> <button(${t.id},'withdraw');updateAllUI()">撤回</button></div>`).join('')}${s.history.slice(0,5).map(t=>`<div class="text-dim">第 ${t.day} 日｜${COMMISSIONS[t.type][0]}｜${escapeHtml(t.result)}${t.reason?'（'+escapeHtml(t.reason)+'）':''}｜${awardText(t)}</div>`).join('')}</div>`;}
+function viewOrders(type){
+ openModal('軍令詳情 · '+COMMISSIONS[type][0],commissionBrief(type),'<button onclick="closeModal()">閱畢</button>')
+}
 
 function localMilitary(){
  const z=GameState.localMilitary??={security:50,intel:{},lastDay:GameState.day};
@@ -7526,7 +7583,18 @@ for(const cv of merged.caravans){
 }
   const legacy=merged.nationWar?.detachment;
   if(legacy?.returnDay!=null){merged.nationWar.detachment=null;legacy.returning=true;legacy.state='returning';legacy.arrival=legacy.returnDay;legacy.mission={kind:'home',target:'村落',started:merged.day-1};delete legacy.returnDay;(merged.roster??=[]).push(legacy);}
-  return retireOldGuard(validateMilitarySave(merged,data.version.startsWith('V2.4.28')));
+  for(const t of merged.roster||[])if(t.mission?.kind==='commission'||t.commissionSettlement){
+ t.battleWon??=(t.events||[]).some(event=>String(event).startsWith('交戰：win'));
+ delete t.pending;delete t.integrity;delete t.progress
+}
+for(const t of merged.commissions?.history||[]){
+ if(!['成功','失敗'].includes(t.result)){
+  if(!t.pay&&['斷糧潰散','全軍覆沒','主動撤離'].includes(t.result))t.reason=t.result;
+  t.result=t.pay>0?'成功':'失敗'
+ }
+ delete t.score
+}
+return retireOldGuard(validateMilitarySave(merged,data.version.startsWith('V2.4.28')));
 }
 
 function openCodexModal() {
@@ -7698,7 +7766,7 @@ function disperseMilitary(p){
  for(const g of groups){const before=Math.floor((cumulative+offset)/10);cumulative+=g.n*tenths;g.keep=Math.floor((cumulative+offset)/10)-before;}
  for(const g of groups){const lost=g.n-g.keep;g.apply(lost);GameState.population.totalVillagers-=lost*g.weight;}
  p.transport.cattle=p.transport.horses=0;p.transport.capacity=getCaravanCapacity(p.transport.porters,0,0);p.supplies={};p.delivery={};p.loot=p.prisoners=0;p.wasArmed=false;p.dispersed=true;p.finalStatus='斷糧潰散';
- if(p.mission.kind==='commission'||p.commissionSettlement){p.commissionSettlement=false;commissionState().history.unshift({id:p.id,type:p.type,result:'斷糧潰散',score:0,pay:0,day:GameState.day,events:p.events});}
+ if(p.mission.kind==='commission'||p.commissionSettlement){p.commissionSettlement=false;commissionState().history.unshift({id:p.id,type:p.type,result:'失敗',reason:'斷糧潰散',pay:0,day:GameState.day,events:p.events});}
  if(!p.leaderId&&!localPeople(p)&&!p.transport.porters&&!p.unarmedMilitia)loseParty(p);
  else startReturn(p,days,'潰散返程');
  addLog('【部隊潰散】'+p.partyId+'，返村比例 '+Math.round(ratio*100)+'%','warn');
@@ -7902,7 +7970,7 @@ if(kind==='town'){const t=GameState.towns[id];return goTown(p,t,t.dist)}
   p.remDays=p.mission.duration;Object.assign(p,{campId:id,targetName:c.name,enemyPower:c.power,repReward:c.repReward,siege:{strategy:'gate',round:0,food:0,ammo:0,logs:[]}});
  }else if(kind==='commission'){
   const o=s.offers.find(o=>o.id===id);dropParty(s.offers,o);
-  Object.assign(p,o,{days:d-3,elapsed:0,progress:0,integrity:100,events:[],pending:null});
+  Object.assign(p,o,{days:d-3,elapsed:0,battleWon:false,events:[]});
  }else if(kind==='war'){
   Object.assign(p,{role:id,warId:w.active.id,initial:localPeople(p),loss:0,contribution:0,fatigue:0});
   w.active.support='troops';w.active.response=p.initial>=20?'全額響應':'部分響應';
