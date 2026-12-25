@@ -1,0 +1,60 @@
+/* UI02-05 — shared components, layered after navigation.css. No game rules. */
+:root{
+ --ui-button-bg:#293A35;--ui-button-hover:#435447;
+ --ui-border-muted:#87958a;--ui-focus:#8AB8FF;--ui-cut:4px;
+ --ui-panel-pad:10px;--ui-panel-gap:8px;
+}
+button{min-height:30px;border-radius:var(--ui-radius);border-color:var(--ui-gold);box-shadow:inset 0 0 0 1px #192321,inset 0 0 0 2px #D4B77528;}
+button:not(:disabled):hover{filter:brightness(1.08);}
+button:not(:disabled):active{filter:brightness(.91);box-shadow:inset 0 2px 5px #192321;}
+button:disabled,button:disabled:hover{color:var(--ui-disabled);background:#282c2b;border-color:#626a64;box-shadow:none;filter:none;}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;}
+button.btn-crimson,.ui-danger:not(:disabled){background:#713b34;color:#fff0e8;border-color:var(--ui-negative);}
+button.btn-crimson:disabled,.ui-danger:disabled{background:#282c2b;color:var(--ui-disabled);border-color:#626a64;}
+.ui-risk-mark{font-weight:700;margin-inline-end:4px;}
+.panel-box,.hub-body .panel-box,.canvas-box,.bamboo-box,.warehouse-strip,.warehouse-drawer,.modal-dialog{border-color:var(--ui-gold);border-radius:4px;}
+.hub-body .panel-box{padding:var(--ui-panel-pad);gap:var(--ui-panel-gap);box-shadow:inset 0 0 0 1px #192321,inset 0 0 0 3px #D4B77518;}
+.section-title,.hub-body .panel-box > .section-title,.modal-header{color:var(--ui-gold);background:#30413a;border-color:#8d7950;}
+.card-item,.hub-body .card-item,.queue-slot-card,.manifest-row,.metric-pill,.mini-stat-cell{border-radius:4px;border-color:var(--ui-border-muted);background:var(--bg-card);}
+.queue-slot-card.empty{border-style:dashed;background:var(--ink-deep);}
+.modal-footer,.manifest-col-head,.manifest-tally-bar{background:var(--bg-panel);}
+select,input[type=number],input[type=text],textarea{background:var(--ink-deep);color:var(--text-main);border-color:var(--ui-border-muted);}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ui-gold);}
+.badge{background:#192321;color:var(--paper-ink);border-color:#87958a;}
+.badge.jade{color:var(--ui-positive);border-color:var(--ui-positive);background:#203c39;}
+.badge.crimson{color:var(--ui-negative);border-color:var(--ui-negative);background:#492f2a;}
+.badge.amber{color:var(--ui-warning);border-color:var(--ui-warning);background:#3f3826;}
+.badge.blue{color:var(--ui-progress);border-color:var(--ui-progress);background:#263747;}
+.ui-grade{font-weight:600;border-bottom:1px solid currentColor;}
+.ui-grade[data-grade="1"]{color:var(--ui-tier-1)!important;}
+.ui-grade[data-grade="2"]{color:var(--ui-tier-2)!important;border-bottom-style:dashed;}
+.ui-grade[data-grade="3"]{color:var(--ui-tier-3)!important;border-bottom-width:2px;}
+.ui-grade[data-grade="4"]{color:var(--ui-tier-4)!important;border-bottom:3px double currentColor;}
+.ui-grade-marker{font-family:Arial,sans-serif;font-size:.78em;white-space:nowrap;padding-inline-end:3px;}
+.progress-track.ui-progress-labeled{position:relative;height:18px;flex-shrink:0;background:#192321;border-color:#87958a;isolation:isolate;}
+.ui-progress-labeled .progress-fill{background:var(--ui-progress);}
+.ui-progress-label{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);display:grid;place-items:center;padding:0 5px;background:#192321;color:#F0E6D0;font:700 12px/1 Arial,sans-serif;z-index:1;pointer-events:none;}
+.ui-panel-actions{display:inline-flex;gap:4px;align-items:center;margin-left:auto;}
+.ui-panel-actions button{font-size:13px;min-height:30px;padding:3px 6px;}
+.ui-panel-actions [aria-pressed=true]{color:#192321;background:var(--ui-gold);}
+.ui-panel-collapsed > :not(.section-title){display:none!important;}
+#uiPinnedSummary{display:flex;flex:0 0 auto;align-items:center;gap:8px;padding:5px 8px;background:var(--ink-deep);border:1px solid var(--ui-gold);color:var(--text-main);font-size:13px;min-width:0;}
+#uiPinnedSummary[hidden]{display:none!important;}
+#uiPinnedSummary .ui-pin-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#uiPinnedSummary button{flex:none;font-size:13px;}
+.ui-ledger-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 0;font-size:14px;}
+.ui-ledger-tools input{flex:1 1 120px;max-width:240px;min-width:80px;font-size:14px;}
+.warehouse-ledger{border-collapse:separate;border-spacing:0;}
+.warehouse-ledger th{position:sticky;top:0;z-index:2;background:#293A35;color:var(--ui-gold);}
+.warehouse-ledger th:first-child,.warehouse-ledger td:first-child{position:sticky;left:0;background:var(--bg-panel);}
+.warehouse-ledger th:first-child{z-index:3;}
+.warehouse-ledger tbody tr:nth-child(even) td{background:#283630;}
+.warehouse-ledger tbody tr:hover td{background:#394b43;}
+.warehouse-ledger td,.warehouse-ledger th{font-variant-numeric:tabular-nums;}
+.warehouse-ledger th button{width:100%;min-height:28px;white-space:normal;text-align:inherit;font-size:14px;}
+@media(max-height:850px){:root{--ui-panel-pad:6px;--ui-panel-gap:5px;} .ui-panel-actions button{min-height:28px;}}
+@media(prefers-reduced-motion:reduce){button,.progress-fill,.modal-dialog{transition:none!important;animation:none!important;}}
+
+/* A07: specialty badge and rank contrast. */
+.badge.ui-grade { background:#101b18; border:1px solid currentColor; border-radius:4px; font-weight:700; box-shadow:0 0 3px currentColor; }
+.ui-grade {font-weight:700;}

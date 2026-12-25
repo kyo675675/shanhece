@@ -1,0 +1,21 @@
+/* UI02-02: visual overrides only; preserve legacy layout and event hooks. */
+button {background:linear-gradient(180deg,#394b43,#293A35);color:var(--text-main);border-color:var(--ui-gold);border-radius:var(--ui-radius);box-shadow:inset 0 0 0 1px #192321;transition:background-color var(--ui-fast),border-color var(--ui-fast),color var(--ui-fast),box-shadow var(--ui-fast);}
+button:hover:not(:disabled){background:#435447;border-color:#f0d89c;}
+button:active:not(:disabled){box-shadow:inset 0 2px 4px #192321;}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ui-progress);outline-offset:2px;}
+button:disabled{opacity:1;color:var(--ui-disabled);background:#282c2b;border-color:#626a64;}
+.btn-crimson{background:#713b34;color:#fff0e8;border-color:var(--ui-negative);}
+.btn-crimson:hover:not(:disabled){background:#85463b;}
+.btn-jade{background:#254846;color:var(--ui-positive);border-color:var(--ui-positive);}
+.btn-jade:hover:not(:disabled){background:#305957;}
+.btn-amber{background:#51462c;color:#f4e5b5;border-color:var(--ui-gold);}
+.btn-amber:hover:not(:disabled){background:#655637;}
+.hub-tab.active,.speed-btn.active,.tech-tabs [aria-selected=true]{background:var(--ui-gold);color:#192321;border-color:#f0d89c;box-shadow:inset 0 -3px #8d7950;}
+header.beacon-bar,.canvas-box,.bamboo-box,.panel-box,.hub-body .panel-box,.modal-dialog,.warehouse-drawer,.manifest-tally-bar{background:var(--bg-panel);border-color:var(--ui-gold);border-radius:var(--ui-radius);box-shadow:inset 0 0 0 1px #192321;}
+.hub-body .panel-box > .section-title,.section-title{background:#30413a;color:var(--ui-gold);border-color:#8d7950;}
+.hub-body .card-item,.queue-slot-card,.manifest-row{background:var(--bg-card);border-color:#65766a;}
+.seal-box{background:#293A35;color:var(--ui-gold);border-color:var(--ui-gold);box-shadow:none;}
+.text-jade,.badge.jade{color:var(--ui-positive);}.text-crimson,.badge.crimson{color:var(--ui-negative);}.text-amber,.badge.amber{color:var(--ui-warning);}.badge.blue{color:var(--ui-progress);}
+.text-muted{color:var(--paper-muted);}.progress-fill{background:var(--ui-progress);}
+.mil-nav{background:var(--bg-panel);}.raid-alert-active{animation:none;background:#713b34;color:#fff0e8;border-color:var(--ui-negative);}
+@media(prefers-reduced-motion:reduce){button,.progress-fill{transition:none;}.raid-alert-active{animation:none;}}

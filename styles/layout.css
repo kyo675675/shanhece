@@ -1,0 +1,23 @@
+/* UI02-03: desktop shell only. Existing game hooks and scripts unchanged. */
+body:not(.awaitChrome) {gap:8px;}
+header.beacon-bar {min-height:88px; flex-wrap:nowrap; align-items:center;}
+.brand-seal {flex:0 0 auto;}
+.beacon-metrics {flex:1; justify-content:flex-end; align-content:center;}
+main.stage {grid-template-columns:clamp(136px,10.8vw,208px) minmax(300px,1fr) minmax(690px,1.18fr); gap:8px;}
+.main-navigation {display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--bg-panel);border:1px solid var(--ui-gold);border-radius:var(--ui-radius);padding:8px;gap:8px;}
+.main-navigation .hub-tabs {display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;}
+.main-navigation .hub-tab {width:100%;min-height:42px;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:8px;}
+.left-column {min-width:0;overflow:auto;}
+.canvas-box {flex:1 0 auto;display:flex;flex-direction:column;min-height:100%;gap:6px;}
+#villageCanvas {flex:1 0 auto;height:clamp(230px,40vh,480px);min-height:230px;}
+.mini-status-row {flex-shrink:0;}
+.right-column {background:var(--bg-panel);border:1px solid var(--ui-gold);border-radius:var(--ui-radius);padding:6px;overflow:hidden;}
+.hub-body {min-width:0;overflow:auto;}
+.command-footer {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;flex:0 0 116px;min-height:0;}
+.command-footer .bamboo-box {min-width:0;overflow:hidden;}
+.command-controls {min-width:0;overflow:auto;background:var(--bg-panel);border:1px solid var(--ui-gold);border-radius:var(--ui-radius);padding:6px 8px;}
+.command-controls .speed-controls {margin-top:6px;gap:5px;}
+.command-controls button {min-height:30px;}
+@media(max-height:850px){.command-footer{flex-basis:100px;}header.beacon-bar{min-height:76px;}.main-navigation .hub-tab{min-height:34px;padding:5px;}}
+/* Keep expanded warehouse accessible without consuming the entire shell. */
+.warehouse-body-wrap.open {max-height:30vh;overflow:auto;}

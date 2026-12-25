@@ -1,0 +1,17 @@
+/* UI02-02: shared presentation tokens; no game state or logic. */
+:root {
+ --ink-void:#192321; --ink-deep:#202d29; --ink-panel:#293A35; --ink-card:#30413a; --ink-elevated:#394b43;
+ --paper-ink:#F0E6D0; --paper-dim:#d4cbb8; --paper-muted:#b9c4b9;
+ --line-ink:#65766a; --line-strong:#D4B775;
+ --crimson:#A94A40; --crimson-bright:#FF805C; --crimson-soft:rgba(255,128,92,.12);
+ --jade:#59C3C3; --jade-soft:rgba(89,195,195,.12); --amber:#F4D35E; --amber-soft:rgba(244,211,94,.12);
+ --accent-crimson-dark:#713b34; --accent-blue:#8AB8FF;
+ --ui-gold:#D4B775; --ui-positive:#59C3C3; --ui-negative:#FF805C; --ui-warning:#F4D35E; --ui-progress:#8AB8FF; --ui-disabled:#AAAAAA;
+ --ui-tier-1:#FFFFFF; --ui-tier-2:#9EFF45; --ui-tier-3:#45BFFF; --ui-tier-4:#FF6262;
+ --ui-font-body:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+ --ui-font-title:"Noto Serif TC","PMingLiU",serif; --ui-font-number:Arial,sans-serif;
+ --ui-fast:100ms; --ui-normal:150ms; --ui-panel:180ms; --ui-radius:4px;
+}
+body {font-family:var(--ui-font-body);}
+.seal-box,.section-title,.card-head,.modal-header {font-family:var(--ui-font-title);}
+.metric-pill,.warehouse-ledger {font-variant-numeric:tabular-nums;}
