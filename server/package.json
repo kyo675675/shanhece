@@ -1,0 +1,8 @@
+{
+  "name": "shanhece-m03-host",
+  "version": "2.6.6",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": { "start": "node host.cjs", "setup": "node setup.cjs", "stop": "node control.cjs stop", "backup": "node control.cjs backup" },
+  "dependencies": { "ws": "^8.18.3" }
+}

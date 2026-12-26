@@ -685,3 +685,12 @@
   .build-queue-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
   .build-queue-actions button {white-space:normal;min-width:0;padding-left:2px;padding-right:2px}
 
+
+/* BUG-06: extend the original hidden developer strip. */
+#devStrip.open:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;box-sizing:border-box}
+#devStrip[hidden]{display:none!important}
+#devStrip .dev-heading,#devStrip .dev-tabs,#devStrip .dev-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#devStrip .dev-heading{justify-content:space-between;color:#ffd479}
+#devStrip #devActions{display:grid;gap:8px}
+#devStrip input[type=number]{width:100px}
+#devStrip select{max-width:240px}

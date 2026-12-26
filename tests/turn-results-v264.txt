@@ -1,0 +1,18 @@
+PASS delegated orders
+PASS offline order does not block
+PASS offline order and harvest
+PASS relief permission
+PASS two queued commanders
+PASS own relief allowed
+PASS offline retreat and advance
+PASS synchronous 1
+PASS synchronous 2
+PASS synchronous 3
+PASS synchronous 4
+PASS synchronous 5
+PASS save mid-turn
+PASS offline reconnect
+PASS no solo clock
+PASS deadline and repeat
+PASS harvest blocks timeout
+PASS terminal state

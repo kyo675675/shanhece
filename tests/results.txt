@@ -1,0 +1,20 @@
+[ 'V2.6.5-BAT-M02-R1', 1, 1645169615, 1 ]
+turn and save OK
+site win 6 1 field
+defense win 6 0 defense
+escort win 6 0 field
+intercept win 5 2 ambush
+expedition win 6 2 siege
+city win 6 1 siege
+ambush win 5 1 ambush
+militia draw 10 0 defense
+old save rejected and scout deduplication OK
+formation preview OK
+village defense and save roundtrip OK
+two defenders share powder once OK
+campaign arrival and same-day deduplication OK
+full capture, cache conservation and duplicate protection OK
+national 1 OK
+national 2 OK
+national 3 OK
+command panel and ledger markup OK
