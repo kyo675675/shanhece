@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山河策・多人等候大廳</title>
+<style>
+:root{color-scheme:dark;--ink:#f3e2bc;--dim:#b4b6a7;--edge:#655d46;--bg:#17231f;--gold:#cba76b}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#34443a,#14201b 70%);color:var(--ink);font:16px/1.65 "Microsoft JhengHei","Noto Sans TC",sans-serif}main{width:min(760px,94vw);margin:5vh auto;border:1px solid var(--edge);background:var(--bg);box-shadow:0 12px 48px #0006;padding:28px;border-radius:8px}h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:20px 0 10px}p{margin:8px 0 16px}.dim,.help{color:var(--dim);font-size:14px}label{display:block;margin-top:12px}input,select{width:100%;margin:6px 0;padding:10px;border:1px solid var(--edge);background:#101b17;color:var(--ink);font:inherit;border-radius:4px}button,a{font:inherit}button{border:1px solid var(--gold);border-radius:4px;background:#354d3d;color:var(--ink);padding:8px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.solo-entry{display:inline-block;background:#354d3d;border:1px solid var(--gold);border-radius:4px;color:var(--ink);padding:10px 18px;text-decoration:none}a,summary{color:var(--gold);cursor:pointer}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:120px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.status{padding:12px;background:#0f1916;border:1px solid var(--edge);border-radius:4px;overflow-wrap:anywhere}.status[data-phase=connected]{border-color:#7daf88}.status[data-phase=error]{border-color:#c5846c}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--edge);margin:20px 0}.warn{color:#ffc58b}.badge{padding:2px 6px;border:1px solid var(--edge);border-radius:4px;font-size:13px}
+</style>
+</head><body><main>
+<h1>山河策・同步合作</h1>
+<div class="actions"><a class="solo-entry" href="index.html">直接開始單人遊戲（免登入）</a></div>
+<p class="dim">首次登入自動建立帳號，既有帳號使用原密碼。</p>
+<form id="join">
+<label for="address">主機 HTTPS 網址</label><input id="address" required placeholder="https://game.example.com" spellcheck="false" autocomplete="url">
+<label for="account">帳號</label><input id="account" required minlength="2" maxlength="32" autocomplete="username">
+<label for="password">密碼（至少 8 個字元）</label><input id="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password">
+<details><summary>房主管理（一般玩家不必填寫）</summary><label for="hostKey">主機管理碼</label><input id="hostKey" type="password" maxlength="128" autocomplete="off"></details>
+<div class="actions"><button id="connect" type="submit">進入等候大廳</button></div>
+</form>
+<div id="status" class="status" data-phase="idle" role="status" aria-live="polite"><strong id="state">尚未登入</strong></div>
+<section id="lobby" hidden>
+<h2>等候大廳 <span id="phase" class="badge"></span></h2>
+<p class="dim" id="world"></p>
+<p id="settings"></p>
+<table><thead><tr><th>席位</th><th>玩家</th><th>連線</th><th>準備</th><th id="operation">管理</th></tr></thead><tbody id="members"></tbody></table>
+<div id="hostPanel" hidden>
+<h2>開局設定</h2><form id="configure"><div class="row"><label>玩家人數<select id="players"></select></label><label>回合上限（秒）<input id="seconds" type="number" min="0" max="86400" value="0" required></label></div><p class="dim">0 為不限時；沿用目前本國：中原王朝。</p><div class="actions"><button id="saveSettings" type="submit">儲存設定</button><button id="startGame" type="button">開始遊戲</button></div></form>
+<button id="newWorld" type="button">建立新世界</button>
+</div>
+<p id="startedNote" class="warn" hidden>開局資料已提交並鎖定。實際世界初始化及資料同步將於 M03-03 接入，目前不會啟動或改動單人遊戲。</p>
+<div class="actions"><button id="ready" type="button">準備完成</button><button id="disconnect" type="button">離開連線</button></div>
+</section>
+<hr><a href="index.html">返回單人／同機遊戲</a>
+</main>
+<script src="network/protocol.js"></script><script src="network/client.js"></script>
+<script>
+(function(){
+ const el=id=>document.getElementById(id),client=new SHConnection();
+ const states={idle:'尚未登入',connecting:'正在連線',authenticating:'正在登入',connected:'已登入',error:'連線失敗'};
+ let latest=null,settingsKey='';
+ function render(d){
+  const busy=client.socket!==null;
+  el('status').dataset.phase=d.phase;el('state').textContent=(states[d.phase]||d.phase)+(d.message?'：'+d.message:'');
+  el('connect').disabled=busy;for(const k of ['address','account','password','hostKey'])el(k).disabled=busy;
+  // Allow canceling a pending connection without exposing any LAN setup.
+  const connected=d.phase==='connected'&&!!d.info?.lobby;
+  el('lobby').hidden=!connected;el('join').hidden=connected;
+  if(!connected){settingsKey='';latest=null;return}
+  el('password').value='';el('hostKey').value='';
+  const l=d.info.lobby,host=l.hostId===l.you,waiting=l.phase==='waiting',me=l.members.find(p=>p.id===l.you);
+  latest=l;el('phase').textContent=waiting?'等待開局':'已鎖定';el('world').textContent='世界 '+l.worldId;
+  el('settings').textContent='中原王朝｜'+l.members.length+' / '+l.settings.players+' 席｜回合 '+(l.settings.seconds||'不限時')+(l.settings.seconds?' 秒':'');
+  el('operation').hidden=!host||!waiting;
+  const rows=el('members');rows.replaceChildren();
+  for(const p of l.members){
+   const tr=document.createElement('tr');
+   for(const text of [p.seat,p.name+(p.id===l.hostId?'（房主）':'')+(p.id===l.you?'（你）':''),p.online?'在線':'離線',p.ready?'已準備':'未準備']){const td=document.createElement('td');td.textContent=text;tr.append(td)}
+   if(host&&waiting){const td=document.createElement('td');if(p.id!==l.you){const b=document.createElement('button');b.type='button';b.textContent='移除';b.onclick=()=>{if(confirm('移除此玩家的等候席位？'))client.action('lobby.remove',{accountId:p.id})};td.append(b)}tr.append(td)}
+   rows.append(tr);
+  }
+  el('hostPanel').hidden=!host;el('configure').hidden=!waiting;
+  el('startedNote').hidden=waiting;
+  el('ready').disabled=!waiting;el('ready').textContent=me?.ready?'取消準備':'準備完成';
+  const key=JSON.stringify(l.settings)+'|'+d.info.capacity;
+  if(key!==settingsKey){
+   settingsKey=key;el('players').replaceChildren();
+   for(let i=1;i<=d.info.capacity;i++){const o=document.createElement('option');o.value=i;o.textContent=i;el('players').append(o)}
+   el('players').value=l.settings.players;el('seconds').value=l.settings.seconds;
+  }
+  el('startGame').disabled=!waiting||l.members.length!==l.settings.players||!l.members.every(p=>p.online&&p.ready);
+ }
+ client.addEventListener('change',e=>render(e.detail));
+ el('join').addEventListener('submit',e=>{e.preventDefault();try{client.connect(el('address').value,el('account').value,el('password').value,el('hostKey').value)}catch(error){render({phase:'error',message:error.message})}});
+ el('disconnect').onclick=()=>client.disconnect();
+ el('ready').onclick=()=>client.action('lobby.ready',{ready:!latest?.members.find(p=>p.id===latest.you)?.ready});
+ el('configure').onsubmit=e=>{e.preventDefault();client.action('lobby.configure',{players:Number(el('players').value),seconds:Number(el('seconds').value)})};
+ el('startGame').onclick=()=>{if(confirm('確定鎖定開局資料？'))client.action('lobby.start')};
+ el('newWorld').onclick=()=>{if(confirm('建立新世界？舊世界開局資料保留，現有在線玩家需重新準備。'))client.action('lobby.new')};
+ addEventListener('pagehide',()=>client.disconnect());
+})();
+</script></body></html>
