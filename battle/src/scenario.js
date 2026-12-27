@@ -60,7 +60,7 @@ function move(g,goal,budget,fs,groups,s,arrived){
   if(solid&&(g.x-barriers[0].x)*(goal.x-barriers[0].x)<0&&Math.abs(g.x-barriers[0].x)<=(g.size+barriers[0].width)/2+step)return null;
   const queue=[{p:{...g},first:null,cost:0}],seen=new Set(),key=p=>Math.round(p.x/step)+':'+Math.round(p.y/step);
   const h=p=>dist(p,goal);seen.add(key(g));let best=queue[0],tries=0;
-  while(queue.length&&tries++<1400){queue.sort((a,b)=>a.cost+h(a.p)-b.cost-h(b.p)||a.p.x-b.p.x||a.p.y-b.p.y);const n=queue.shift();
+  while(queue.length&&tries++<1400){queue.sort((a,b)=>a.cost+h(a.p)-b.cost-h(b.p)||(g.side==='right'?-1:1)*(a.p.x-b.p.x)||a.p.y-b.p.y);const n=queue.shift();
    if(h(n.p)<h(best.p))best=n;if(n.first&&(arrived(n.p)||h(n.p)<step*1.5))return n.first;
    for(const [x,y] of dirs){const q=point(n.p,x*step,y*step),k=key(q);if(seen.has(k)||!safe(n.p,q))continue;seen.add(k);queue.push({p:q,first:n.first||q,cost:n.cost+dist(n.p,q)/footprint(s,q)});}
   }
@@ -70,6 +70,9 @@ function move(g,goal,budget,fs,groups,s,arrived){
  while(budget>1e-6&&!arrived(g)&&limit++<40){const q=waypoint();if(!q)break;const d=dist(g,q),factor=footprint(s,g)||1;if(d<1e-8)break;const ratio=Math.min(1,budget*factor/d),p=point(g,(q.x-g.x)*ratio,(q.y-g.y)*ratio);if(!safe(g,p))break;g.x=p.x;g.y=p.y;budget-=d*ratio/factor;moved=true;}
  return moved;
 }
-function withdraw(g,fs,groups,s){const edge=g.side==='left'?g.size/2:D.W-g.size/2;const done=p=>Math.abs(p.x-edge)<1e-5;move(g,{x:edge,y:g.y},1,fs,groups,s,done);if(done(g))g.escaped=true;}
-const api={terrain,footprint,forts,open,boundary,canClimb,fortMultiplier,siegeMultiplier,sectionState,blocked,fortEligible,gearRange,gearTarget,stopReason,move,withdraw,factors};root.BATScenario=api;if(typeof module!=='undefined')module.exports=api;
+// Combat advance reserves time for engagement; a withdrawing formation spends
+// that time on movement instead. Terrain, collision and unit mobility still apply.
+const movementSpeed=k=>[1,1,1,2,1,.5,1][k]||1;
+function withdraw(g,fs,groups,s){const edge=g.side==='left'?g.size/2:D.W-g.size/2;const done=p=>Math.abs(p.x-edge)<1e-5;move(g,{x:edge,y:g.y},2*movementSpeed(g.k),fs,groups,s,done);if(done(g))g.escaped=true;}
+const api={terrain,footprint,forts,open,boundary,canClimb,fortMultiplier,siegeMultiplier,sectionState,blocked,fortEligible,gearRange,gearTarget,stopReason,move,withdraw,movementSpeed,factors};root.BATScenario=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

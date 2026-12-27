@@ -1,3 +1,7 @@
+# 山河策 V2.7.0 FIX-01～13 R2
+
+請先閱讀 [FIX_01_13_R2_README.md](FIX_01_13_R2_README.md)。完整解壓至新資料夾、備份原存檔，使用桌面 Chrome 開啟 index.html。遊戲存檔版本仍為 V2.7.0-MAP。
+
 # V2.7.0-MAP 本機試玩版
 
 請先閱讀 [MAP_README.md](MAP_README.md)。使用桌面 Chrome 開啟 index.html，須開新局。以下為歷史文件。

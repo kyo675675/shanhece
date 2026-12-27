@@ -1,7 +1,7 @@
 window.SHStart=(()=>{
  const dlg=document.createElement('dialog');
  dlg.id='shStart';dlg.setAttribute('aria-label','山河策主選單');
- dlg.innerHTML=`<article><small>村落經營　／　征伐天下　　V2.7.0</small><h1>山河策</h1>
+ dlg.innerHTML=`<article><small>村落經營　／　征伐天下　　V2.7.0 FIX-01～13 R2</small><h1>山河策</h1>
  <div data-step="main">
  <button data-to="solo">單人遊戲<span>免登入 · 開始新遊戲或讀取存檔</span></button>
  <a href="connect.html">多人遊戲<span>帳號登入 · 同步合作等候大廳</span></a>

@@ -180,8 +180,8 @@ function simPartyDraft(p,old=null,days=20){
  const d={id:old?.partyId||'',name:old?.partyName||'競賽軍 '+(militaryParties().length+1),leaderId:g.id,tiers,porters:old?.transport.porters||0,cattle:old?.transport.cattle||0,horses:0,purse:0,cargo:{},days};
  const q=armyDraftParty262(d,old),maxP=Math.max(0,Math.min(getIdleVillagers()-2,cap-(old?0:1),Math.floor(s.population.totalVillagers*.12)));
  const cattle=simFloor((s.campStock.cattle||0)+(old?.transport.cattle||0));
- while(d.cattle<cattle&&getCaravanCapacity(d.porters,d.cattle,0)<(militaryDailyFood(q)+d.cattle-(old?.transport.cattle||0)+d.porters)*days)d.cattle++;
- while(d.porters<(old?.transport.porters||0)+maxP&&getCaravanCapacity(d.porters,d.cattle,0)<(militaryDailyFood(q)+d.cattle+d.porters)*days)d.porters++;
+ while(d.cattle<cattle&&getCaravanCapacity(d.porters,d.cattle,0)<(militaryDailyFood(q)+d.porters+d.cattle+2*(d.horses||0))*days)d.cattle++;
+ while(d.porters<(old?.transport.porters||0)+maxP&&getCaravanCapacity(d.porters,d.cattle,0)<(militaryDailyFood(q)+d.porters+d.cattle+2*(d.horses||0))*days)d.porters++;
  const a=armyDraftParty262(d,old),fund=Math.ceil((wages32(a)*1.5+payroll32([g]))*(days+6));
  d.purse=Math.min(s.campCash+(old?.loot||0),Math.max(fund,old?.loot||0));
  const need=Math.ceil(militaryDailyFood(a)*days),cargoCap=a.transport.capacity;let room=Math.min(need,cargoCap);

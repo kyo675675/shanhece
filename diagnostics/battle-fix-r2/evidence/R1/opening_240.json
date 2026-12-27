@@ -1,0 +1,310 @@
+{
+  "milestones": {
+    "sundry": 59,
+    "brick": 62,
+    "lime": 66,
+    "craft_t1": 102,
+    "charcoal": 105,
+    "mil_t1": 107,
+    "first_warning": 107,
+    "mil_t2": 146,
+    "house2": 151,
+    "20_defenders": 169,
+    "mil_t3": 213
+  },
+  "rows": [
+    {
+      "day": 31,
+      "morale": 101,
+      "food": 3828,
+      "cash": 13595,
+      "pop": 42,
+      "clay": 10,
+      "brick": 0,
+      "lime": 0,
+      "tech": 0,
+      "deptShortage": [],
+      "workshops": []
+    },
+    {
+      "day": 61,
+      "morale": 102,
+      "food": 4137,
+      "cash": 15877,
+      "pop": 48,
+      "clay": 15,
+      "brick": 0,
+      "lime": 0,
+      "charcoal": 0,
+      "tech": 0,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 2,
+          "progress": 0.7000000000000002
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.2
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0
+        }
+      ]
+    },
+    {
+      "day": 91,
+      "morale": 98,
+      "food": 8051,
+      "cash": 38123,
+      "pop": 58,
+      "clay": 17,
+      "brick": 11,
+      "lime": 8,
+      "charcoal": 0,
+      "tech": 0,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 3,
+          "progress": 0.29999999999999627
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.5999999999999994
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 1.2
+        }
+      ]
+    },
+    {
+      "day": 121,
+      "morale": 102,
+      "food": 7962.5,
+      "cash": 43925,
+      "pop": 74,
+      "clay": 4,
+      "brick": 1,
+      "lime": 6,
+      "charcoal": 0,
+      "tech": 6,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 3,
+          "progress": 0.29999999999999094
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.1999999999999997
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0.7999999999999998
+        }
+      ]
+    },
+    {
+      "day": 151,
+      "morale": 103,
+      "food": 8909.5,
+      "cash": 53961,
+      "pop": 73,
+      "clay": 56,
+      "brick": 12,
+      "lime": 12,
+      "charcoal": 0,
+      "tech": 11,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 3,
+          "progress": 0.2999999999999856
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.1999999999999993
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0
+        }
+      ]
+    },
+    {
+      "day": 181,
+      "morale": 104,
+      "food": 14246.5,
+      "cash": 79833,
+      "pop": 91,
+      "clay": 38,
+      "brick": 12,
+      "lime": 12,
+      "charcoal": 0,
+      "tech": 13,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 3,
+          "progress": 0.2999999999999803
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.1999999999999993
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0
+        }
+      ]
+    },
+    {
+      "day": 211,
+      "morale": 103,
+      "food": 19189.5,
+      "cash": 115103,
+      "pop": 118,
+      "clay": 7,
+      "brick": 5,
+      "lime": 9,
+      "charcoal": 0,
+      "tech": 15,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 4,
+          "progress": 0.2759999999999856
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 1.0719999999999996
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0.6880000000000002
+        }
+      ]
+    },
+    {
+      "day": 241,
+      "morale": 103,
+      "food": 22954.5,
+      "cash": 122882,
+      "pop": 139,
+      "clay": 1,
+      "brick": 8,
+      "lime": 11,
+      "charcoal": 0,
+      "tech": 18,
+      "deptShortage": [],
+      "workshops": [
+        {
+          "recipe": "charcoal",
+          "workers": 4,
+          "progress": 1.056000000000001
+        },
+        {
+          "recipe": "brick_tile",
+          "workers": 1,
+          "progress": 0
+        },
+        {
+          "recipe": "lime",
+          "workers": 1,
+          "progress": 0.03200000000000003
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "招募流民": 49,
+    "調撥 軍營 rice": 34,
+    "調撥 軍營 cash": 6,
+    "調撥 軍營 sword_t1": 16,
+    "調撥 軍營 shield_t1": 18,
+    "調撥 軍營 cloth_armor": 22,
+    "正規軍整編 shield_infantry": 26,
+    "調撥 商棧 cash": 1,
+    "村口交易": 121,
+    "營造 sundry_workshop": 1,
+    "營造 weapon_workshop": 1,
+    "調撥 軍營 cattle": 6,
+    "調撥 軍營 hemp": 68,
+    "營造 house": 9,
+    "招募武將": 1,
+    "調撥 村落 cash": 1,
+    "營造 granary": 3,
+    "營造 reclaim_field": 8,
+    "營造 academy": 2,
+    "科技 trade_t1": 1,
+    "收割改種": 16,
+    "科技 agri_t1": 1,
+    "科技 craft_t1": 1,
+    "科技 mil_t1": 1,
+    "科技 archer_t1": 1,
+    "科技 spearman_t1": 1,
+    "調撥 軍營 spear_t1": 4,
+    "調撥 軍營 bow_t1": 4,
+    "正規軍整編 spearman": 8,
+    "正規軍整編 archer": 9,
+    "科技 trade_t2": 2,
+    "科技 agri_t2": 2,
+    "營造 textile_workshop": 1,
+    "科技 craft_t2": 2,
+    "科技 mil_t2": 2,
+    "科技 archer_t2": 2,
+    "科技 spearman_t2": 2,
+    "科技 trade_t3": 2,
+    "營造 smelting_workshop": 1,
+    "科技 agri_t3": 2,
+    "科技 craft_t3": 2,
+    "營造 food_workshop": 1,
+    "科技 mil_t3": 2,
+    "科技 archer_t3": 2,
+    "科技 spearman_t3": 2,
+    "科技 trade_t4": 2
+  },
+  "qa": [
+    {
+      "title": "村防・後備軍與護村鄉勇",
+      "outcome": "win"
+    },
+    {
+      "title": "村防・後備軍與護村鄉勇",
+      "outcome": "win"
+    },
+    {
+      "title": "村防・後備軍與護村鄉勇",
+      "outcome": "win"
+    },
+    {
+      "title": "村防・後備軍與護村鄉勇",
+      "outcome": "win"
+    },
+    {
+      "title": "村防・後備軍與護村鄉勇",
+      "outcome": "win"
+    }
+  ]
+}

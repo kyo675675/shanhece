@@ -43,7 +43,15 @@ function defense(b){let n=b.k===5?0:martial(b.army.leader)*.002+martial(b.office
  return Math.max(0,1+n);
 }
 const casualtyFactor=a=>(has(a,'mil_t8')?.9:1)*(has(a,'mil_t10')?.85:1);
-function moraleLoss(a,lost,enemy){const shield=a.groups.find(g=>g.k===0&&level(g)>=9);const gun=enemy.some(g=>g.k===4&&level(g)>=8&&g.people>0);return casualtyFactor(a)*60*lost/Math.max(1,a.initialPeople)*(shield?.75:1)*(1-skill(a.leader,'鼓舞'))*(gun?1.25:1);}
+// Preserve the original morale scale (60) and bonuses, but losses pressure the
+// remaining combat formation, not the original headcount. The log integral is
+// invariant to splitting an identical casualty interval into multiple rounds.
+function moraleLoss(a,lost,enemy){
+ if(lost<=0)return 0;
+ const shield=a.groups.find(g=>g.k===0&&level(g)>=9&&g.people>0),gun=enemy.some(g=>g.k===4&&level(g)>=8&&g.people>0);
+ const after=sum(a.groups,g=>g.people),before=after+lost;
+ return casualtyFactor(a)*60*Math.log(Math.max(1,before)/Math.max(1,after))*(shield?.75:1)*(1-skill(a.leader,'鼓舞'))*(gun?1.25:1);
+}
 function equipment(g){
  if(g.unit==='militia')return g.tier===0?{}:{[g.tier===1?'cloth_armor':'leather_armor']:1};
  const u=C.units.find(x=>x.id===g.unit);if(!u)return {};

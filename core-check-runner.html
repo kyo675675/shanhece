@@ -24,7 +24,7 @@
 const GAME_VERSION = 'V2.7.0-MAP';
 const DEFAULT_TAX_RATE = 15; // M10：新局預設中稅
 const INITIAL_CAMP_COPPER = 300; // M11：軍營首季維護準備金
-const SAVE_STORAGE_PREFIX = 'shanhece_coreqa_isolated_slot_';
+const SAVE_STORAGE_PREFIX = 'shanhece_map270_slot_';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -228,7 +228,7 @@ const ITEMS = {
   hetian_jade: { name: '和闐玉', cat: 'gem', basePrice: 5000, source: '商貿' }
 };
 
-Object.assign(ITEMS, {"wheat": {"name": "小麥", "cat": "food", "basePrice": 3, "source": "原生"}, "soybean": {"name": "黃豆", "cat": "food", "basePrice": 5, "source": "原生"}, "fish": {"name": "鮮魚", "cat": "food", "basePrice": 6, "source": "商貿"}, "bamboo": {"name": "竹材", "cat": "industrial", "basePrice": 5, "source": "商貿"}, "clay": {"name": "黏土", "cat": "ore", "basePrice": 4, "source": "商貿"}, "lacquer": {"name": "漆液", "cat": "industrial", "basePrice": 25, "source": "商貿"}, "flour": {"name": "麵粉", "cat": "food", "basePrice": 12, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"wheat": 2}}, "noodles": {"name": "麵食", "cat": "food", "basePrice": 22, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"flour": 1}}, "tofu": {"name": "豆腐", "cat": "food", "basePrice": 16, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"soybean": 2}}, "soy_sauce": {"name": "醬料", "cat": "seasoning", "basePrice": 28, "source": "工坊", "workshop": "food_workshop", "days": 3, "req": {"soybean": 2, "salt": 1}}, "pickles": {"name": "醃菜", "cat": "food", "basePrice": 18, "source": "工坊", "workshop": "food_workshop", "days": 2, "req": {"soybean": 1, "salt": 1}}, "farm_tools": {"name": "農具", "cat": "sundry", "basePrice": 260, "source": "工坊", "workshop": "sundry_workshop", "days": 4, "req": {"iron": 1, "wood": 3}}, "craft_tools": {"name": "百工工具", "cat": "sundry", "basePrice": 310, "source": "工坊", "workshop": "sundry_workshop", "days": 5, "req": {"iron": 1, "wood": 4}}, "housewares": {"name": "日用器具", "cat": "sundry", "basePrice": 40, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"bamboo": 3}}, "basic_furniture": {"name": "普通家具", "cat": "craftwork", "basePrice": 90, "source": "工坊", "workshop": "sundry_workshop", "days": 4, "req": {"wood": 10}}, "brick_tile": {"name": "磚瓦", "cat": "industrial", "basePrice": 35, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"clay": 3, "charcoal": 1}}, "lime": {"name": "石灰", "cat": "industrial", "basePrice": 38, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"stone": 3, "charcoal": 1}}, "paper": {"name": "紙張", "cat": "sundry", "basePrice": 32, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"bamboo": 3}}, "stationery": {"name": "筆墨文具", "cat": "sundry", "basePrice": 90, "source": "工坊", "workshop": "sundry_workshop", "days": 3, "req": {"paper": 1, "graphite": 1, "wood": 1}}, "lacquerware": {"name": "漆器", "cat": "craftwork", "basePrice": 180, "source": "工坊", "workshop": "art_workshop", "days": 5, "req": {"wood": 4, "lacquer": 2}}, "jade_craft": {"name": "玉器", "cat": "craftwork", "basePrice": 4200, "source": "工坊", "workshop": "art_workshop", "days": 8, "req": {"jadeite": 1, "wood": 1}}});
+Object.assign(ITEMS, {"wheat": {"name": "小麥", "cat": "food", "basePrice": 3, "source": "原生"}, "soybean": {"name": "黃豆", "cat": "food", "basePrice": 5, "source": "原生"}, "fish": {"name": "鮮魚", "cat": "food", "basePrice": 6, "source": "商貿"}, "bamboo": {"name": "竹材", "cat": "industrial", "basePrice": 5, "source": "商貿"}, "clay": {"name": "黏土", "cat": "ore", "basePrice": 4, "source": "原生"}, "lacquer": {"name": "漆液", "cat": "industrial", "basePrice": 25, "source": "商貿"}, "flour": {"name": "麵粉", "cat": "food", "basePrice": 12, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"wheat": 2}}, "noodles": {"name": "麵食", "cat": "food", "basePrice": 22, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"flour": 1}}, "tofu": {"name": "豆腐", "cat": "food", "basePrice": 16, "source": "工坊", "workshop": "food_workshop", "days": 1, "req": {"soybean": 2}}, "soy_sauce": {"name": "醬料", "cat": "seasoning", "basePrice": 28, "source": "工坊", "workshop": "food_workshop", "days": 3, "req": {"soybean": 2, "salt": 1}}, "pickles": {"name": "醃菜", "cat": "food", "basePrice": 18, "source": "工坊", "workshop": "food_workshop", "days": 2, "req": {"soybean": 1, "salt": 1}}, "farm_tools": {"name": "農具", "cat": "sundry", "basePrice": 260, "source": "工坊", "workshop": "sundry_workshop", "days": 4, "req": {"iron": 1, "wood": 3}}, "craft_tools": {"name": "百工工具", "cat": "sundry", "basePrice": 310, "source": "工坊", "workshop": "sundry_workshop", "days": 5, "req": {"iron": 1, "wood": 4}}, "housewares": {"name": "日用器具", "cat": "sundry", "basePrice": 40, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"bamboo": 3}}, "basic_furniture": {"name": "普通家具", "cat": "craftwork", "basePrice": 90, "source": "工坊", "workshop": "sundry_workshop", "days": 4, "req": {"wood": 10}}, "brick_tile": {"name": "磚瓦", "cat": "industrial", "basePrice": 35, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"clay": 3, "charcoal": 1}}, "lime": {"name": "石灰", "cat": "industrial", "basePrice": 38, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"stone": 3, "charcoal": 1}}, "paper": {"name": "紙張", "cat": "sundry", "basePrice": 32, "source": "工坊", "workshop": "sundry_workshop", "days": 2, "req": {"bamboo": 3}}, "stationery": {"name": "筆墨文具", "cat": "sundry", "basePrice": 90, "source": "工坊", "workshop": "sundry_workshop", "days": 3, "req": {"paper": 1, "graphite": 1, "wood": 1}}, "lacquerware": {"name": "漆器", "cat": "craftwork", "basePrice": 180, "source": "工坊", "workshop": "art_workshop", "days": 5, "req": {"wood": 4, "lacquer": 2}}, "jade_craft": {"name": "玉器", "cat": "craftwork", "basePrice": 4200, "source": "工坊", "workshop": "art_workshop", "days": 8, "req": {"jadeite": 1, "wood": 1}}});
 // 經濟平衡：遞迴原料成本＋工期工資，原生及進口品保留基準價。
 const PRICE_REBUILD = (()=>{const done=new Set(), visiting=new Set();function price(k){const i=ITEMS[k];if(!i)return 0;if(done.has(k)||visiting.has(k))return i.basePrice;visiting.add(k);if(i.workshop&&i.days>0){const options=i.alts||[i.req||{}];const cost=Math.min(...options.map(a=>Object.entries(a).reduce((n,[x,q])=>n+price(x)*q,0)));i.basePrice=Math.max(1,Math.ceil(cost*1.12+i.days*8));}visiting.delete(k);done.add(k);return i.basePrice;}Object.keys(ITEMS).forEach(price);return true;})();
 const EXTRA_FOOD=['fish','noodles','tofu','pickles','wheat','soybean'];
@@ -263,7 +263,7 @@ function exportable(k){const held=Math.max(0,Math.floor(GameState.stock[k]||0));
 function housingTier(){return Math.max(1,Math.min(5,GameState.housingTier||1));}
 function workshopTarget(ws){if(ws.recipeId in GameState.targets32)return GameState.targets32[ws.recipeId];return Number.isFinite(ws.targetStock)?ws.targetStock:Math.max(20,GameState.population.totalVillagers*2,...Object.values(BUTCHER_RECIPES.find(b=>b.id===ws.recipeId)?.out||{}));}
 function setWorkshopTarget(idx,v){const ws=GameState.workshops[idx];if(ws&&Number.isFinite(Number(v)))GameState.targets32[ws.recipeId]=Math.max(0,Math.min(100000,Math.floor(Number(v))));renderHubContent();}
-function processLifeDemand(fed){if(GameState.day%30!==0)return;const n=Math.max(1,Math.ceil(GameState.population.totalVillagers/10));let score=0;if(fed)for(const g of LIFE_GROUPS)if(useOptional(g,n))score++;const tier= housingTier();if(fed&&score>=Math.min(5,tier+1)&&tier<5)GameState.housingTier=tier+1;GameState.morale=Math.max(GameState.morale,Math.min(100,GameState.morale+score));GameState.economyTools={farm:GameState.fields.some(f=>f.workers>0)&&useOptional(['farm_tools']),craft:GameState.workshops.some(w=>w.workers>0)&&useOptional(['craft_tools']),until:GameState.day+30};if(score)addLog('【民生需求】本期滿足 '+score+' 類改善需求，民心+'+score,'good');}
+function processLifeDemand(fed){if(GameState.day%30!==0)return;const n=Math.max(1,Math.ceil(GameState.population.totalVillagers/10));let score=0;if(fed)for(const g of LIFE_GROUPS)if(useOptional(g,n))score++;const tier= housingTier();if(fed&&score>=Math.min(5,tier+1)&&tier<5)GameState.housingTier=tier+1;moraleChange32(score,'季節民生需求');GameState.economyTools={farm:GameState.fields.some(f=>f.workers>0)&&useOptional(['farm_tools']),craft:GameState.workshops.some(w=>w.workers>0)&&useOptional(['craft_tools']),until:GameState.day+30};if(score)addLog('【民生需求】本期滿足 '+score+' 類改善需求，民心+'+score,'good');}
 function toolBonus(k){return GameState.economyTools?.[k]&&GameState.day<=GameState.economyTools.until?1.05:1;}
 
 // 01 模組：7 大專業工坊建築規格
@@ -539,7 +539,8 @@ for(const t of TOWNS_BASE){
 }
 const TOWN_GOODS={"S02": ["南海舶隊", ["pepper", "sandalwood", "pearl"], ["porcelain", "silk", "tea"]], "W01": ["絲路駝隊", ["dried_fruit", "agate", "glassware"], ["silk", "tea", "porcelain"]], "C01": ["平陽書坊", ["cotton", "cotton_cloth", "books"], ["salt", "tea", "wood"]], "C02": ["洛陽皇城", ["porcelain", "stone_statue", "painting"], ["hetian_jade", "pearl", "agarwood", "brocade"]], "C03": ["長安西市", ["books", "gold_craft", "silver_craft"], ["horse", "pepper", "glassware"]], "C04": ["汴河糧津", ["rice", "rice_wine", "ration"], ["wood", "coal", "iron"]], "C05": ["邯鄲鐵冶", ["iron_ore", "coal", "iron"], ["charcoal", "cotton_cloth", "fresh_meat"]], "C06": ["晉陽酒坊", ["coal", "iron", "spirits"], ["tea", "sugar", "silk"]], "C07": ["襄陽漢津", ["wood", "hemp", "rice_wine"], ["horse", "salt", "spear_t1"]], "C08": ["開封鹽埠", ["salt", "oil", "hemp_cloth"], ["wood", "tea", "porcelain"]], "C09": ["濟南絲市", ["silk", "silk_raw", "herb"], ["copper_ore", "wood", "pepper"]], "C10": ["成都錦官城", ["brocade", "silk_raw", "sichuan_pepper"], ["horse", "fur", "silver_ingot"]], "A01": ["漢中茶關", ["rice", "tea", "herb"], ["salt", "horse", "wool"]], "A02": ["劍閣木寨", ["wood", "charcoal", "stone"], ["rice", "salt", "bow_t1"]], "A03": ["渝州鹽埠", ["salt", "hemp", "wood"], ["cotton", "horse", "iron"]], "N01": ["塞北礦鎮", ["iron_ore", "coal", "lead_ore"], ["rice", "oil", "wood"]], "N02": ["朔方軍堡", ["ration", "cured_meat", "fur_coat"], ["herb", "spear_t1", "gunpowder"]], "N03": ["漠北牧營", ["sheep", "wool", "fresh_meat"], ["tea", "salt", "iron"]], "N04": ["雲中馬市", ["horse", "cattle", "fur"], ["cotton_cloth", "rice_wine", "tea"]], "A04": ["和林王庭", ["horse", "wool_cloth", "fur"], ["tea", "brocade", "silver_craft"]], "A05": ["陰山牧場", ["cattle", "sheep", "wool"], ["rice", "salt", "hemp_cloth"]], "N05": ["鐵嶺林場", ["iron_ore", "wood", "poultry"], ["salt", "cotton_cloth", "tea"]], "N06": ["黑水獵營", ["fur", "deerskin", "herb"], ["salt", "iron", "spirits"]], "A06": ["遼陽琥珀市", ["fur", "coal", "amber"], ["tea", "sugar", "silk"]], "A07": ["松花江鹿場", ["deerskin", "wood", "herb"], ["salt", "iron", "cotton_cloth"]], "S01": ["江南桑里", ["rice", "silk_raw", "rice_wine"], ["coal", "iron", "wool"]], "S03": ["姑蘇織坊", ["silk", "brocade", "furniture"], ["wood", "indigo", "silver_ingot"]], "S04": ["景德瓷鎮", ["porcelain", "sand"], ["wood", "charcoal", "rice"]], "S05": ["建州茶市", ["tea", "wood", "books"], ["rice", "salt", "cotton_cloth"]], "S06": ["泉州瓷港", ["porcelain", "tea", "sugar"], ["agarwood", "pepper", "sandalwood"]], "A08": ["金陵雲錦城", ["brocade", "books", "luxury_clothes"], ["silk_raw", "gold_ingot", "pearl"]], "S07": ["廣州糖埠", ["silk", "sugar", "wood_carving"], ["pepper", "sandalwood", "silver_ingot"]], "S08": ["瓊州香埠", ["agarwood", "salt", "cotton"], ["iron", "porcelain", "books"]], "A09": ["桂林藥市", ["cinnamon", "wood", "herb"], ["salt", "iron", "cotton_cloth"]], "A10": ["邕州珠市", ["star_anise", "sugar", "pearl"], ["iron", "tea", "porcelain"]], "W02": ["敦煌畫坊", ["painting", "dried_fruit", "stone_statue"], ["wood", "cotton_cloth", "herb"]], "W03": ["于闐玉市", ["hetian_jade", "silk_raw", "dried_fruit"], ["tea", "iron", "porcelain"]], "W07": ["樓蘭鹽驛", ["salt", "ration", "wool"], ["wood", "rice", "herb"]], "A11": ["龜茲樂坊", ["instrument", "cotton", "dried_fruit"], ["tea", "silk", "porcelain"]], "A12": ["喀什果市", ["dried_fruit", "fur", "cotton_cloth"], ["tea", "porcelain", "books"]], "W06": ["天竺香市", ["pepper", "turmeric", "sandalwood"], ["horse", "silver_ingot", "silk"]], "A13": ["德里金坊", ["luxury_clothes", "gold_craft", "cotton_cloth"], ["horse", "silk", "hetian_jade"]], "A14": ["恆河錦市", ["silk", "brocade", "rice"], ["gold_ingot", "silver_ingot", "sandalwood"]], "A15": ["孟加拉棉港", ["rice", "cotton", "sugar"], ["silver_ingot", "copper_ore", "horse"]], "A16": ["古吉拉特染坊", ["indigo", "cotton", "agate"], ["silver_ingot", "porcelain", "horse"]], "A17": ["德干鋼城", ["iron_ore", "steel", "turmeric"], ["horse", "salt", "silk"]], "W04": ["撒馬爾罕", ["books", "dried_fruit", "silk"], ["porcelain", "tea", "pepper"]], "A18": ["布哈拉銀坊", ["cotton_cloth", "silver_craft", "madder"], ["tea", "porcelain", "silk_raw"]], "A19": ["花剌子模棉市", ["cotton", "salt", "fur"], ["wood", "tea", "iron"]], "A20": ["費爾干納馬場", ["horse", "dried_fruit", "silk_raw"], ["porcelain", "tea", "silver_ingot"]], "W05": ["波斯銀山", ["silver_ore", "silver_ingot", "lead_ore"], ["charcoal", "tea", "silk"]], "A21": ["伊斯法罕", ["silver_craft", "painting", "porcelain"], ["silver_ingot", "silk", "pepper"]], "A22": ["泰西封琉璃坊", ["glassware", "dried_fruit", "rice"], ["wood", "silk", "pepper"]], "A23": ["設拉子酒鄉", ["aged_wine", "dried_fruit", "painting"], ["tea", "porcelain", "brocade"]], "A24": ["大不里士毛市", ["wool", "madder", "fur_coat"], ["tea", "pearl", "cotton"]], "A25": ["波斯灣珠港", ["pearl", "salt", "petroleum"], ["wood", "rice", "porcelain"]], "A26": ["邏些王城", ["wool_cloth", "musk", "herb"], ["tea", "rice", "brocade"]], "A27": ["西寧鹽馬市", ["horse", "salt", "wool"], ["tea", "cotton_cloth", "sugar"]], "A28": ["日喀則牧場", ["sheep", "wool", "fresh_meat"], ["tea", "wood", "iron"]], "A29": ["昌都藥驛", ["herb", "musk", "wood"], ["tea", "salt", "hemp_cloth"]], "A30": ["太和染坊", ["indigo", "silver_craft", "tea"], ["cotton", "silver_ingot", "silk"]], "A31": ["拓東銅市", ["copper_ore", "tin_ore", "bronze"], ["iron", "salt", "cotton_cloth"]], "A32": ["永昌玉關", ["agate", "jadeite", "tea"], ["porcelain", "silk", "silver_ingot"]], "A33": ["石城煤鎮", ["coal", "copper_ore", "cured_meat"], ["salt", "cotton", "tea"]], "E01": ["松都瓷市", ["porcelain", "herb", "silk_raw"], ["brocade", "pepper", "sandalwood"]], "E02": ["堺津銀港", ["iron", "silver_ingot", "rice_wine"], ["sandalwood", "agarwood", "books"]], "E03": ["那霸糖港", ["sugar", "salt", "spirits"], ["rice", "iron", "silk"]], "E04": ["順化香埠", ["agarwood", "cinnamon", "rice"], ["silver_ingot", "books", "luxury_clothes"]], "E05": ["三佛齊香市", ["pepper", "tin_ore", "gold_ore"], ["porcelain", "silk", "iron"]]};
 function assignMarket(t){
- const [name,low,high]=TOWN_GOODS[t.id];
+ const [name,low,baseHigh]=TOWN_GOODS[t.id];
+ const high=t.id==='C02'?[...baseHigh,...(t.courtExtraShortages||[])]:baseHigh;
  Object.assign(t,{name,specialtyCats:[],shortageCats:[],specialtyItems:low,shortageItems:high,
  specialtyLabel:low.map(k=>ITEMS[k].name).join('、'),shortageLabel:high.map(k=>ITEMS[k].name).join('、')});
  delete t.core8
@@ -596,9 +597,9 @@ function tradeRecord(t,buys,sells,vm=null,discount=0){
  syncShare(t);shareAwards(t);famousTrade(t,gross);return t.share-old
 }
 function seasonGrowth(t){
- const gain=Math.min(Math.floor((t.prosperity||0)/1000000),Math.floor((t.openingDev??t.devPoints)*.02));
+ const gain=Math.min(Math.floor((t.prosperity||0)/1000000),Math.max(0,Math.floor((t.openingDev??t.devPoints)*.02)-(t.npcGrowthUsed||0)));
  t.prosperity=0;t.traded=false;
- t.influence=totalInfluence(t);t.devPoints=Math.min(t.devMax||1000,t.devPoints+gain);syncShare(t)
+ t.influence=totalInfluence(t);t.devPoints=Math.min(t.devMax||1000,t.devPoints+gain);t.npcGrowthUsed=(t.npcGrowthUsed||0)+gain;syncShare(t)
 }
 function eventNeed(t,k){
  const c=ITEMS[k]?.cat,m=marketMood(t);
@@ -618,7 +619,7 @@ function fieldMarkets(){
   cv.status='returning';cv.remDays=cv.staying?t.dist:Math.max(1,Math.ceil((cv.legDays||t.dist)-cv.remDays));cv.staying=false;
   addLog('【禁運】'+t.name+'商隊奉令折返。','warn')
  }
- GameState.merchants=(GameState.merchants||[]).filter(m=>!tradeBanned(GameState.towns[m.townId]));
+ for(const m of GameState.merchants||[])if(tradeBanned(GameState.towns[m.townId]))m.daysLeft=0;
  pickVisitor(GameState.visitingMerchant?.townId)
 }
 
@@ -1273,6 +1274,24 @@ function getInVillageMilitaryHeadcount() {
   return UNIT_TYPES.reduce((s, u) => s + getHomeUnitCount(u) * (u.manpower || 1), 0);
 }
 function getMoraleFloor(){return 0}
+function moraleCap32(){return 100+getReputationTierInfo().morale}
+function moraleChange32(delta,reason,cap=moraleCap32()){
+ const s=GameState,before=s.morale??80;
+ s.morale=delta>=0?Math.max(before,Math.min(cap,before+delta)):Math.max(getMoraleFloor(),before+delta);
+ const audit=s.moraleAudit??={day:s.day,before,changes:[],after:before};
+ if(audit.day!==s.day)s.moraleAudit={day:s.day,before,changes:[],after:before};
+ s.moraleAudit.changes.push({reason,requested:delta,actual:s.morale-before});
+ s.moraleAudit.after=s.morale;
+ return s.morale-before;
+}
+function moraleText32(){
+ const s=GameState,a=s.moraleAudit;
+ if(!a)return '民心上限 '+moraleCap32()+'；尚未結算回合。';
+ const sign=n=>(n>0?'+':'')+n;
+ return '第 '+a.day+' 回合：'+a.before+' → '+a.after+'（'+sign(a.after-a.before)+'）\n'+a.changes.map(x=>x.reason+' '+sign(x.actual)+(x.actual!==x.requested?'（原值 '+sign(x.requested)+'，受上限／下限限制）':'')).join('\n');
+}
+function moraleDetails32(){openModal('民心變動明細','<div class="card-item" style="white-space:pre-wrap">'+escapeHtml(moraleText32())+'</div>','<button onclick="closeModal();openStashTransferModal(false)">補給商棧</button><button onclick="closeModal();openStashTransferModal(true)">補給軍營</button><button onclick="closeModal()">關閉</button>');}
+
 
 function ensureEdicts() {
   if (!GameState) return;
@@ -1719,7 +1738,7 @@ function getTownLevel(t) {
 }
 
 // 05 模組第 6.1 節：城鎮單次可購買／收購商品數量上限公式（依交易品基準價格與發展度等級）
-function getTownItemQuota(town, itemKey, factor = 1) {
+function getTownItemQuota(town, itemKey, factor = 1, npc=false) {
   const lv = getTownLevel(town);
   const bp = ITEMS[itemKey]?.basePrice || 10;
   let multPerLv = 1;
@@ -1731,28 +1750,39 @@ function getTownItemQuota(town, itemKey, factor = 1) {
   else if (bp <= 3000) multPerLv = 3;
   else if (bp <= 5000) multPerLv = 2;
   else multPerLv = 1;
-  const techMult = hasTech('trade_t6') ? 1.15 : 1.0;
+  const techMult = !npc&&hasTech('trade_t6') ? 1.15 : 1.0;
   return Math.max(1, Math.floor(lv * multPerLv * techMult * factor));
 }
 
-function getSupplyQuota(town, k, side) {
+function getSupplyQuota(town, k, side, npc=false) {
   const status = getItemSupplyStatus(town, k);
   const factor = status === 'low' ? (side === 'buy' ? 3 : 0.5) : status === 'high' ? (side === 'buy' ? 0.5 : 3) : 1;
-  return getTownItemQuota(town, k, factor);
+  return getTownItemQuota(town, k, factor,npc);
+}
+function refreshCourtShortages(town){
+ if(town.id!=='C02')return;
+ const [,,fixed]=TOWN_GOODS.C02;
+ const excluded=new Set([...fixed,...TOWN_GOODS.C02[1]]);
+ const eligible=Object.keys(ITEMS).filter(k=>!excluded.has(k));
+ town.courtExtraShortages=[];
+ for(let i=0,n=rollMen(3,5);i<n&&eligible.length;i++)town.courtExtraShortages.push(eligible.splice(rollMen(0,eligible.length-1),1)[0]);
+ assignMarket(town);
 }
 function refreshTownMonthlyStock(town) {
   if (!town) return;
+  refreshCourtShortages(town);
   town.monthlyStock = {};
   town.monthlyBuyQuota = {};
   town.soldQty = {};
-  town.openingDev=town.devPoints;town.copperPool=town.devPoints*200;town.listed={};
+  town.openingDev=town.devPoints;town.npcGrowthUsed=0;town.copperPool=town.devPoints*200;town.listed={};
+  town.npcProvisions={rice:Math.max(0,Math.floor(town.devPoints*.4)),hemp:Math.max(0,Math.floor(town.devPoints*.15))};
   const allKeys = Object.keys(ITEMS);
   allKeys.forEach(k => {
     const status = getItemSupplyStatus(town, k);
     const quota = getTownItemQuota(town, k);
-    town.monthlyBuyQuota[k] = getSupplyQuota(town, k, 'sell');
+    town.monthlyBuyQuota[k] = getSupplyQuota(town, k, 'sell',true);
     if(status==='low'||(status==='normal'&&k!=='cattle'&&k!=='horse'&&Math.random()<.25)){
-      town.monthlyStock[k] = getSupplyQuota(town, k, 'buy') + meritQuota(town,k);
+      town.monthlyStock[k] = getSupplyQuota(town, k, 'buy',true) + meritQuota(town,k);
     }
   });
   // 05 模組第 3.3 節：所有城鎮貨單內皆會隨機刷新耕牛／戰馬供採買
@@ -1787,7 +1817,7 @@ function getTownShortageLabel(t) {
 // 05 模組第 6.1 節：大類歸屬強制規範（全品類盛產低價與緊缺高價覆蓋）
 function getItemSupplyStatus(town, itemKey) {
   const item = ITEMS[itemKey];
-  if (!item || !town) return 'normal';const override=eventNeed(town,itemKey);if(override)return override;
+  if (!item || !town) return 'normal';if(town.id==='C02'&&town.shortageItems?.includes(itemKey))return 'high';const override=eventNeed(town,itemKey);if(override)return override;
   const isLow = (town.specialtyItems || []).includes(itemKey) || (town.specialtyCats || []).includes(item.cat);
   const isHigh = (town.shortageItems || []).includes(itemKey) || (town.shortageCats || []).includes(item.cat);
   if (isHigh && !isLow) return 'high';
@@ -1960,7 +1990,7 @@ function woodUpkeep(cal) {
     let need = Math.round(GameState.population.totalVillagers * 0.25);
     const w = Math.min(need, st.wood || 0); st.wood = (st.wood || 0) - w; need -= w;
     const c = Math.min(Math.ceil(need / 4), st.charcoal || 0); st.charcoal = (st.charcoal || 0) - c; need -= c * 4;
-    if (need > 0) { GameState.morale = Math.max(getMoraleFloor(), GameState.morale - 2); addLog('冬寒薪柴短缺，村民受凍', 'warn'); }
+    if (need > 0) { moraleChange32(-2,'冬寒薪柴短缺'); addLog('冬寒薪柴短缺，村民受凍', 'warn'); }
   }
   const total = ['houses', 'granaries', 'academies', 'farms', 'tradePosts', 'walls'].reduce((a, k) => a + (GameState[k] || 0), (GameState.workshops || []).length);
   const fix = Math.max(0, Math.floor((total - 12) * 0.5));
@@ -1986,7 +2016,7 @@ function advanceWorldRound() {
     return;
   }
 
-  initialMUpdates();GameState.day += 1;
+  initialMUpdates();GameState.day += 1;GameState.moraleAudit={day:GameState.day,before:GameState.morale,after:GameState.morale,changes:[]};
   const cal = getCalendarInfo(GameState.day);
   ensureWoundedLists();
   ensureTradePostsList();
@@ -2115,6 +2145,8 @@ const gatherTechMult=1+tech32('craft',[[1,10],[10,15]])+tech32('gewu',[[9,10]]);
   }
   if ((GameState.jobs.quarrymen || 0) > 0) {
     addStockSafe('stone', Math.min(Math.round(GameState.jobs.quarrymen * 10 * gatherTechMult),Math.max(0,Math.floor(getWarehouseCapacity()*.15)-(GameState.stock.stone||0))));
+    // Same extraction workers collect local sediment; 2 clay per person, bounded to 5% village storage.
+    addStockSafe('clay',Math.min(Math.floor(GameState.jobs.quarrymen*2*gatherTechMult),Math.max(0,Math.floor(getWarehouseCapacity()*.05)-(GameState.stock.clay||0))));
   }
 
   woodUpkeep(cal);
@@ -2402,11 +2434,11 @@ let oldCount=0;if(GameState.day%8===0){GameState.gateCandidates=GameState.gateCa
   for (let i = GameState.caravans.length - 1; i >= 0; i--) {
     const cv = GameState.caravans[i];
     batReturn(cv,batLoss(cv));
-if(cv.status==='arrived'){consumeCaravanFood(cv,cvCount32(cv));consumeHorseFeedCaravan(cv,cv.horses||0);continue}
+if(cv.status==='arrived'){consumeCaravanFood(cv,cv.escort?militaryDailyFood({...cv.escort,transport:cv,leaderId:cv.leaderId}):cvCount32(cv));consumeHorseFeedCaravan(cv,(cv.cattle||0)+2*((cv.horses||0)+(cv.escort?.squadCounts?.cavalry||0)));continue}
 
     const totalPeople = 1 + (cv.porters || 0) + (cv.guards || 0);
-const humanFoodNeed=cv.escort?militaryDailyFood({...cv.escort,transport:cv,leaderId:cv.leaderId}):totalPeople+(cv.cattle||0);
-const horseFeedNeed=(cv.horses||0)+2*(cv.escort?.squadCounts.cavalry||0);
+const humanFoodNeed=cv.escort?militaryDailyFood({...cv.escort,transport:cv,leaderId:cv.leaderId}):totalPeople;
+const horseFeedNeed=(cv.cattle||0)+2*((cv.horses||0)+(cv.escort?.squadCounts?.cavalry||0));
 
     const remHuman = consumeCaravanFood(cv, humanFoodNeed);
     const remHorse = consumeHorseFeedCaravan(cv, horseFeedNeed);
@@ -2558,10 +2590,10 @@ const rawWorsenRate=baseWorsen*(1-edictSkill32('scholar','醫術'));
 
   settleVillageHunger(totalFoodNeed,demand.food);GameState.fed32=totalFoodNeed<.01;
   if (totalFoodNeed > 0.1) {
-    GameState.morale = Math.max(getMoraleFloor(), (GameState.morale ?? 80) - 6);
+    moraleChange32(-6,'村落缺糧');
     addLog('【村莊缺糧警報】今日缺糧 '+Number(totalFoodNeed.toFixed(2))+'，民心 −6。累計缺糧折合 '+(GameState.hungerDebt/10000).toFixed(2)+'／3 日，足糧一日即可清零。', 'bad');
   } else {
-    GameState.morale=Math.min(100+getReputationTierInfo().morale,(GameState.morale??80)+1);
+    moraleChange32(1,'村落足糧');
   }
   if (horseFeedRem > 0.1) {
     addLog('【馬料短缺】村庫苧麻與大米不足支應戰馬今日草料！', 'warn');
@@ -2572,7 +2604,7 @@ const rawWorsenRate=baseWorsen*(1-edictSkill32('scholar','醫術'));
     const winterClothes = WINTER_CLOTH_KEYS.reduce((s, k) => s + Math.floor(GameState.stock[k] || 0), 0);
     if (winterClothes < GameState.population.totalVillagers) {
       const coldChance = hasTech('agri_t6') ? 0.12 : 0.25;
-      GameState.morale = Math.max(getMoraleFloor(), GameState.morale - 5);
+      moraleChange32(-5,'禦寒衣物不足');
       if (Math.random() < coldChance) {
         if(coldWound32()) {
           addLog('【寒冬受寒】禦寒衣物低於現有人口數，民心 -5，1 名村民受寒轉為輕傷病患！', 'bad');
@@ -2640,7 +2672,7 @@ const rawWorsenRate=baseWorsen*(1-edictSkill32('scholar','醫術'));
   } else {
     const repTier = getReputationTierInfo();
     // 聲望 ≥ 100 僅為「觸發新一波來襲」的門檻；已發布預警的來襲須照常倒數並兵臨村下，不因聲望下滑而凍結
-    if (GameState.raidState.active || (GameState.reputation || 0) >= 100) {
+    if (GameState.raidState.active || ((GameState.reputation || 0) >= 100&&firstRaidReady32())) {
       if (!GameState.raidState.active) {
         GameState.raidState.cooldown = Math.max(0, (GameState.raidState.cooldown ?? 18) - 1);
         if (GameState.raidState.cooldown <= 0 && Math.random()<localRisk()*(closedMarket()?.5:1)) {
@@ -2649,9 +2681,10 @@ const rawWorsenRate=baseWorsen*(1-edictSkill32('scholar','醫術'));
           const types=['流寇','山賊','馬匪','水匪','逃兵'];
           const force=levyForce(types[Math.floor(Math.random()*types.length)],count,grade);
           const power=enemyStrength(force), warnDays=(hasTech('mil_t3')?5:4)+(localMilitary().patrol?1:0)+(edictOn('military','patrol_guard')?2:0);
-          GameState.raidState={active:true,daysLeft:warnDays,count,power,force,hasArchers:force.units.some(x=>x.id==='archer'),cooldown:getRaidCooldownDays()};
+          GameState.raidState={active:true,daysLeft:warnDays,warningDay:GameState.day,arrivalDay:GameState.day+warnDays,firstTriggered:true,firstWarningDay:GameState.raidState.firstWarningDay??GameState.day,count,power,force,hasArchers:force.units.some(x=>x.id==='archer'),cooldown:getRaidCooldownDays()};
           setGameSpeed(0);
-          addLog(`【烽火告急】股匪 ${count} 人（預估戰力 ${power}）正朝清溪村進犯，預計 ${warnDays} 日後兵臨村下！`, 'bad');
+          addLog(`【烽火告急】股匪 ${count} 人（預估戰力 ${power}）正朝清溪村進犯，第 ${GameState.day+warnDays} 回合抵村！`, 'bad');
+          queueModal('raid-warning',()=>{if(GameState.raidState.active)openModal('烽火告急','<div class="card-item text-crimson">'+escapeHtml(raidStatus32())+'</div><p>可先配置守城軍、護村鄉勇及補給。預警含巡防、軍制與已生效政令加成；敵襲已發布後，聲望下降不取消倒數。</p>','<button onclick="closeModal();handleRaidBannerClick()">前往軍務</button><button onclick="closeModal()">稍後處理</button>');});
         }
       } else {
         GameState.raidState.daysLeft -= 1;
@@ -2745,7 +2778,7 @@ function updateTopHeaderUI() {
   document.getElementById('calendarPill').textContent = `第 ${cal.year} 年 ${cal.seasonName}・第 ${cal.dayInSeason} 日（總第 ${GameState.day} 日）`;
   document.getElementById('currencyPill').textContent = `財庫：${fmtCopper(GameState.copper)}`;
   document.getElementById('repPill').textContent = `聲望：${GameState.reputation}（${repTier.name}）`; document.getElementById('repPill').title=`最高聲望 ${Math.max(GameState.repPeak||0,GameState.reputation)}｜外商 ${renownRights().range===Infinity?'全境':renownRights().range+'日'}｜委託 ${renownRights().stars} 星｜流民 +${repTier.migrants}、將領 +${repTier.leaders}、五維 +${repTier.stats}｜行商資金 +${repTier.fund}%｜民心自然恢復上限 ${100+repTier.morale}`;
-  document.getElementById('moralePill').textContent = `民心：${GameState.morale}`;
+  document.getElementById('moralePill').textContent = `民心：${GameState.morale}`;document.getElementById('moralePill').title=moraleText32();document.getElementById('moralePill').onclick=moraleDetails32;
 document.getElementById('popPill').textContent=`村民 ${away32(0)}/${capacity32(0)} · 閒 ${getIdleVillagers()} · 全境 ${GameState.population.totalVillagers}`;
   document.getElementById('woundedPill').textContent = `傷員：輕 ${GameState.lightWoundedList.length} / 重 ${GameState.heavyWoundedList.length}`;
   document.getElementById('defensePill').textContent = `城防：平 ${def.peaceDef} / 戰 ${def.warDef}`;
@@ -2753,20 +2786,20 @@ document.getElementById('popPill').textContent=`村民 ${away32(0)}/${capacity32
   const raidPill = document.getElementById('raidPill');
   if (GameState.raidState.active) {
     raidPill.className = 'metric-pill raid-alert-active';
-    raidPill.innerHTML = `🚨 敵襲軍情：${GameState.raidState.daysLeft}日後抵村（戰力 ${GameState.raidState.power}）｜點擊前往【兵馬司】`;
+    raidPill.textContent=raidStatus32();
   } else {
     raidPill.className = 'metric-pill';
     if ((GameState.peaceDaysLeft || 0) > 0) {
       raidPill.textContent = `軍情：四境肅清和平期（剩 ${GameState.peaceDaysLeft} 日）`;
     } else {
-      raidPill.textContent = (GameState.reputation || 0) < 100 ? '軍情：僻壤免襲（聲望<100）' : `軍情：邊境平安（下波約 ${Math.ceil(GameState.raidState.cooldown)} 日）`;
+      raidPill.textContent=raidStatus32();
     }
   }
 }
 
 function handleRaidBannerClick() {
   if (GameState?.raidState?.active) {
-    switchHub('military');
+    switchHub('military');selectMilitaryTab('overview');
   }
 }
 
@@ -3018,7 +3051,7 @@ function renderHubContent(preserveDraft = false) {
   const focusId = document.activeElement && body.contains(document.activeElement) ? document.activeElement.id : '';
   if (preserveDraft && sameHub) {
     body.querySelectorAll('select[id],input[id],textarea[id]').forEach(el => {
-      if(['vagrantRange262','vagrantQty262'].includes(el.id))return;
+      if(['vagrantRange262','vagrantQty262'].includes(el.id)||el.id.startsWith('regRange-')||el.id.startsWith('regQty-'))return;
       drafts[el.id] = el.type === 'checkbox' ? el.checked : el.value;
     });
   }
@@ -3675,7 +3708,7 @@ function renderWorkshopHub() {
           </div>
         </div>
         <div class="card-item">
-          <div class="card-head"><span>⛰️ 山麓採石（基礎 10 石材/人/日）</span><span class="badge">${GameState.jobs.quarrymen} 人</span></div>
+          <div class="card-head"><span>⛰️ 山麓採石與取土（10 石材、2 黏土／人／回合）</span><span class="badge">${GameState.jobs.quarrymen} 人</span></div>
           <div style="display:flex;gap:4px;">
             <button class="btn-sm" onclick="adjustJob('quarrymen', -1)" ${GameState.jobs.quarrymen <= 0 ? 'disabled' : ''}>-1</button>
             <button class="btn-sm btn-jade" onclick="adjustJob('quarrymen', 1)" ${idle <= 0 || used.craftUsed >= caps.craftCap ? 'disabled' : ''}>+1</button>
@@ -4009,7 +4042,7 @@ function runExchangeMatching(vm) {
       const gross = proceedsOf(q);
       const fee = Math.ceil(gross * fx.fee);
       vm.copper -= gross;
-      vm.soldQty = vm.soldQty || {}; vm.soldQty[k] = (vm.soldQty[k] || 0) + q;
+      vm.soldQty = vm.soldQty || {}; vm.soldQty[k] = (vm.soldQty[k] || 0) + q;vm.bought??={};vm.bought[k]=(vm.bought[k]||0)+q;
       ex.claimCopper += (gross - fee);cashBook("交易所","委託賣出",gross);cashBook("交易所","委託手續費",-fee);
       od.lockedQty -= q;
       od.earned += (gross - fee);
@@ -4193,29 +4226,91 @@ function pickVisitor(id){
  const s=GameState;s.visitingMerchant=s.merchants?.find(m=>m.townId===id)||s.merchants?.[0]||null
 }
 function viewVisitor(id){pickVisitor(id);renderHubContent()}
+function npcTripPlan32(t,days,stay=2){
+ // NPC town population/economic scale limits the number of transporters; larger
+ // towns support larger caravans, never an unlimited global cargo pool.
+ const v=Math.max(0,t.devPoints),porters=Math.max(2,Math.min(12,2+Math.floor(Math.sqrt(v)/25)));
+ const cattle=Math.min(6,Math.floor(v/3000)+Number(v>=1000)),horses=t.specialtyItems?.includes('horse')?Math.min(3,Math.floor(v/5000)+1):0;
+ const inUse=t.npcFleetInUse||{porters:0,cattle:0,horses:0};
+ if(inUse.porters+porters>porters*2||inUse.cattle+cattle>cattle*2||inUse.horses+horses>horses*2)return null;
+ const capacity=porters*20+cattle*300+horses*100, travel=days*2+stay;
+ const food=(porters+1)*travel,feed=(cattle+2*horses)*travel;
+ const provisions=t.npcProvisions??={rice:Math.floor(v*.4),hemp:Math.floor(v*.15)};
+ if(food+feed>=capacity||provisions.rice<food||provisions.hemp<feed)return null;
+ return {porters,cattle,horses,capacity,days,provisions:{rice:food,hemp:feed}};
+}
+function npcDispatchProvisions32(t,p){for(const [k,q] of Object.entries(p.provisions))t.npcProvisions[k]-=q;const fleet=t.npcFleetInUse??={porters:0,cattle:0,horses:0};for(const k of ['porters','cattle','horses'])fleet[k]+=p[k]||0;p.fleetReserved=true;}
+function npcConsume32(p){
+ const cv={cargo:p.provisions};
+ const feed=consumeHorseFeedCaravan(cv,(p.cattle||0)+2*(p.horses||0));
+ const food=consumeCaravanFood(cv,(p.porters||0)+1);
+ return feed+food<1e-8;
+}
+function npcCargo32(p){return cargoMass(p.stock||{})+cargoMass(p.bought||{})+cargoMass(p.provisions||{});}
+function npcVisitorRoom32(p){return p?.capacity!=null?Math.max(0,Math.floor(p.capacity-npcCargo32(p))):0;}
+function npcReturn32(t,p,national=false){
+ if(!t)return;
+ if(p.fleetReserved){const fleet=t.npcFleetInUse??={porters:0,cattle:0,horses:0};for(const k of ['porters','cattle','horses'])fleet[k]=Math.max(0,fleet[k]-(p[k]||0));p.fleetReserved=false;}
+ for(const bag of [p.legacy?{}:p.stock||{},p.bought||{}])for(const [k,q] of Object.entries(bag))if(q>0){
+  t.monthlyStock[k]=(t.monthlyStock[k]||0)+q;t.listed[k]=true;
+ }
+ if(!national&&!p.legacy)t.copperPool+=p.copper||0;
+ t.npcProvisions??={rice:0,hemp:0};
+ for(const [k,q] of Object.entries(p.provisions||{}))t.npcProvisions[k]=(t.npcProvisions[k]||0)+q;
+}
 function tickVisitors(){
- const s=GameState,fx=getTradeGeneralEffect();
- s.merchants=(s.merchants||[]).filter(m=>--m.daysLeft>0&&!tradeBanned(s.towns[m.townId])&&!closedMarket());
+ const s=GameState,fx=getTradeGeneralEffect(),trips=s.npcVisitorTrips??=[];
  const selected=s.visitingMerchant?.townId,newcomers=[];
- if(!closedMarket())for(const t of Object.values(s.towns)){
-  if(t.hidden||tradeBanned(t)||t.realm!==1&&t.dist>renownRights().range)continue;
-  const wait=()=>Math.max(1,Math.ceil(t.dist*rollMen(80,110)/100*(1-buff32('trade','free_trade',.2))*fx.merchantFreqMult));
-  t.visitOn??=s.day+wait()-1;
-  if(t.visitOn>s.day||s.merchants.some(m=>m.townId===t.id))continue;
-  t.visitOn=s.day+wait();
-  const stock={},normal=[],v=t.devPoints;
-  const percent=v<1000?30:v<5000?25:v<20000?20:v<50000?15:v<100000?10:5;
-  const load=k=>stock[k]=Math.max(1,Math.floor(getSupplyQuota(t,k,'buy')*percent/100));
-  for(const k in ITEMS){
-   const st=getItemSupplyStatus(t,k);if(st==='low')load(k);else if(st==='normal')normal.push(k)
+ // At departure, all cargo and purse leave the home town; visible visitors are the
+ // arrived trip objects. Returning trips do not trade at the village.
+ const active=[];
+ for(const m of s.merchants||[]){
+  const t=s.towns[m.townId];
+  if(!m.provisions){ // pre-fix existing visit: preserve its remaining legacy cargo, disallow further purchases.
+   m.capacity=cargoMass(m.stock||{});m.provisions={};m.porters=0;m.cattle=m.horses=0;m.bought={};m.days=Math.max(1,m02HomeDays(t));m.legacy=true;
   }
-  for(let n=rollMen(0,5)+(hasTech('trade_t8')?2:0);n&&normal.length;n--)load(normal.splice(rollMen(0,normal.length-1),1)[0]);
-  const m={townName:t.name,townId:t.id,daysLeft:2,stock,listed:Object.fromEntries(Object.keys(stock).map(k=>[k,true])),copper:Math.floor(v*rollMen(5,20)*(100+getReputationTierInfo().fund)/100),sellMult:rollMen(110,200)/100,buyMult:rollMen(80,120)/100};
-  s.merchants.push(m);newcomers.push(m);runExchangeMatching(m)
+  const fed=m.legacy||npcConsume32(m);
+  if(--m.daysLeft<=0||!fed||tradeBanned(t)||closedMarket()){m.stage='returning';m.remaining=m.days;m.lastStep=s.day;trips.push(m);}else active.push(m);
+ }
+ s.merchants=active;
+ for(let i=trips.length-1;i>=0;i--){
+  const m=trips[i],t=s.towns[m.townId];
+  if(m.lastStep===s.day)continue;m.lastStep=s.day;
+  if(!m.legacy&&!npcConsume32(m)){m.stage='returning';m.remaining=Math.max(1,m.days-m.remaining);}
+  if(--m.remaining>0)continue;
+  trips.splice(i,1);
+  if(m.stage==='returning'||tradeBanned(t)||closedMarket()){npcReturn32(t,m);continue;}
+  m.daysLeft=2;m.stage='atVillage';s.merchants.push(m);newcomers.push(m);runExchangeMatching(m);
+ }
+ if(!closedMarket())for(const t of Object.values(s.towns)){
+  if(t.hidden||tradeBanned(t)||t.realm!==1&&m02HomeDays(t)>renownRights().range)continue;
+  const days=Math.max(1,m02HomeDays(t)),wait=()=>Math.max(1,Math.ceil(days*rollMen(80,110)/100*(1-buff32('trade','free_trade',.2))*fx.merchantFreqMult));
+  t.visitOn??=s.day;
+  if(t.visitOn>s.day||s.merchants.some(m=>m.townId===t.id)||trips.some(m=>m.townId===t.id))continue;
+  const plan=npcTripPlan32(t,days);
+  if(!plan){t.visitOn=s.day+wait();continue;}
+  const stock={},normal=[],low=[],v=t.devPoints;
+  const percent=v<1000?30:v<5000?25:v<20000?20:v<50000?15:v<100000?10:5;
+  let budget=Math.floor((plan.capacity-cargoMass(plan.provisions))*.70),share=budget;
+  const load=k=>{
+   const qty=Math.min(budget,share,Math.floor(t.monthlyStock[k]||0),Math.max(1,Math.floor(getSupplyQuota(t,k,'buy',true)*percent/100)));
+   if(qty<=0)return;stock[k]=qty;t.monthlyStock[k]-=qty;budget-=qty;
+  };
+  for(const k in ITEMS){const st=getItemSupplyStatus(t,k);if(st==='low')low.push(k);else if(st==='normal'&&(t.monthlyStock[k]||0)>0)normal.push(k);}
+  // Round-robin specialities and normal stock so the first item cannot monopolize a load.
+  for(let i=low.length-1;i>0;i--){const j=rollMen(0,i);[low[i],low[j]]=[low[j],low[i]]}
+  const assortment=low.slice();
+  for(let n=rollMen(3,5)+(hasTech('trade_t8')?2:0);n&&normal.length;n--)assortment.push(normal.splice(rollMen(0,normal.length-1),1)[0]);
+  share=Math.max(1,Math.ceil(budget/Math.max(1,assortment.length)));
+  for(const k of assortment)load(k);
+  const copper=Math.floor(Math.min(t.copperPool*.1,v*rollMen(5,20)*(100+getReputationTierInfo().fund)/100,plan.capacity*50));
+  if(!Object.keys(stock).length&&!copper){t.visitOn=s.day+wait();continue;}
+  npcDispatchProvisions32(t,plan);t.copperPool-=copper;t.visitOn=s.day+days*2+2+wait();
+  trips.push({...plan,townName:t.name,townId:t.id,stage:'outbound',remaining:days,lastStep:s.day,stock,bought:{},listed:Object.fromEntries(Object.keys(stock).map(k=>[k,true])),copper,sellMult:rollMen(110,200)/100,buyMult:rollMen(80,120)/100});
  }
  pickVisitor(newcomers[0]?.townId||selected);
  if(newcomers.length){
-  setGameSpeed(0);addLog('【行商抵村】'+newcomers.map(m=>m.townName).join('、')+'，共 '+newcomers.length+' 隊，停留兩日。','good');
+  setGameSpeed(0);addLog('【行商抵村】'+newcomers.map(m=>m.townName).join('、')+'，共 '+newcomers.length+' 隊，停留兩回合。','good');
   if(s.merchantPopup!==false)queueModal('merchant',()=>{const m=s.visitingMerchant;if(m&&s.merchantPopup!==false)openDualManifestModal('merchant',m.townId)})
  }
 }
@@ -4231,7 +4326,7 @@ function renderTradeGateSub() {
           <button class="btn-jade" onclick="openDualManifestModal('merchant', '${vm.townId}')">開啟 2 倍大左右雙欄貨單</button>
         </div>
         <div>盛產類型：<span class="text-jade"><strong>${escapeHtml(getTownSpecialtyLabel(town))}</strong></span>｜緊缺類型：<span class="text-amber"><strong>${escapeHtml(getTownShortageLabel(town))}</strong></span></div>
-        <div>行商財庫：<strong class="text-amber">${fmtCopper(vm.copper)}</strong>｜本次出售倍率 ${vm.sellMult}x ／ 收購倍率 ${vm.buyMult}x</div>
+        <div>行商財庫：<strong class="text-amber">${fmtCopper(vm.copper)}</strong>｜挑夫 ${vm.porters??'舊檔'}、耕牛 ${vm.cattle??0}、戰馬 ${vm.horses??0}｜載重 ${Math.ceil(npcCargo32(vm))}/${vm.capacity??'舊檔'}｜本次出售倍率 ${vm.sellMult}x ／ 收購倍率 ${vm.buyMult}x</div>
       </div>
     ` : `<div class="card-item text-dim">目前村口暫無過境行商停靠。</div>`}
   `;
@@ -4469,8 +4564,8 @@ function freightPreview(){
   const used=freightSum(f.pack);
   const food=Infinity;
   const supply=Object.entries(f.pack).reduce((n,[k,q])=>n+(f.locks[k]?0:foodWeight(k)*q),0);
-  const d=activeCaravanSetupDraft,need=d.escort?militaryDailyFood({...d.escort,leaderId:d.leaderId||true,transport:d}):1+d.porters+d.guards+d.cattle;
-  bar.textContent='載重 '+used+'/'+f.cap+'（剩 '+(f.cap-used)+'）｜商貿司隨隊可食 '+supply+' 糧，每日需 '+fmtN262(need)+'，另需馬料 '+(d.horses+2*(d.escort?.squadCounts.cavalry||0));
+  const d=activeCaravanSetupDraft,need=d.escort?militaryDailyFood({...d.escort,leaderId:d.leaderId||true,transport:d}):1+d.porters+d.guards;
+  bar.textContent='載重 '+used+'/'+f.cap+'（剩 '+(f.cap-used)+'）｜商貿司隨隊可食 '+supply+' 糧，每日需 '+fmtN262(need)+'，另需草料 '+((d.cattle||0)+2*((d.horses||0)+(d.escort?.squadCounts?.cavalry||0)));
   for(const k of f.keys){
     const max=packLimit(k,used,food),held=Math.floor(GameState.caravanStash[k]),weight=foodWeight(k);
     const label=document.getElementById('limit_pack_'+k);
@@ -5187,7 +5282,7 @@ function getManifestTheirCopper(mode, vm, town) {
 function getManifestSellRoom(mode, vm, town, k) {
   if(getItemSupplyStatus(town,k)==='low')return 0;  const holder = mode === 'merchant' ? vm : town;
   const sold = (holder && holder.soldQty && holder.soldQty[k]) || 0;
-  return Math.max(0, getSupplyQuota(town, k, 'sell') - sold);
+  return Math.max(0,Math.min(getSupplyQuota(town,k,'sell')-sold,mode==='merchant'?npcVisitorRoom32(vm):Infinity));
 }
 
 function manifestTags(k, status) {
@@ -5320,13 +5415,14 @@ function m02Original_confirmDualManifestTrade(){
     return;
   }
 
+  if(mode==='merchant'&&npcCargo32(vm)+sellUnits-buyUnits>vm.capacity+1e-8)return showToast('行商返程載重不足，請減少賣出數量。');
   // 執行物資與資金交割
   Object.entries(sell).forEach(([k, q]) => {
     if (q > 0) {
       myStock[k] = Math.max(0, (myStock[k] || 0) - q);
       // 售出貨物由城鎮／行商就地消化，不回流貨源（避免買賣迴圈套利）
       const holderSold = mode === 'merchant' ? vm : town;
-      if (holderSold) { holderSold.soldQty = holderSold.soldQty || {}; holderSold.soldQty[k] = (holderSold.soldQty[k] || 0) + q; }
+      if (holderSold) { holderSold.soldQty = holderSold.soldQty || {}; holderSold.soldQty[k] = (holderSold.soldQty[k] || 0) + q; if(mode==='merchant'){vm.bought??={};vm.bought[k]=(vm.bought[k]||0)+q;} }
     }
   });
   Object.entries(buy).forEach(([k, q]) => {
@@ -5792,7 +5888,7 @@ function renderMilitaryHub(){
  const alert=`    ${raid.active ? `
       <div class="panel-box" style="border-color:var(--crimson-bright);background:var(--crimson-soft);">
         <div class="section-title">
-          <span class="text-crimson">🚨 敵襲軍情緊急通報：股匪 ${raid.count} 人（預估戰力 ${raid.power}）將於 ${raid.daysLeft} 日後抵村！</span>
+          <span class="text-crimson">🚨 敵襲軍情緊急通報：股匪 ${raid.count} 人（預估戰力 ${raid.power}）將於第 ${raid.arrivalDay??GameState.day+raid.daysLeft} 回合抵村（剩 ${raid.daysLeft} 回合）！</span>
           <button class="btn-crimson" onclick="openExpeditionLaunchModal('intercept')">⚔️ 立即率軍出城主動迎敵（兩階段先鋒戰）</button>
         </div>
         <div class="text-dim">${raid.hasArchers ? '⚠ 敵軍包含遠程流寇弓弩手！' : '敵軍為近戰與突擊騎兵編隊。'} 若不出城迎敵，則 ${raid.daysLeft} 日後於村牆憑藉【正規軍優先守城防線】迎戰。</div>
@@ -5843,7 +5939,7 @@ function renderMilitaryHub(){
               <div class="text-dim">兵法軍制：${unitTech261(u.id)}</div>
               <div class="${canRecruit?'text-dim':'text-amber'}" data-unit-help="${u.id}">${canRecruit?'整編條件已滿足':recruitReasons.map(escapeHtml).join('；')}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                <button class="btn-sm btn-jade" onclick="recruitUnit('${u.id}')" ${!canRecruit ? 'disabled' : ''} title="${escapeHtml(recruitReasons.join('；')||'消耗人力與庫部裝備，編入後備軍')}">+1 整編</button>
+                ${regularBatchHTML32(u,selTier)}
                 <button class="btn-sm" onclick="disbandUnit('${u.id}')" ${total <= 0 ? 'disabled' : ''}>-1 退伍歸裝</button>
                 ${!u.fixedTier && tc[1] > 0 ? `<button class="btn-sm btn-amber" onclick="upgradeUnitInPlace('${u.id}', 2)" ${!canUpT2 ? 'disabled' : ''}>後備軍換裝 T2</button>` : ''}
                 ${!u.fixedTier && tc[2] > 0 ? `<button class="btn-sm btn-amber" onclick="upgradeUnitInPlace('${u.id}', 3)" ${!canUpT3 ? 'disabled' : ''}>後備軍換裝 T3</button>` : ''}
@@ -5904,23 +6000,34 @@ function armoryCanReceive(returned, issued = {}, count = 1) {
   return net <= 0 || used + net <= capacity;
 }
 
-function recruitUnit(unitId) {
-  if(unitId==='footman')return false;
-  ensureTroopTierCounts();
-  const u = UNIT_TYPES.find(x => x.id === unitId);
-  if (!u) return;
-  const tier = u.fixedTier || (GameState.recruitSelectedTier[u.id] || 1);
-  const req = getUnitTierRequirements(u, tier);
-  const caps = getBureauCaps();
-  const used = getBureauUsage();
-const src=source34(u.manpower);if(!allowUnit32(unitId)||!src||!Object.entries(req).every(([k,q])=>(armyReserve()[k]||0)>=q))return showToast(unitReasons261(u,req).join('；')||'整編條件不足');
-
-  Object.entries(req).forEach(([k, q]) => { armyReserve()[k] -= q; });
-  enlistEquipped34(u,tier);
-  addLog(`【整編成軍】新編 ${u.name}（T${tier}）1 組，已編入後備軍。`, 'good');
-  updateAllUI();
+function regularBatchMax32(id,tier){
+ const u=REGULARS.find(x=>x.id===id);if(!u||!allowUnit32(id))return 0;
+ const req=getUnitTierRequirements(u,tier);
+ return Math.max(0,Math.min(Math.floor((GameState.unarmedMilitia||0)/u.manpower),Math.floor((capacity32(2)-away32(2))/u.manpower),...Object.entries(req).filter(([,q])=>q>0).map(([k,q])=>Math.floor((armyReserve()[k]||0)/q))));
 }
-
+function regularBatchSync32(id,v){
+ const u=REGULARS.find(x=>x.id===id),t=u.fixedTier||GameState.recruitSelectedTier[id]||1,max=regularBatchMax32(id,t);
+ const n=Math.max(0,Math.min(max,Math.floor(Number(v)||0)));
+ document.getElementById('regRange-'+id).value=n;document.getElementById('regQty-'+id).value=n;
+ document.getElementById('regNeed-'+id).textContent='上限 '+max+' 組｜鄉勇 '+n*u.manpower+' 人｜'+Object.entries(getUnitTierRequirements(u,t)).map(([k,q])=>ITEMS[k].name+' '+q*n).join('、');
+ document.getElementById('regCommit-'+id).disabled=!n;
+}
+function regularBatchHTML32(u,t){
+ const id=u.id,max=regularBatchMax32(id,t),n=Math.min(1,max);
+ return `<div class="freight-controls"><input type="range" id="regRange-${id}" aria-label="${u.name}整編組數" min="0" max="${max}" value="${n}" oninput="regularBatchSync32('${id}',this.value)" style="min-width:60px;flex:1"><input type="number" id="regQty-${id}" aria-label="組數" min="0" max="${max}" value="${n}" oninput="regularBatchSync32('${id}',this.value)" style="width:65px"><button onclick="regularBatchSync32('${id}',Number.MAX_SAFE_INTEGER)">最大</button></div><div id="regNeed-${id}">上限 ${max} 組｜鄉勇 ${n*u.manpower} 人｜${Object.entries(getUnitTierRequirements(u,t)).map(([k,q])=>ITEMS[k].name+' '+q*n).join('、')}</div><button id="regCommit-${id}" class="btn-jade" onclick="recruitUnit('${id}',Number(document.getElementById('regQty-${id}').value))" ${n?'':'disabled'}>確認整編</button>`;
+}
+function recruitUnit(unitId,count=1){
+ ensureTroopTierCounts();
+ const u=REGULARS.find(x=>x.id===unitId);if(!u)return false;
+ const tier=u.fixedTier||GameState.recruitSelectedTier[u.id]||1,n=Number(count);
+ if(!Number.isSafeInteger(n)||n<1||n>regularBatchMax32(unitId,tier)){showToast('整編數量超過鄉勇、軍營名額、兵庫裝備或科技可用上限');return false;}
+ const req=getUnitTierRequirements(u,tier);
+ for(const [k,q] of Object.entries(req))armyReserve()[k]-=q*n;
+ GameState.unarmedMilitia-=u.manpower*n;
+ GameState.troopTierCounts[u.id][tier]+=n;GameState.troops[u.id]+=n;
+ addLog(`【整編成軍】新編 ${u.name}（T${tier}）${n} 組，已編入後備軍。`,'good');
+ updateAllUI();return true;
+}
 function disbandUnit(unitId) {
   if(unitId==='footman')return false;
   ensureTroopTierCounts();
@@ -6082,7 +6189,7 @@ function resolveExpeditionBattle(exp) {
 
 function defeatLoss(mode,logs,party){
     const currentMorale = GameState.morale ?? 80;
-    GameState.morale = Math.max(Math.min(10, currentMorale), currentMorale - 12);
+    moraleChange32(-Math.min(12,Math.max(0,currentMorale-10)),'守村戰敗');
     changePartyFame(party,mode==='defense'?Math.max(30,Math.round(GameState.reputation*.05)):mode==='expedition'&&party?.campId?50:20);
     const lostCopper = mode==='defense'?Math.min(GameState.copper, Math.round(GameState.copper * 0.25)):0;
     GameState.copper -= lostCopper;cashBook("村落","流寇劫掠",-lostCopper);
@@ -6135,6 +6242,18 @@ function resolveVillageDefenseBattle() {
   if(reports.length)queueModal('battle', () => openBattleReportModal(0));
 }
 
+function firstRaidReady32(s=GameState){
+ // A new village cannot harvest its first full food cycle until day 90.
+ // Start the original cooldown only after the opening season and give a real preparation window.
+ return !!s.raidState?.firstTriggered||s.day>=90||s.raidState?.active;
+}
+function raidStatus32(s=GameState){
+ const a=s.raidState;if(a.active)return '烽火告急：第 '+(a.arrivalDay??s.day+a.daysLeft)+' 回合抵村（剩 '+a.daysLeft+' 回合）・敵軍 '+a.count+' 人';
+ if(s.peaceDaysLeft>0)return '和平期：剩 '+s.peaceDaysLeft+' 回合';
+ if(!firstRaidReady32(s))return '開局備戰期：首收第90回合後啟動來襲倒數';
+ if(s.reputation<100)return '聲望未達100，暫免新一波來襲';
+ return '邊境平安：最早 '+a.cooldown+' 回合後有來襲機會';
+}
 function getRaidCooldownDays() {
 let cd=16;
   if ((GameState.clearedCamps || []).includes('B01')) cd += 7;
@@ -6149,7 +6268,7 @@ let cd=16;
 const ENEMY_PROFILES={委託敵軍:['footman','spearman'],流寇:['footman','spearman'],山賊:['footman','archer'],馬匪:['cavalry','footman'],水匪:['footman','archer'],逃兵:['shield_infantry','spearman'],地方豪強:['shield_infantry','cavalry'],敵對村寨:['spearman','archer'],地方叛軍:['shield_infantry','archer','cavalry'],割據武裝:['spearman','cavalry','gunner'],草原敵軍:['cavalry','archer'],敵國正規軍:['shield_infantry','spearman','archer','cavalry'],敵國火器軍:['gunner','artillery','spearman'],敵國禁軍:['shield_infantry','cavalry','gunner']};
 function enemyDice(r=Math.random()){return r<.35?1:r<.80?2:r<.95?3:4;}
 function rollMen(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))}
-function raidLimit(){return [20,50,100,200][Math.min(3,Math.floor(Math.max(0,GameState.day-1)/120))]}
+function raidLimit(){const first=GameState.raidState?.firstWarningDay??GameState.day;return [20,50,100,200][Math.min(3,Math.floor(Math.max(0,GameState.day-first)/120))]}
 function raidMen(g){const top=raidLimit();return top===20||g===1?rollMen(5,20):rollMen(20,top)}
 function levyForce(type,n,g,persistent=false,mix=null){
  const e=makeEnemy(type,n,g,persistent,mix||(n<=20?[100,0]:n<=200?[90,10]:n<=350?[65,30]:[45,40]));
@@ -6871,8 +6990,8 @@ function missionView(state,key,kind,many=false){
 }
 function militaryTransportPeople(){return militaryParties().reduce((n,p)=>n+p.transport.porters,0);}
 function militaryAwayPeople(){return militaryParties().filter(p=>p.state!=='ready'&&p.mission.kind!=='defend').reduce((n,p)=>n+localPeople(p)+(p.unarmedMilitia||0)+p.transport.porters+(p.leaderId?1:0),0);}
-function militaryDailyFood(p){return (1-tech32("mil",[[6,10]]))*(1-skill32(officer32(p.leaderId),"軍需"))*UNIT_TYPES.reduce((n,u)=>n+(p.squadCounts[u.id]||0)*u.food,0)+(p.unarmedMilitia||0)+(p.transport?.porters||0)+(p.transport?.cattle||0)+staff32(p).length;}
-function militaryDailyFeed(p){return 2*((p.squadCounts.cavalry||0)+(p.transport?.horses||0));}
+function militaryDailyFood(p){return (1-tech32("mil",[[6,10]]))*(1-skill32(officer32(p.leaderId),"軍需"))*UNIT_TYPES.reduce((n,u)=>n+(p.squadCounts[u.id]||0)*u.food,0)+(p.unarmedMilitia||0)+(p.transport?.porters||0)+staff32(p).length;}
+function militaryDailyFeed(p){return (p.transport?.cattle||0)+2*((p.squadCounts.cavalry||0)+(p.transport?.horses||0));}
 function departureGearInputs(){freight={march:{}};return `<div class="card-item">出征器械及備品（出發後不得隔空裝載）${Object.entries(SIEGE_GEAR).map(([k,g])=>`<div>${g[0]} <input id="departSiege_${k}" type="number" min="0" max="${siegeWorks().gear[k]||0}" value="0"></div>`).join('')}</div>
 <label>隨隊銅錢 <input id="marchMoney" type="number" min="0" max="${GameState.campCash}" value="0"> 文</label>
 <details class="card-item"><summary style="cursor:pointer">隨行貨單 · 選配備用軍備與物資</summary>
@@ -7165,7 +7284,7 @@ const fraction=ledger.full?0:escaped32?dice32(60,90)/100:!enemyMen?1:dice32(15,3
     const goldGain=Math.floor((force.stock.copper||0)*fraction);force.stock.copper=(force.stock.copper||0)-goldGain;if(recipient?.transport)recipient.loot=(recipient.loot||0)+goldGain;else GameState.copper+=goldGain;m02In(m02Find(recipient)||GameState,()=>cashBook(recipient?.transport?"軍隊":"村落","戰利品",goldGain));
 const loot={};const items32=fraction?loot32(cfg,force,fraction,logs,cache):[];for(const id of force.records||[]){const r=GameState.pursuit.find(x=>x.id===id);if(r)r.back.copper=Math.min(r.lost.copper||0,(r.back.copper||0)+goldGain)}
 for(const e of enemies){const removed=Math.max(0,e.initial-e.men-e.fled);for(const [k,q] of Object.entries(enemyGear(e))){const stock=enemyEquipment(force),count=Math.min(stock[k]||0,Math.floor(removed*q/(e.crew||1))),n=Math.floor(count*dice32(50,90)/100+Math.random());const got=m02In(m02Find(recipient)||GameState,()=>storeBattleLoot(k,n,recipient?.transport?recipient:false));stock[k]=(stock[k]||0)-count;loot[k]=(loot[k]||0)+got;if(count>got)cache[k]=(cache[k]||0)+count-got}}
-    fame(repGain);if(GameState.morale<100)GameState.morale=Math.min(100,GameState.morale+8);
+    fame(repGain);moraleChange32(8,'戰勝');
     lootSummary+=ledger.full?`俘虜 ${captured} 名，聲望 +${repGain}。`:`繳獲銅錢 ${fmtCopper(goldGain)}、${items32.join("、")} ${Object.entries(loot).filter(([k,n])=>n).map(([k,n])=>ITEMS[k].name+' '+n).join('、')}；俘虜 ${captured} 名，聲望 +${repGain}。`;
 if(!enemyMen)for(const id of force.held32||[])m02In(typeof id==='object'?m02At(id.seat)||GameState:GameState,()=>{let g=officer32(typeof id==='object'?id.id:id);if(g?.captured)g.dueHome=GameState.day+Math.ceil((cfg.party?.returnDays||1))})
     if (cfg.mode === 'expedition' && cfg.campId && enemies.every(e=>e.men===0)) {
@@ -7193,7 +7312,7 @@ if(!enemyMen)for(const id of force.held32||[])m02In(typeof id==='object'?m02At(i
   }
   force.units=enemies.map(e=>({id:e.id,tier:e.tier,men:e.men}));force.morale=enemyMorale;if(cfg.party?.transport&&cfg.siege&&outcome==='draw'&&myTotalMen>0&&myMorale>=40){cfg.party.engaged32=true;logs.push("雙方尚有兵力，請至兵馬司選擇再戰、休整或撤回。")}
   logs.push('【敵軍逐兵種戰損】'+enemies.map(e=>e.name+'：戰前 '+e.initial+'，剩餘 '+e.men).join('；'));
-  logs.push('【我軍逐兵種戰損】'+friendlyLosses.map(e=>(e.partyIndex==null?'':e.partyIndex<0?'護村鄉勇（待命隊）・':cfg.mode==='defense'?(cfg.parties[e.partyIndex].partyId||'後備軍')+'・':(m02Group()?'村莊 '+batOwner(cfg.parties[e.partyIndex])+'・'+cfg.parties[e.partyIndex].partyId:'駐軍 '+(e.partyIndex+1))+'・')+e.id+'：陣亡 '+e.dead+'、被俘 '+e.captured+'、重傷 '+e.heavy+'、輕傷 '+e.light+'、潰散離隊 '+e.fled+'、軍備損壞解除武裝 '+e.disarmed+(e.crewReleased||e.crewAdded?'、火炮解編 '+e.crewReleased+'、火炮補組 '+e.crewAdded:'')).join('；'));
+  logs.push('【我軍逐兵種戰損】'+friendlyLosses.map(e=>(e.partyIndex==null?'':e.partyIndex<0?'護村鄉勇（待命隊）・':cfg.mode==='defense'?(cfg.parties[e.partyIndex].partyId||'後備軍')+'・':(m02Group()?'村莊 '+batOwner(cfg.parties[e.partyIndex])+'・'+cfg.parties[e.partyIndex].partyId:'駐軍 '+(e.partyIndex+1))+'・')+batUnitName32(e.id)+'：陣亡 '+e.dead+'、被俘 '+e.captured+'、重傷 '+e.heavy+'、輕傷 '+e.light+'、潰散離隊 '+e.fled+'、軍備損壞解除武裝 '+e.disarmed+(e.crewReleased||e.crewAdded?'、火炮解編 '+e.crewReleased+'、火炮補組 '+e.crewAdded:'')).join('；'));
   if(settlementBattle&&enemyCount(force)>0&&!cfg.noMobilize){
    const n=mobilizeEnemy(force);
    if(n)logs.push('【敵軍後備動員】補充 '+n+' 人。');
@@ -7229,7 +7348,8 @@ function openBattleReportModal(idx = 0) {
     `📜 ${escapeHtml(rep.title)}（第 ${rep.day} 日）`,
     `<div class="card-item" style="border-color:${rep.outcome === 'win' ? 'var(--accent-jade)' : 'var(--accent-crimson)'};">
       ${rep.battleId&&GameState.batReplays?.some(r=>r.snapshot.battleId===rep.battleId)?'<button class="btn-amber" onclick="batReplay(GameState.battleReports['+Number(idx)+'].battleId)">觀看戰場重播</button>':''}
-      <div>戰果摘要：陣亡 <strong>${rep.deadCount}</strong> 人｜被俘 <strong>${rep.capturedCount||0}</strong> 人｜新增重傷 <strong>${rep.heavyCount}</strong> 人｜新增輕傷 <strong>${rep.lightCount}</strong> 人</div>
+      <div class="section-title">戰果：${({win:'勝利',lose:'戰敗',draw:'未決勝負',cancelled:'未交戰'})[rep.outcome]||'已結算'}</div>
+      <div>我軍傷亡摘要：陣亡 <strong>${rep.deadCount}</strong> 人｜被俘 <strong>${rep.capturedCount||0}</strong> 人｜新增重傷 <strong>${rep.heavyCount}</strong> 人｜新增輕傷 <strong>${rep.lightCount}</strong> 人</div>
       <div>潰散離隊 <strong>${rep.fledCount??0}</strong> 人｜軍備損壞解除武裝 <strong>${rep.disarmedCount??0}</strong> 人${rep.crewReleasedCount||rep.crewAddedCount?`｜火炮解編 ${rep.crewReleasedCount??0} 人｜火炮補組 ${rep.crewAddedCount??0} 人`: ''}</div>
       <div class="text-amber">${escapeHtml(rep.lootSummary || '')}</div>
     </div>
@@ -7580,13 +7700,13 @@ if(data?.version!==GAME_VERSION||!data.sites||!Number.isSafeInteger(data.batSeed
   for(const entry of [...merged.caravans,...merged.merchants,...(merged.tradeContracts||[])]){
    const t=merged.towns[entry.townId];if(t)entry.townName=t.name
   }
-  for(const m of merged.merchants)m.listed??=Object.fromEntries(Object.keys(m.stock||{}).map(k=>[k,true]));
+  for(const m of merged.merchants){m.listed??=Object.fromEntries(Object.keys(m.stock||{}).map(k=>[k,true]));if(!m.provisions){m.capacity=cargoMass(m.stock||{});m.provisions={};m.porters=0;m.cattle=m.horses=0;m.bought={};m.days=1;m.legacy=true;}}
   merged.visitingMerchant=merged.merchants.find(m=>m.townId===merged.visitingMerchant?.townId)||merged.merchants[0]||null;
   const prev=GameState;
   try{
    GameState=merged;
    for(const t of Object.values(merged.towns)){
-    assignMarket(t);
+    if(t.id==='C02'&&!Array.isArray(data.towns?.C02?.courtExtraShortages))refreshCourtShortages(t);else assignMarket(t);
     if(![GAME_VERSION,'V2.5.0','V2.4.34'].includes(data.version)){
      delete t.influence;
      t.openingDev=t.devPoints;t.listed=Object.fromEntries(Object.keys(t.monthlyStock||{}).map(k=>[k,true]));
@@ -8213,7 +8333,7 @@ function selectedEdictSkill32(k,g=chief32(k)){
  if(e.skillName==='')return null;
  return a.find(x=>x.baseName===e.skillName)||a.find(x=>edictSkillNames32[k]?.includes(x.baseName))||a[0]||null;
 }
-function edictSkill32(k,n){const x=selectedEdictSkill32(k);return x?.baseName===n?x.bonus:0}
+function edictSkill32(k,n){const x=selectedEdictSkill32(k);return x&&x.baseName===n?x.bonus:0}
 function setEdictSkill32(k,n){const e=GameState.edicts[k],g=chief32(k);if(!e||!g||n&&!edictSkills32(k,g).some(x=>x.baseName===n))return;e.skillName=n;renderHubContent()}
 function ability32(g,k){return g?.stats?.[k]||0}
 const newSkills32={martial:['盾將','火器','軍需','鼓舞','固守'],scholar:['授業','仁心'],agri:['圍獵','林務'],craft:['精製'],trade:['馱運','營商']}
@@ -8331,6 +8451,22 @@ function buildOptions32(k){
 // M01：築城隊總編制與營造簿獨立管理，施工規則沿用 V2.4.34。
 let cat32=0
 // 依當前隊列預覽下次結算的實際可派工數，不改變工程或村民狀態。
+function buildSpeed32(j,workers){
+ const g=chief32('craft'),field=j.k==='reclaim_field';
+ let speed=1+tech32('craft',[[1,10],[10,15]])+tech32('gewu',[[4,10],[9,10]])+buff32('craft','build_fast',.5)+edictSkill32('craft','築城');
+ if(field)speed+=tech32('agri',[[1,10]])+buff32('agri','reclaim',.5)+edictSkill32('agri','開荒');
+ if(['house','granary','fortify','repair'].includes(j.k))speed+=tech32('craft',[[6,15]]);
+ // Existing engineering rule: 1x with recommended crew, 2x at three times crew.
+ return Math.min(2,workers<=j.need?workers/j.need:.5+workers/j.need*.5)*speed*mood32();
+}
+function buildForecast32(j,workers){
+ const per=j.fast?j.need*3:j.need;let left=workers,best=Infinity;
+ for(let i=0;i<j.left&&left>0;i++){
+  const crew=Math.min(per,left),rate=buildSpeed32(j,crew);left-=crew;
+  if(rate>0)best=Math.min(best,Math.max(1,Math.ceil((j.days-(j.jobs?.[i]?.p||0)-1e-8)/rate)));
+ }
+ return Number.isFinite(best)?best:null;
+}
 function buildAllocation32(){
  const s=GameState;let n=s.jobs.builders||0,slots=5;
  return s.buildQueue.map(j=>{
@@ -8361,7 +8497,7 @@ function renderBuildQueue32(q,allocation){
    <div><span class="badge ${actual?'jade':'amber'}">${j.pause?'暫停':actual?'施工排程':'等候派工'}</span>　餘 ${j.left} 座</div>
    <div class="text-dim">已動工 ${j.jobs.length} 座｜最快 ${pct}%</div>
    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-   <div>預計實派 <strong>${actual}</strong> 人</div>
+   <div>預計實派 <strong>${actual}</strong> 人｜最快下一座：${actual?buildForecast32(j,actual)+' 回合':'等待派工'} · 依當前政令與民心</div>
    <div class="build-queue-crew"><input aria-label="第 ${i+1} 項工程派工人數" type="number" id="njob${i}" value="${j.people}" min="0" max="1000000">${button32('派工',`GameState.buildQueue[${i}].people=num32('njob${i}');renderHubContent()`)}</div>
    <div class="build-queue-actions">${button32(j.pause?'繼續':'暫停',`GameState.buildQueue[${i}].pause=!GameState.buildQueue[${i}].pause;renderHubContent()`)} ${button32('上移',`moveBuildQueue(${i},-1)`,!i)} ${button32('下移',`moveBuildQueue(${i},1)`,i===q.length-1)} ${button32('撤銷',`cancelBuildQueue(${i})`)}</div>
   </div>`;
@@ -8418,29 +8554,22 @@ function complete32(j,job){
  }
 }
 function builders32(){
- let s=GameState,n=s.jobs.builders,slots=5
- for(let j of s.buildQueue){
- j.actual=0
- if(!n||j.pause||!slots||!j.people||j.k==='repair'&&s.raidState?.active&&s.raidState.daysLeft<=0)continue
- let h=Math.min(n,j.people),a=j.fast?j.need*3:j.need
- slots--;n-=h;j.actual=h
- for(let i=0;h>0&&i<j.left;i++){
- const job=j.jobs[i]??={p:0,full:true},workers=Math.min(a,h),field=j.k==='reclaim_field'
- h-=workers
- if(field&&!edictOn('agri','reclaim'))job.full=false
- const g=chief32('craft')
- let speed=1+tech32('craft',[[1,10],[10,15]])+tech32('gewu',[[4,10],[9,10]])+buff32('craft','build_fast',.5)+edictSkill32('craft','築城')
- if(field)speed+=tech32('agri',[[1,10]])+buff32('agri','reclaim',.5)+edictSkill32('agri','開荒')
- if(['house','granary','fortify','repair'].includes(j.k))speed+=tech32('craft',[[6,15]])
- job.p+=Math.min(2,workers<=j.need?workers/j.need:.5+workers/j.need*.5)*speed*mood32()
+ const s=GameState,alloc=buildAllocation32();
+ for(let idx=0;idx<s.buildQueue.length;idx++){
+  const j=s.buildQueue[idx];let h=alloc[idx],a=j.fast?j.need*3:j.need;
+  j.actual=h;
+  for(let i=0;h>0&&i<j.left;i++){
+   const job=j.jobs[i]??={p:0,full:true},workers=Math.min(a,h);
+   h-=workers;
+   if(j.k==='reclaim_field'&&!edictOn('agri','reclaim'))job.full=false;
+   job.p+=buildSpeed32(j,workers);
+  }
+  const done=j.jobs.filter(x=>x.p+1e-8>=j.days);
+  for(const job of done)complete32(j,job);
+  j.left-=done.length;j.jobs=j.jobs.filter(x=>x.p+1e-8<j.days);
+  if(done.length)addLog(`【竣工】${names32[j.k]} × ${done.length}；工程派工名額釋回築城隊。`,'good');
  }
- n+=h;j.actual-=h
- const done=j.jobs.filter(x=>x.p>=j.days)
- for(let job of done)complete32(j,job)
- j.left-=done.length;j.jobs=j.jobs.filter(x=>x.p<j.days)
- if(done.length)addLog(`【竣工】${names32[j.k]} × ${done.length}`,'good')
- }
- s.buildQueue=s.buildQueue.filter(j=>j.left)
+ s.buildQueue=s.buildQueue.filter(j=>j.left);
 }
 function groupLines32(ws){
  let groups=new Map
@@ -8612,10 +8741,10 @@ function finance32(){
  for(let c of s.caravans)payField32(c,true)
  for(let i of [1,2]){
  let cargo=bins32()[i],head=Math.max(0,away32(i)-(i===1?sum32(s.caravans,cvCount32):sum32(travel,partyCount32)))
- let n=head+(cargo.cattle||0),horses=cargo.horse||0
+ let n=head,horses=(cargo.cattle||0)+2*(cargo.horse||0)
  if(i===2)for(const u of UNIT_TYPES){let count=getHomeUnitCount(u)+sum32(camp.filter(inVillage),p=>p.squadCounts[u.id]||0);n+=count*(u.food-u.manpower);if(u.id==='cavalry')horses+=count*2}
- const deficit=consumeCaravanFood({cargo},n)+consumeHorseFeedCaravan({cargo},horses)
- if(deficit>.01){s.morale=Math.max(0,s.morale-2);addLog('【缺糧】'+offices32[i]+'糧秣不足，請調撥。','warn')
+ const missingFood=consumeCaravanFood({cargo},n),missingFeed=consumeHorseFeedCaravan({cargo},horses),deficit=missingFood+missingFeed;
+ if(deficit>.01){moraleChange32(-2,offices32[i]+'缺糧 '+missingFood.toFixed(1)+'／草料不足 '+missingFeed.toFixed(1));addLog('【缺糧】'+offices32[i]+'口糧缺 '+missingFood.toFixed(1)+'、草料缺 '+missingFeed.toFixed(1)+'，請調撥。','warn')
  s['hunger'+i]=(s['hunger'+i]||0)+deficit;if(s['hunger'+i]>=30&&i===1&&s.officeIdle[i]){s.officeIdle[i]--;s.population.totalVillagers--;s['hunger'+i]-=30;fame(-5)}}
  }
  for(let p of camp.filter(inVillage)){
@@ -8666,9 +8795,9 @@ function care32(m){let p=woundUnit32(m);return p&&!inVillage(p)?p.care32?.[0]:Ga
 function cure32(m){return 1+tech32('agri',[[6,15],[10,15]])+edictSkill32('scholar','仁心')+(care32(m)?buff32('scholar','medical_care',.5):0)}
 function endDay32(){
  let s=GameState
- if(s.day%3===0&&s.fed32)s.morale=Math.min(100,s.morale+1)
- if(s.tax32>=20&&s.day%3===0)s.morale=Math.max(0,s.morale-2)
- if(['pay0','pay1','pay2'].some(k=>(s.arrears[k]?.days||0)>5))s.morale=Math.max(0,s.morale-3)
+ if(s.day%3===0&&s.fed32)moraleChange32(1,'三日安養',moraleCap32())
+ if(s.tax32>=20&&s.day%3===0)moraleChange32(-2,'重稅')
+ if(['pay0','pay1','pay2'].some(k=>(s.arrears[k]?.days||0)>5))moraleChange32(-3,'欠餉逾五日：'+[0,1,2].filter(i=>(s.arrears['pay'+i]?.days||0)>5).map(i=>offices32[i]).join('、'))
  if(s.morale<30&&s.day%7===0&&getIdleVillagers()){s.population.totalVillagers--;addLog('【民心】一戶村民出走，人口 −1。','warn')}
  if(s.refugees&&s.day%8===0){s.vagrantsAtGate+=s.refugees;addLog('【戰亂】'+s.refugees+' 名難民抵達村口。','warn');s.refugees=0}
  for(let p of militaryParties())if(p.prisoners)consumeCaravanFood({cargo:inVillage(p)?s.campStock:p.supplies},.5*p.prisoners)
@@ -9149,28 +9278,68 @@ function npcStyle(r){
  const ts=TOWNS_BASE.filter(t=>t.realm===r),cats={};for(const t of ts)for(const k of t.specialtyItems||[]){const c=ITEMS[k].cat;cats[c]=(cats[c]||0)+1}
  const cat=Object.keys(cats).sort((a,b)=>cats[b]-cats[a])[0];return {cat,preferred:new Set(ts.flatMap(t=>t.specialtyItems||[]))};
 }
-function npcMarkets(){
- const s=GameState,d=s.day,e=nationalEconomy(),season=d%30===0;
- if(d%3!==0&&!season)return;
- const ts=domain().filter(t=>!t.hidden&&t.devPoints>0&&!t.atWar);
- const eligible=(t,r)=>t.realm===r||(t.npcInfluence?.[r]||0)>0||Object.keys(ROAD_MAP[t.id]||{}).some(id=>s.towns[id]?.realm===r);
- if(season){
-  for(const t of domain()){
-   const amount=Math.floor(totalInfluence(t));if(amount){if(m02Group())m02ShareIncome(t,amount);else{s.caravanStashCopper+=amount;cashBook('商棧','佔有度收益',amount)}}
-   for(const [r,v] of Object.entries(t.npcInfluence||{}))if(e[r])e[r].cash+=Math.floor(v);
+function npcMarketRoutes32(e,ts,ranking){
+ const s=GameState,d=s.day;
+ for(const [realm,x] of Object.entries(e)){
+  const trips=x.trips??=[];
+  for(let i=trips.length-1;i>=0;i--){
+   const p=trips[i],orig=s.towns[p.origin],dest=s.towns[p.destination];
+   if(p.lastStep===d)continue;p.lastStep=d;
+   if(!npcConsume32(p)){p.stage='returning';p.remaining=Math.max(1,p.days-p.remaining);}
+   if(--p.remaining>0)continue;
+   if(p.stage==='returning'){
+    npcReturn32(orig,p,true);x.cash+=p.copper||0;trips.splice(i,1);continue;
+   }
+   if(dest&&!dest.atWar&&!orig.atWar){
+    for(const [k,n] of Object.entries(p.stock)){
+     const price=getItemTradePricing({...dest,share:occupationPct(dest,+realm)},k,null,0,true).sellPrice;
+     const q=price>0?Math.min(n,getManifestSellRoom('caravan',null,dest,k),Math.floor(dest.copperPool/price)):0;
+     if(q<=0)continue;
+     const value=q*price;p.stock[k]-=q;p.copper+=value;dest.copperPool-=value;dest.soldQty[k]=(dest.soldQty[k]||0)+q;
+     occupationGain(dest,+realm,value/1000);dest.prosperity=(dest.prosperity||0)+value*50;
+    }
+   }
+   p.stage='returning';p.remaining=p.days;
+  }
+  if(d%3!==0||trips.length>=Math.max(1,Math.min(6,Math.ceil(domain(+realm).length/3))))continue;
+  const origins=ts.filter(t=>t.realm===+realm&&!trips.some(p=>p.origin===t.id));
+  let best=null;
+  for(const origin of origins){
+   const routes=Object.entries(ROAD_MAP[origin.id]||{});
+   for(const [id] of routes){
+    const dest=s.towns[id];if(!dest||dest.hidden||dest.atWar||!dest.realm||!ranking(dest).some(z=>z.r===+realm))continue;
+    const days=Math.max(1,Math.ceil(ROAD_MAP[origin.id][dest.id]));
+    const plan=npcTripPlan32(origin,days,0);if(!plan)continue;
+    const cap=Math.max(0,plan.capacity-cargoMass(plan.provisions));
+    const budget=Math.min(Math.floor(x.cash*.7*.9),Math.floor(origin.copperPool*.03),Math.floor(cap*50));
+    for(const k of origin.specialtyItems||[]){
+     if(!(origin.monthlyStock[k]>0)||getItemSupplyStatus(dest,k)!=='high')continue;
+     const buy=getItemTradePricing({...origin,share:occupationPct(origin,+realm)},k,null,0,true).buyPrice,sell=getItemTradePricing({...dest,share:occupationPct(dest,+realm)},k,null,0,true).sellPrice;
+     const qty=Math.floor(Math.min(cap,origin.monthlyStock[k],budget/buy,getManifestSellRoom('caravan',null,dest,k),dest.copperPool/Math.max(1,sell)));
+     const profit=qty*(sell-buy)-cargoMass(plan.provisions)*ITEMS.rice.basePrice;
+     if(qty>0&&profit>0&&(!best||profit/days>best.score))best={origin,dest,k,qty,buy,plan,days,score:profit/days};
+    }
+   }
+  }
+  if(best){
+   const {origin,dest,k,qty,buy,plan,days}=best,cost=qty*buy;
+   origin.monthlyStock[k]-=qty;origin.copperPool+=cost;x.cash-=cost;npcDispatchProvisions32(origin,plan);
+   occupationGain(origin,+realm,cost/1000);origin.prosperity=(origin.prosperity||0)+cost*50;
+   trips.push({...plan,origin:origin.id,destination:dest.id,remaining:days,stage:'outbound',lastStep:d,stock:{[k]:qty},copper:0});
   }
  }
- const remaining={},styles={},living=new Set(domain().map(t=>t.realm));for(const r in e){remaining[r]=Math.floor(e[r].cash*.7*.9);styles[r]=npcStyle(+r)}
- const ranking=t=>Object.keys(e).filter(r=>living.has(+r)&&eligible(t,+r)).map(r=>({r:+r,p:occupationPct(t,+r),i:t.npcInfluence?.[r]||0,tie:Math.random()})).sort((a,b)=>b.p-a.p||b.i-a.i||a.tie-b.tie);
- for(const t of ts)for(const {r} of ranking(t)){
-  const x=e[r],budget=Math.min(remaining[r],x.cash);if(budget<=0)continue;
-  if(d%3===0){
-   const view={...t,share:occupationPct(t,r)},style=styles[r];
-   const sell=Object.keys(x.stock).filter(k=>x.stock[k]>=1&&getManifestSellRoom('caravan',null,t,k)>0).map(k=>({k,p:getItemTradePricing(view,k,null,0,true).sellPrice})).filter(z=>z.p>ITEMS[z.k].basePrice).sort((a,b)=>b.p/ITEMS[b.k].basePrice-a.p/ITEMS[a.k].basePrice)[0];
-   if(sell){const {k,p}=sell,q=Math.floor(Math.min(x.stock[k],getManifestSellRoom('caravan',null,t,k),t.copperPool/p,Math.max(1,getSupplyQuota(t,k,'sell')*.05)));if(q>0){const v=q*p;x.stock[k]-=q;x.cash+=v;t.copperPool-=v;t.soldQty[k]=(t.soldQty[k]||0)+q;occupationGain(t,r,v/1000);t.prosperity=(t.prosperity||0)+v*50}}
-   const buy=Object.keys(t.monthlyStock).filter(k=>t.monthlyStock[k]>0&&getItemSupplyStatus(t,k)==='low').map(k=>({k,p:getItemTradePricing(view,k,null,0,true).buyPrice})).filter(z=>z.p<ITEMS[z.k].basePrice).sort((a,b)=>(a.p/ITEMS[a.k].basePrice-(style.preferred.has(a.k)?.05:0))-(b.p/ITEMS[b.k].basePrice-(style.preferred.has(b.k)?.05:0)))[0];
-   if(buy){const {k,p}=buy,q=Math.floor(Math.min(t.monthlyStock[k],budget/p,Math.max(1,getSupplyQuota(t,k,'buy')*.05)));if(q>0){const v=q*p;x.stock[k]=(x.stock[k]||0)+q;x.cash-=v;remaining[r]-=v;t.copperPool+=v;t.monthlyStock[k]-=q;occupationGain(t,r,v/1000);t.prosperity=(t.prosperity||0)+v*50}}
-  }
+}
+function npcMarkets(){
+ const s=GameState,d=s.day,e=nationalEconomy(),season=d%30===0;
+ const ts=domain().filter(t=>!t.hidden&&t.devPoints>0&&!t.atWar);
+ const eligible=(t,r)=>t.realm===r||(t.npcInfluence?.[r]||0)>0||Object.keys(ROAD_MAP[t.id]||{}).some(id=>s.towns[id]?.realm===r);
+ const remaining={},living=new Set(domain().map(t=>t.realm));
+ const ranking=t=>Object.keys(e).filter(r=>living.has(+r)&&eligible(t,+r)).map(r=>({r:+r,p:occupationPct(t,+r),i:t.npcInfluence?.[r]||0})).sort((a,b)=>b.p-a.p||b.i-a.i||a.r-b.r);
+ npcMarketRoutes32(e,ts,ranking);
+ if(!season)return;
+ for(const t of domain()){
+  const amount=Math.floor(totalInfluence(t));if(amount){if(m02Group())m02ShareIncome(t,amount);else{s.caravanStashCopper+=amount;cashBook('商棧','佔有度收益',amount)}}
+  for(const [r,v] of Object.entries(t.npcInfluence||{}))if(e[r])e[r].cash+=Math.floor(v);
  }
  if(season){
   for(const r in e)remaining[r]=Math.floor(e[r].cash*.7*.5);
@@ -9178,8 +9347,9 @@ function npcMarkets(){
    const x=e[r],share=occupationPct(t,r),price=share>=100-1e-9?250:500;
    if(share>=100-1e-9)continue;
    // Same investment conversion as player; growth is capped, influence is not.
-   const n=Math.floor(Math.min(remaining[r],x.cash,Math.ceil(Math.max(0,t.devPoints-(t.npcInfluence[r]||0)))*price)/price);
-   if(n>0){x.cash-=n*price;remaining[r]-=n*price;t.devPoints+=Math.min(n,Math.max(0,(t.devMax||1000)-t.devPoints));occupationGain(t,r,n)}
+   const growthRoom=Math.max(0,Math.floor((t.openingDev??t.devPoints)*.02)-(t.npcGrowthUsed||0));
+   const n=Math.floor(Math.min(remaining[r],x.cash,Math.ceil(Math.max(0,t.devPoints-(t.npcInfluence[r]||0)))*price,growthRoom*price)/price);
+   if(n>0){x.cash-=n*price;remaining[r]-=n*price;const grow=Math.min(n,Math.max(0,(t.devMax||1000)-t.devPoints));t.devPoints+=grow;t.npcGrowthUsed=(t.npcGrowthUsed||0)+grow;occupationGain(t,r,n)}
    // Simplified NPC town service: actual delivery resources or existing garrison capability.
    if(!occupationWar(t)&&t.copperPool>=700&&Math.random()<.2){
     const k=t.shortageItems.find(k=>(x.stock[k]||0)>=Math.max(1,Math.ceil(700/ITEMS[k].basePrice)));

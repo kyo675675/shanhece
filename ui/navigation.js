@@ -8,7 +8,8 @@
   const stage = document.querySelector('main.stage');
   const originalTabs = renderHubTabs, originalContent = renderHubContent;
   const scroll = new Map(), anchors = new Map();
-  let renderedKey = '', serial = 0;
+  let renderedKey = '', serial = 0, censusSection='population';
+  window.SHSelectCensus=function(key){censusSection=key;if(activeHub==='census')renderHubContent();};
   const descriptions = {
     edict:'五大施政綱領與執掌將領',census:'人口、醫療、在野與在籍將領',
     agri:'耕地、狩獵、家畜育種',workshop:'百工匠與工坊生產',
@@ -87,15 +88,23 @@
         source.classList.add('nav-source-control');source.tabIndex=-1;
       });
       const mil=body.querySelector('.mil-nav');if(mil && !mil.querySelector('button:not(.nav-source-control)'))mil.classList.add('nav-source-row');
+    }else if(activeHub==='census'){
+      const entries=[['population','人口與醫療'],['wild','招募將領'],['roster','在籍將領'],['finance','戶計簿']];
+      for(const node of body.children){
+        const title=node.querySelector('.section-title > span, .section-title, summary')?.textContent||'';
+        let key=node.matches('details[data-group=finance]')?'finance':node.matches('.panel-box')?(title.includes('在野將領')?'wild':title.includes('在籍將領')?'roster':title.includes('人口編制')?'population':null):null;
+        if(key){node.hidden=key!==censusSection;if(key==='finance'&&!node.hidden){node.open=true;expandedAgri.add('finance');}}
+      }
+      for(const [key,label] of entries){const b=createButton(label,key===censusSection,()=>{censusSection=key;renderHubContent();body.scrollTop=0;});b.dataset.subRoute='census:'+key;}
     }else{
       const sections=[...body.children].filter(n=>n.matches('.panel-box,details.card-item')&&!n.hidden);
       // For offices without subpages, expose the real existing sections as scroll anchors.
-      const labels={edict:['施政綱領'],census:['戶計簿','人口與醫療','在野將領','在籍將領'],agri:['耕地管理','山林狩獵','家畜育種']}[activeHub];
+      const labels={}[activeHub];
       const targets=sections.length?sections:[body];
       const selected=Math.min(anchors.get(activeHub)||0,targets.length-1);
       targets.forEach((target,i)=>{
         const title=target.querySelector('.section-title > span, .section-title, summary')?.textContent.trim();
-        const label=labels?.[i]||title?.split('（')[0]||'功能總覽';
+        const label=labels?.[i]||title?.split('（')[0].split('・')[0].trim()||'功能總覽';
         const b=createButton(label,i===selected,()=>{
           anchors.set(activeHub,i);
           bar.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('active',i===j);x.setAttribute('aria-pressed',String(i===j));});

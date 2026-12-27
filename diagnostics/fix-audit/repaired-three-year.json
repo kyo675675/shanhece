@@ -1,0 +1,3765 @@
+[
+  {
+    "profile": "軍事型",
+    "seed": 173,
+    "initial": {
+      "C01": {
+        "name": "平陽書坊",
+        "dev": 20000
+      },
+      "C02": {
+        "name": "洛陽皇城",
+        "dev": 100000
+      },
+      "C03": {
+        "name": "長安西市",
+        "dev": 50000
+      },
+      "C04": {
+        "name": "汴河糧津",
+        "dev": 50000
+      },
+      "C05": {
+        "name": "邯鄲鐵冶",
+        "dev": 20000
+      },
+      "C06": {
+        "name": "晉陽酒坊",
+        "dev": 50000
+      },
+      "C07": {
+        "name": "襄陽漢津",
+        "dev": 50000
+      },
+      "C08": {
+        "name": "開封鹽埠",
+        "dev": 20000
+      },
+      "C09": {
+        "name": "濟南絲市",
+        "dev": 20000
+      },
+      "C10": {
+        "name": "成都錦官城",
+        "dev": 100000
+      },
+      "N01": {
+        "name": "塞北礦鎮",
+        "dev": 20000
+      },
+      "N02": {
+        "name": "朔方軍堡",
+        "dev": 20000
+      },
+      "N03": {
+        "name": "漠北牧營",
+        "dev": 1000
+      },
+      "N04": {
+        "name": "雲中馬市",
+        "dev": 20000
+      },
+      "N05": {
+        "name": "鐵嶺林場",
+        "dev": 50000
+      },
+      "N06": {
+        "name": "黑水獵營",
+        "dev": 1000
+      },
+      "S03": {
+        "name": "姑蘇織坊",
+        "dev": 50000
+      },
+      "S04": {
+        "name": "景德瓷鎮",
+        "dev": 20000
+      },
+      "S05": {
+        "name": "建州茶市",
+        "dev": 20000
+      },
+      "S01": {
+        "name": "江南桑里",
+        "dev": 5000
+      },
+      "S06": {
+        "name": "泉州瓷港",
+        "dev": 50000
+      },
+      "S07": {
+        "name": "廣州糖埠",
+        "dev": 100000
+      },
+      "S08": {
+        "name": "瓊州香埠",
+        "dev": 20000
+      },
+      "W02": {
+        "name": "敦煌畫坊",
+        "dev": 50000
+      },
+      "W07": {
+        "name": "樓蘭鹽驛",
+        "dev": 5000
+      },
+      "W03": {
+        "name": "于闐玉市",
+        "dev": 50000
+      },
+      "W06": {
+        "name": "天竺香市",
+        "dev": 20000
+      },
+      "W04": {
+        "name": "撒馬爾罕",
+        "dev": 100000
+      },
+      "W05": {
+        "name": "波斯銀山",
+        "dev": 20000
+      },
+      "A01": {
+        "name": "漢中茶關",
+        "dev": 20000
+      },
+      "A02": {
+        "name": "劍閣木寨",
+        "dev": 5000
+      },
+      "A03": {
+        "name": "渝州鹽埠",
+        "dev": 50000
+      },
+      "A04": {
+        "name": "和林王庭",
+        "dev": 100000
+      },
+      "A05": {
+        "name": "陰山牧場",
+        "dev": 5000
+      },
+      "A06": {
+        "name": "遼陽琥珀市",
+        "dev": 100000
+      },
+      "A07": {
+        "name": "松花江鹿場",
+        "dev": 20000
+      },
+      "A08": {
+        "name": "金陵雲錦城",
+        "dev": 100000
+      },
+      "A09": {
+        "name": "桂林藥市",
+        "dev": 20000
+      },
+      "A10": {
+        "name": "邕州珠市",
+        "dev": 20000
+      },
+      "A11": {
+        "name": "龜茲樂坊",
+        "dev": 100000
+      },
+      "A12": {
+        "name": "喀什果市",
+        "dev": 20000
+      },
+      "A13": {
+        "name": "德里金坊",
+        "dev": 100000
+      },
+      "A14": {
+        "name": "恆河錦市",
+        "dev": 50000
+      },
+      "A15": {
+        "name": "孟加拉棉港",
+        "dev": 50000
+      },
+      "A16": {
+        "name": "古吉拉特染坊",
+        "dev": 20000
+      },
+      "A17": {
+        "name": "德干鋼城",
+        "dev": 20000
+      },
+      "A18": {
+        "name": "布哈拉銀坊",
+        "dev": 50000
+      },
+      "A19": {
+        "name": "花剌子模棉市",
+        "dev": 20000
+      },
+      "A20": {
+        "name": "費爾干納馬場",
+        "dev": 20000
+      },
+      "A21": {
+        "name": "伊斯法罕",
+        "dev": 100000
+      },
+      "A22": {
+        "name": "泰西封琉璃坊",
+        "dev": 50000
+      },
+      "A23": {
+        "name": "設拉子酒鄉",
+        "dev": 20000
+      },
+      "A24": {
+        "name": "大不里士毛市",
+        "dev": 20000
+      },
+      "A25": {
+        "name": "波斯灣珠港",
+        "dev": 20000
+      },
+      "A26": {
+        "name": "邏些王城",
+        "dev": 100000
+      },
+      "A27": {
+        "name": "西寧鹽馬市",
+        "dev": 50000
+      },
+      "A28": {
+        "name": "日喀則牧場",
+        "dev": 20000
+      },
+      "A29": {
+        "name": "昌都藥驛",
+        "dev": 5000
+      },
+      "A30": {
+        "name": "太和染坊",
+        "dev": 100000
+      },
+      "A31": {
+        "name": "拓東銅市",
+        "dev": 50000
+      },
+      "A32": {
+        "name": "永昌玉關",
+        "dev": 20000
+      },
+      "A33": {
+        "name": "石城煤鎮",
+        "dev": 5000
+      }
+    },
+    "rows": [
+      {
+        "day": 1,
+        "pop": 19,
+        "food": 540,
+        "net": 3100,
+        "tech": 0,
+        "homeTroops": 0,
+        "militia": 2,
+        "army": 0,
+        "morale": 80,
+        "clay": 0,
+        "brick": 0,
+        "wall": 1,
+        "rep": 50,
+        "visitors": 0,
+        "dev": {
+          "C02": 100000,
+          "N03": 1000,
+          "N06": 1000
+        },
+        "maxGrowth": 1
+      },
+      {
+        "day": 31,
+        "pop": 41,
+        "food": 2125,
+        "net": 21873,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 12,
+        "army": 0,
+        "morale": 101,
+        "clay": 16,
+        "brick": 0,
+        "wall": 1,
+        "rep": 106,
+        "visitors": 0,
+        "dev": {
+          "C02": 101985,
+          "N03": 1030,
+          "N06": 1030
+        },
+        "maxGrowth": 1.07
+      },
+      {
+        "day": 61,
+        "pop": 46,
+        "food": 2974,
+        "net": 42086,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 12,
+        "army": 0,
+        "morale": 102,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 144,
+        "visitors": 0,
+        "dev": {
+          "C02": 103004,
+          "N03": 1060,
+          "N06": 1070
+        },
+        "maxGrowth": 1.1449
+      },
+      {
+        "day": 91,
+        "pop": 50,
+        "food": 7648,
+        "net": 77226,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 12,
+        "army": 0,
+        "morale": 102,
+        "clay": 18,
+        "brick": 0,
+        "wall": 1,
+        "rep": 204,
+        "visitors": 2,
+        "dev": {
+          "C02": 101473,
+          "N03": 866,
+          "N06": 1144
+        },
+        "maxGrowth": 1.2021
+      },
+      {
+        "day": 121,
+        "pop": 61,
+        "food": 7986,
+        "net": 89924,
+        "tech": 6,
+        "homeTroops": 5,
+        "militia": 10,
+        "army": 4,
+        "morale": 102,
+        "clay": 32,
+        "brick": 0,
+        "wall": 1,
+        "rep": 258,
+        "visitors": 0,
+        "dev": {
+          "C02": 102487,
+          "N03": 899,
+          "N06": 1155
+        },
+        "maxGrowth": 1.21505
+      },
+      {
+        "day": 151,
+        "pop": 77,
+        "food": 9663,
+        "net": 109139,
+        "tech": 11,
+        "homeTroops": 12,
+        "militia": 10,
+        "army": 4,
+        "morale": 103,
+        "clay": 75,
+        "brick": 0,
+        "wall": 1,
+        "rep": 328,
+        "visitors": 0,
+        "dev": {
+          "C02": 102429,
+          "N03": 943,
+          "N06": 910
+        },
+        "maxGrowth": 1.25207
+      },
+      {
+        "day": 181,
+        "pop": 89,
+        "food": 15448,
+        "net": 122777,
+        "tech": 14,
+        "homeTroops": 20,
+        "militia": 7,
+        "army": 4,
+        "morale": 95,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 395,
+        "visitors": 1,
+        "dev": {
+          "C02": 107549,
+          "N03": 971,
+          "N06": 946
+        },
+        "maxGrowth": 1.28904
+      },
+      {
+        "day": 211,
+        "pop": 109,
+        "food": 21603,
+        "net": 133605,
+        "tech": 17,
+        "homeTroops": 33,
+        "militia": 2,
+        "army": 3,
+        "morale": 53,
+        "clay": 67,
+        "brick": 0,
+        "wall": 1,
+        "rep": 488,
+        "visitors": 0,
+        "dev": {
+          "C02": 110774,
+          "N03": 785,
+          "N06": 982
+        },
+        "maxGrowth": 1.3667
+      },
+      {
+        "day": 241,
+        "pop": 118,
+        "food": 25420,
+        "net": 163403,
+        "tech": 19,
+        "homeTroops": 34,
+        "militia": 2,
+        "army": 3,
+        "morale": 43,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 524,
+        "visitors": 3,
+        "dev": {
+          "C02": 115204,
+          "N03": 800,
+          "N06": 1020
+        },
+        "maxGrowth": 1.40768
+      },
+      {
+        "day": 271,
+        "pop": 143,
+        "food": 32992,
+        "net": 175595,
+        "tech": 20,
+        "homeTroops": 51,
+        "militia": 0,
+        "army": 3,
+        "morale": 7,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 544,
+        "visitors": 2,
+        "dev": {
+          "C02": 119812,
+          "N03": 824,
+          "N06": 1070
+        },
+        "maxGrowth": 1.44988
+      },
+      {
+        "day": 301,
+        "pop": 152,
+        "food": 37353,
+        "net": 172171,
+        "tech": 21,
+        "homeTroops": 57,
+        "militia": 0,
+        "army": 3,
+        "morale": 1,
+        "clay": 38,
+        "brick": 0,
+        "wall": 1,
+        "rep": 549,
+        "visitors": 4,
+        "dev": {
+          "C02": 123406,
+          "N03": 458,
+          "N06": 1101
+        },
+        "maxGrowth": 1.49334
+      },
+      {
+        "day": 331,
+        "pop": 164,
+        "food": 46658,
+        "net": 214788,
+        "tech": 24,
+        "homeTroops": 64,
+        "militia": 0,
+        "army": 3,
+        "morale": 3,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 572,
+        "visitors": 2,
+        "dev": {
+          "C02": 127108,
+          "N03": 471,
+          "N06": 1145
+        },
+        "maxGrowth": 1.568
+      },
+      {
+        "day": 361,
+        "pop": 177,
+        "food": 54221,
+        "net": 277496,
+        "tech": 24,
+        "homeTroops": 69,
+        "militia": 0,
+        "army": 3,
+        "morale": 1,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 577,
+        "visitors": 1,
+        "dev": {
+          "C02": 132192,
+          "N03": 484,
+          "N06": 1175
+        },
+        "maxGrowth": 1.63072
+      }
+    ],
+    "raids": [
+      {
+        "day": 107,
+        "arrival": 111,
+        "count": 6,
+        "playerMilitia": 12,
+        "playerRegular": 3,
+        "campPeople": 3,
+        "walls": 1,
+        "pop": 55,
+        "food": 7565
+      },
+      {
+        "day": 126,
+        "arrival": 130,
+        "count": 16,
+        "playerMilitia": 9,
+        "playerRegular": 7,
+        "campPeople": 12,
+        "walls": 1,
+        "pop": 63,
+        "food": 8175
+      },
+      {
+        "day": 145,
+        "arrival": 149,
+        "count": 8,
+        "playerMilitia": 8,
+        "playerRegular": 11,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 72,
+        "food": 9301
+      },
+      {
+        "day": 164,
+        "arrival": 168,
+        "count": 5,
+        "playerMilitia": 8,
+        "playerRegular": 15,
+        "campPeople": 20,
+        "walls": 1,
+        "pop": 80,
+        "food": 12777
+      },
+      {
+        "day": 183,
+        "arrival": 188,
+        "count": 15,
+        "playerMilitia": 8,
+        "playerRegular": 20,
+        "campPeople": 25,
+        "walls": 1,
+        "pop": 89,
+        "food": 15487
+      },
+      {
+        "day": 203,
+        "arrival": 208,
+        "count": 5,
+        "playerMilitia": 2,
+        "playerRegular": 33,
+        "campPeople": 37,
+        "walls": 1,
+        "pop": 109,
+        "food": 17343
+      },
+      {
+        "day": 223,
+        "arrival": 228,
+        "count": 16,
+        "playerMilitia": 2,
+        "playerRegular": 33,
+        "campPeople": 37,
+        "walls": 1,
+        "pop": 113,
+        "food": 22192
+      },
+      {
+        "day": 243,
+        "arrival": 248,
+        "count": 34,
+        "playerMilitia": 2,
+        "playerRegular": 34,
+        "campPeople": 38,
+        "walls": 1,
+        "pop": 118,
+        "food": 25953
+      },
+      {
+        "day": 263,
+        "arrival": 268,
+        "count": 16,
+        "playerMilitia": 0,
+        "playerRegular": 46,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 132,
+        "food": 31366
+      },
+      {
+        "day": 283,
+        "arrival": 288,
+        "count": 10,
+        "playerMilitia": 0,
+        "playerRegular": 51,
+        "campPeople": 55,
+        "walls": 1,
+        "pop": 143,
+        "food": 33356
+      },
+      {
+        "day": 303,
+        "arrival": 308,
+        "count": 46,
+        "playerMilitia": 0,
+        "playerRegular": 57,
+        "campPeople": 61,
+        "walls": 1,
+        "pop": 153,
+        "food": 37628
+      },
+      {
+        "day": 323,
+        "arrival": 328,
+        "count": 27,
+        "playerMilitia": 0,
+        "playerRegular": 61,
+        "campPeople": 65,
+        "walls": 1,
+        "pop": 159,
+        "food": 42052
+      },
+      {
+        "day": 343,
+        "arrival": 348,
+        "count": 6,
+        "playerMilitia": 0,
+        "playerRegular": 65,
+        "campPeople": 69,
+        "walls": 1,
+        "pop": 167,
+        "food": 48214
+      }
+    ],
+    "firstArrival": 5,
+    "visitors": 307,
+    "capPeak": 2340,
+    "maxCargo": 2103,
+    "errors": [],
+    "moraleReasons": {
+      "村落足糧": 214,
+      "三日安養": 69,
+      "季節民生需求": 0,
+      "戰勝": 74,
+      "商棧缺糧 0.0／草料不足 3.0": -341,
+      "軍營缺糧 50.0／草料不足 5.0": -6,
+      "軍營缺糧 51.4／草料不足 5.0": -32,
+      "軍營缺糧 1.0／草料不足 6.0": -2,
+      "軍營缺糧 51.4／草料不足 6.0": -8,
+      "軍營缺糧 59.8／草料不足 6.0": -2,
+      "軍營缺糧 66.8／草料不足 6.0": -2,
+      "軍營缺糧 69.6／草料不足 6.0": -2,
+      "軍營缺糧 72.4／草料不足 6.0": -12,
+      "軍營缺糧 76.6／草料不足 7.0": -14,
+      "軍營缺糧 80.8／草料不足 7.0": 0,
+      "軍營缺糧 82.2／草料不足 7.0": 0,
+      "軍營缺糧 85.0／草料不足 7.0": 0,
+      "軍營缺糧 79.0／草料不足 7.0": -2,
+      "軍營缺糧 81.8／草料不足 7.0": -4,
+      "軍營缺糧 83.2／草料不足 7.0": 0,
+      "軍營缺糧 87.8／草料不足 7.0": 0,
+      "軍營缺糧 90.6／草料不足 7.0": 0,
+      "軍營缺糧 90.6／草料不足 8.0": 0,
+      "軍營缺糧 101.8／草料不足 8.0": -3,
+      "軍營缺糧 94.8／草料不足 8.0": -4,
+      "冬寒薪柴短缺": 0,
+      "軍營缺糧 0.0／草料不足 3.8": 0,
+      "軍營缺糧 44.8／草料不足 8.0": 0,
+      "軍營缺糧 82.5／草料不足 8.0": -2
+    },
+    "reportTotals": {},
+    "actions": {
+      "招募流民": 89,
+      "調撥 軍營 rice": 48,
+      "調撥 軍營 cash": 22,
+      "調撥 軍營 sword_t1": 30,
+      "調撥 軍營 shield_t1": 32,
+      "調撥 軍營 cloth_armor": 43,
+      "正規軍整編 shield_infantry": 51,
+      "村口交易": 157,
+      "營造 house": 17,
+      "營造 weapon_workshop": 1,
+      "招募武將": 1,
+      "營造 reclaim_field": 12,
+      "調撥 村落 cash": 9,
+      "國戰捐款": 2,
+      "營造 granary": 8,
+      "調撥 軍營 cattle": 8,
+      "營造 academy": 2,
+      "收割改種": 32,
+      "科技 mil_t1": 1,
+      "科技 craft_t1": 1,
+      "調撥 軍營 spear_t1": 5,
+      "調撥 軍營 bow_t1": 7,
+      "科技 agri_t1": 1,
+      "造攻城器 ladder": 5,
+      "造攻城器 ram": 4,
+      "科技 trade_t1": 1,
+      "正規軍整編 spearman": 24,
+      "正規軍整編 archer": 21,
+      "建立軍隊": 1,
+      "科技 archer_t1": 1,
+      "科技 spearman_t1": 1,
+      "科技 mil_t2": 1,
+      "科技 craft_t2": 1,
+      "科技 agri_t2": 1,
+      "科技 trade_t2": 2,
+      "營造 trading_post": 1,
+      "科技 archer_t2": 2,
+      "科技 spearman_t2": 2,
+      "科技 mil_t3": 2,
+      "營造 textile_workshop": 1,
+      "科技 craft_t3": 2,
+      "調撥 商棧 cash": 61,
+      "調撥 商棧 cattle": 1,
+      "調撥 商棧 iron_ore": 39,
+      "調撥 商棧 coal": 39,
+      "調撥 商棧 fur": 44,
+      "調撥 村落 iron_ore": 49,
+      "調撥 村落 coal": 38,
+      "調撥 村落 fur": 41,
+      "科技 agri_t3": 2,
+      "科技 trade_t3": 2,
+      "營造 smelting_workshop": 1,
+      "科技 archer_t3": 2,
+      "調撥 商棧 wood": 2,
+      "調撥 村落 wood": 2,
+      "營造 food_workshop": 1,
+      "科技 spearman_t3": 2,
+      "調撥 商棧 stone": 18,
+      "科技 mil_t4": 2,
+      "調撥 商棧 hemp": 1,
+      "調撥 村落 stone": 14,
+      "調撥 村落 hemp": 1,
+      "科技 craft_t4": 2,
+      "營造 camp": 1,
+      "科技 agri_t4": 2,
+      "科技 trade_t4": 2,
+      "科技 archer_t4": 1,
+      "科技 spearman_t4": 2,
+      "調撥 商棧 spear_t1": 2,
+      "調撥 村落 spear_t1": 2,
+      "調撥 商棧 clay": 2,
+      "調撥 村落 clay": 2
+    },
+    "rejections": [
+      {
+        "day": 1,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 1,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 2,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 2,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 2,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 3,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 3,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 3,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 4,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 4,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 4,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 5,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 5,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 5,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 6,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      }
+    ],
+    "townGrowth": [
+      {
+        "id": "C01",
+        "name": "平陽書坊",
+        "initial": 20000,
+        "final": 25576
+      },
+      {
+        "id": "C02",
+        "name": "洛陽皇城",
+        "initial": 100000,
+        "final": 132192
+      },
+      {
+        "id": "C03",
+        "name": "長安西市",
+        "initial": 50000,
+        "final": 70172
+      },
+      {
+        "id": "C04",
+        "name": "汴河糧津",
+        "initial": 50000,
+        "final": 69379
+      },
+      {
+        "id": "C05",
+        "name": "邯鄲鐵冶",
+        "initial": 20000,
+        "final": 28001
+      },
+      {
+        "id": "C06",
+        "name": "晉陽酒坊",
+        "initial": 50000,
+        "final": 61010
+      },
+      {
+        "id": "C07",
+        "name": "襄陽漢津",
+        "initial": 50000,
+        "final": 70707
+      },
+      {
+        "id": "C08",
+        "name": "開封鹽埠",
+        "initial": 20000,
+        "final": 28012
+      },
+      {
+        "id": "C09",
+        "name": "濟南絲市",
+        "initial": 20000,
+        "final": 26964
+      },
+      {
+        "id": "C10",
+        "name": "成都錦官城",
+        "initial": 100000,
+        "final": 83296
+      },
+      {
+        "id": "N01",
+        "name": "塞北礦鎮",
+        "initial": 20000,
+        "final": 12631
+      },
+      {
+        "id": "N02",
+        "name": "朔方軍堡",
+        "initial": 20000,
+        "final": 12320
+      },
+      {
+        "id": "N03",
+        "name": "漠北牧營",
+        "initial": 1000,
+        "final": 484
+      },
+      {
+        "id": "N04",
+        "name": "雲中馬市",
+        "initial": 20000,
+        "final": 16225
+      },
+      {
+        "id": "N05",
+        "name": "鐵嶺林場",
+        "initial": 50000,
+        "final": 57368
+      },
+      {
+        "id": "N06",
+        "name": "黑水獵營",
+        "initial": 1000,
+        "final": 1175
+      },
+      {
+        "id": "S03",
+        "name": "姑蘇織坊",
+        "initial": 50000,
+        "final": 76149
+      },
+      {
+        "id": "S04",
+        "name": "景德瓷鎮",
+        "initial": 20000,
+        "final": 29617
+      },
+      {
+        "id": "S05",
+        "name": "建州茶市",
+        "initial": 20000,
+        "final": 31984
+      },
+      {
+        "id": "S01",
+        "name": "江南桑里",
+        "initial": 5000,
+        "final": 7992
+      },
+      {
+        "id": "S06",
+        "name": "泉州瓷港",
+        "initial": 50000,
+        "final": 81536
+      },
+      {
+        "id": "S07",
+        "name": "廣州糖埠",
+        "initial": 100000,
+        "final": 128494
+      },
+      {
+        "id": "S08",
+        "name": "瓊州香埠",
+        "initial": 20000,
+        "final": 26709
+      },
+      {
+        "id": "W02",
+        "name": "敦煌畫坊",
+        "initial": 50000,
+        "final": 60515
+      },
+      {
+        "id": "W07",
+        "name": "樓蘭鹽驛",
+        "initial": 5000,
+        "final": 5725
+      },
+      {
+        "id": "W03",
+        "name": "于闐玉市",
+        "initial": 50000,
+        "final": 60535
+      },
+      {
+        "id": "W06",
+        "name": "天竺香市",
+        "initial": 20000,
+        "final": 26773
+      },
+      {
+        "id": "W04",
+        "name": "撒馬爾罕",
+        "initial": 100000,
+        "final": 92782
+      },
+      {
+        "id": "W05",
+        "name": "波斯銀山",
+        "initial": 20000,
+        "final": 23310
+      },
+      {
+        "id": "A01",
+        "name": "漢中茶關",
+        "initial": 20000,
+        "final": 17936
+      },
+      {
+        "id": "A02",
+        "name": "劍閣木寨",
+        "initial": 5000,
+        "final": 4279
+      },
+      {
+        "id": "A03",
+        "name": "渝州鹽埠",
+        "initial": 50000,
+        "final": 39250
+      },
+      {
+        "id": "A04",
+        "name": "和林王庭",
+        "initial": 100000,
+        "final": 61742
+      },
+      {
+        "id": "A05",
+        "name": "陰山牧場",
+        "initial": 5000,
+        "final": 3169
+      },
+      {
+        "id": "A06",
+        "name": "遼陽琥珀市",
+        "initial": 100000,
+        "final": 119247
+      },
+      {
+        "id": "A07",
+        "name": "松花江鹿場",
+        "initial": 20000,
+        "final": 23291
+      },
+      {
+        "id": "A08",
+        "name": "金陵雲錦城",
+        "initial": 100000,
+        "final": 161582
+      },
+      {
+        "id": "A09",
+        "name": "桂林藥市",
+        "initial": 20000,
+        "final": 25200
+      },
+      {
+        "id": "A10",
+        "name": "邕州珠市",
+        "initial": 20000,
+        "final": 21730
+      },
+      {
+        "id": "A11",
+        "name": "龜茲樂坊",
+        "initial": 100000,
+        "final": 119970
+      },
+      {
+        "id": "A12",
+        "name": "喀什果市",
+        "initial": 20000,
+        "final": 24142
+      },
+      {
+        "id": "A13",
+        "name": "德里金坊",
+        "initial": 100000,
+        "final": 126494
+      },
+      {
+        "id": "A14",
+        "name": "恆河錦市",
+        "initial": 50000,
+        "final": 69518
+      },
+      {
+        "id": "A15",
+        "name": "孟加拉棉港",
+        "initial": 50000,
+        "final": 66931
+      },
+      {
+        "id": "A16",
+        "name": "古吉拉特染坊",
+        "initial": 20000,
+        "final": 23620
+      },
+      {
+        "id": "A17",
+        "name": "德干鋼城",
+        "initial": 20000,
+        "final": 27607
+      },
+      {
+        "id": "A18",
+        "name": "布哈拉銀坊",
+        "initial": 50000,
+        "final": 47935
+      },
+      {
+        "id": "A19",
+        "name": "花剌子模棉市",
+        "initial": 20000,
+        "final": 20219
+      },
+      {
+        "id": "A20",
+        "name": "費爾干納馬場",
+        "initial": 20000,
+        "final": 16807
+      },
+      {
+        "id": "A21",
+        "name": "伊斯法罕",
+        "initial": 100000,
+        "final": 107344
+      },
+      {
+        "id": "A22",
+        "name": "泰西封琉璃坊",
+        "initial": 50000,
+        "final": 56223
+      },
+      {
+        "id": "A23",
+        "name": "設拉子酒鄉",
+        "initial": 20000,
+        "final": 22204
+      },
+      {
+        "id": "A24",
+        "name": "大不里士毛市",
+        "initial": 20000,
+        "final": 23536
+      },
+      {
+        "id": "A25",
+        "name": "波斯灣珠港",
+        "initial": 20000,
+        "final": 21841
+      },
+      {
+        "id": "A26",
+        "name": "邏些王城",
+        "initial": 100000,
+        "final": 114392
+      },
+      {
+        "id": "A27",
+        "name": "西寧鹽馬市",
+        "initial": 50000,
+        "final": 62707
+      },
+      {
+        "id": "A28",
+        "name": "日喀則牧場",
+        "initial": 20000,
+        "final": 19176
+      },
+      {
+        "id": "A29",
+        "name": "昌都藥驛",
+        "initial": 5000,
+        "final": 4705
+      },
+      {
+        "id": "A30",
+        "name": "太和染坊",
+        "initial": 100000,
+        "final": 97560
+      },
+      {
+        "id": "A31",
+        "name": "拓東銅市",
+        "initial": 50000,
+        "final": 49282
+      },
+      {
+        "id": "A32",
+        "name": "永昌玉關",
+        "initial": 20000,
+        "final": 18803
+      },
+      {
+        "id": "A33",
+        "name": "石城煤鎮",
+        "initial": 5000,
+        "final": 4007
+      }
+    ]
+  },
+  {
+    "profile": "內政型",
+    "seed": 431,
+    "initial": {
+      "C01": {
+        "name": "平陽書坊",
+        "dev": 20000
+      },
+      "C02": {
+        "name": "洛陽皇城",
+        "dev": 100000
+      },
+      "C03": {
+        "name": "長安西市",
+        "dev": 50000
+      },
+      "C04": {
+        "name": "汴河糧津",
+        "dev": 50000
+      },
+      "C05": {
+        "name": "邯鄲鐵冶",
+        "dev": 20000
+      },
+      "C06": {
+        "name": "晉陽酒坊",
+        "dev": 50000
+      },
+      "C07": {
+        "name": "襄陽漢津",
+        "dev": 50000
+      },
+      "C08": {
+        "name": "開封鹽埠",
+        "dev": 20000
+      },
+      "C09": {
+        "name": "濟南絲市",
+        "dev": 20000
+      },
+      "C10": {
+        "name": "成都錦官城",
+        "dev": 100000
+      },
+      "N01": {
+        "name": "塞北礦鎮",
+        "dev": 20000
+      },
+      "N02": {
+        "name": "朔方軍堡",
+        "dev": 20000
+      },
+      "N03": {
+        "name": "漠北牧營",
+        "dev": 1000
+      },
+      "N04": {
+        "name": "雲中馬市",
+        "dev": 20000
+      },
+      "N05": {
+        "name": "鐵嶺林場",
+        "dev": 50000
+      },
+      "N06": {
+        "name": "黑水獵營",
+        "dev": 1000
+      },
+      "S03": {
+        "name": "姑蘇織坊",
+        "dev": 50000
+      },
+      "S04": {
+        "name": "景德瓷鎮",
+        "dev": 20000
+      },
+      "S05": {
+        "name": "建州茶市",
+        "dev": 20000
+      },
+      "S01": {
+        "name": "江南桑里",
+        "dev": 5000
+      },
+      "S06": {
+        "name": "泉州瓷港",
+        "dev": 50000
+      },
+      "S07": {
+        "name": "廣州糖埠",
+        "dev": 100000
+      },
+      "S08": {
+        "name": "瓊州香埠",
+        "dev": 20000
+      },
+      "W02": {
+        "name": "敦煌畫坊",
+        "dev": 50000
+      },
+      "W07": {
+        "name": "樓蘭鹽驛",
+        "dev": 5000
+      },
+      "W03": {
+        "name": "于闐玉市",
+        "dev": 50000
+      },
+      "W06": {
+        "name": "天竺香市",
+        "dev": 20000
+      },
+      "W04": {
+        "name": "撒馬爾罕",
+        "dev": 100000
+      },
+      "W05": {
+        "name": "波斯銀山",
+        "dev": 20000
+      },
+      "A01": {
+        "name": "漢中茶關",
+        "dev": 20000
+      },
+      "A02": {
+        "name": "劍閣木寨",
+        "dev": 5000
+      },
+      "A03": {
+        "name": "渝州鹽埠",
+        "dev": 50000
+      },
+      "A04": {
+        "name": "和林王庭",
+        "dev": 100000
+      },
+      "A05": {
+        "name": "陰山牧場",
+        "dev": 5000
+      },
+      "A06": {
+        "name": "遼陽琥珀市",
+        "dev": 100000
+      },
+      "A07": {
+        "name": "松花江鹿場",
+        "dev": 20000
+      },
+      "A08": {
+        "name": "金陵雲錦城",
+        "dev": 100000
+      },
+      "A09": {
+        "name": "桂林藥市",
+        "dev": 20000
+      },
+      "A10": {
+        "name": "邕州珠市",
+        "dev": 20000
+      },
+      "A11": {
+        "name": "龜茲樂坊",
+        "dev": 100000
+      },
+      "A12": {
+        "name": "喀什果市",
+        "dev": 20000
+      },
+      "A13": {
+        "name": "德里金坊",
+        "dev": 100000
+      },
+      "A14": {
+        "name": "恆河錦市",
+        "dev": 50000
+      },
+      "A15": {
+        "name": "孟加拉棉港",
+        "dev": 50000
+      },
+      "A16": {
+        "name": "古吉拉特染坊",
+        "dev": 20000
+      },
+      "A17": {
+        "name": "德干鋼城",
+        "dev": 20000
+      },
+      "A18": {
+        "name": "布哈拉銀坊",
+        "dev": 50000
+      },
+      "A19": {
+        "name": "花剌子模棉市",
+        "dev": 20000
+      },
+      "A20": {
+        "name": "費爾干納馬場",
+        "dev": 20000
+      },
+      "A21": {
+        "name": "伊斯法罕",
+        "dev": 100000
+      },
+      "A22": {
+        "name": "泰西封琉璃坊",
+        "dev": 50000
+      },
+      "A23": {
+        "name": "設拉子酒鄉",
+        "dev": 20000
+      },
+      "A24": {
+        "name": "大不里士毛市",
+        "dev": 20000
+      },
+      "A25": {
+        "name": "波斯灣珠港",
+        "dev": 20000
+      },
+      "A26": {
+        "name": "邏些王城",
+        "dev": 100000
+      },
+      "A27": {
+        "name": "西寧鹽馬市",
+        "dev": 50000
+      },
+      "A28": {
+        "name": "日喀則牧場",
+        "dev": 20000
+      },
+      "A29": {
+        "name": "昌都藥驛",
+        "dev": 5000
+      },
+      "A30": {
+        "name": "太和染坊",
+        "dev": 100000
+      },
+      "A31": {
+        "name": "拓東銅市",
+        "dev": 50000
+      },
+      "A32": {
+        "name": "永昌玉關",
+        "dev": 20000
+      },
+      "A33": {
+        "name": "石城煤鎮",
+        "dev": 5000
+      }
+    },
+    "rows": [
+      {
+        "day": 1,
+        "pop": 19,
+        "food": 540,
+        "net": 3100,
+        "tech": 0,
+        "homeTroops": 0,
+        "militia": 2,
+        "army": 0,
+        "morale": 80,
+        "clay": 0,
+        "brick": 0,
+        "wall": 1,
+        "rep": 50,
+        "visitors": 0,
+        "dev": {
+          "C02": 100000,
+          "N03": 1000,
+          "N06": 1000
+        },
+        "maxGrowth": 1
+      },
+      {
+        "day": 31,
+        "pop": 42,
+        "food": 3606,
+        "net": 19888,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 7,
+        "army": 0,
+        "morale": 101,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 106,
+        "visitors": 0,
+        "dev": {
+          "C02": 105000,
+          "N03": 1040,
+          "N06": 1030
+        },
+        "maxGrowth": 1.07
+      },
+      {
+        "day": 61,
+        "pop": 51,
+        "food": 4750,
+        "net": 44705,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 5,
+        "army": 4,
+        "morale": 101,
+        "clay": 26,
+        "brick": 0,
+        "wall": 1,
+        "rep": 170,
+        "visitors": 0,
+        "dev": {
+          "C02": 110250,
+          "N03": 1070,
+          "N06": 1101
+        },
+        "maxGrowth": 1.1235
+      },
+      {
+        "day": 91,
+        "pop": 62,
+        "food": 8239,
+        "net": 67367,
+        "tech": 2,
+        "homeTroops": 0,
+        "militia": 0,
+        "army": 13,
+        "morale": 83,
+        "clay": 16,
+        "brick": 0,
+        "wall": 1,
+        "rep": 190,
+        "visitors": 1,
+        "dev": {
+          "C02": 115762,
+          "N03": 1112,
+          "N06": 1123
+        },
+        "maxGrowth": 1.15762
+      },
+      {
+        "day": 121,
+        "pop": 77,
+        "food": 8192,
+        "net": 73887,
+        "tech": 8,
+        "homeTroops": 11,
+        "militia": 0,
+        "army": 6,
+        "morale": 102,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 245,
+        "visitors": 0,
+        "dev": {
+          "C02": 118485,
+          "N03": 1167,
+          "N06": 878
+        },
+        "maxGrowth": 1.21495
+      },
+      {
+        "day": 151,
+        "pop": 83,
+        "food": 11702,
+        "net": 102563,
+        "tech": 12,
+        "homeTroops": 1,
+        "militia": 0,
+        "army": 17,
+        "morale": 103,
+        "clay": 100,
+        "brick": 0,
+        "wall": 1,
+        "rep": 305,
+        "visitors": 1,
+        "dev": {
+          "C02": 124408,
+          "N03": 1202,
+          "N06": 912
+        },
+        "maxGrowth": 1.2756
+      },
+      {
+        "day": 181,
+        "pop": 116,
+        "food": 17086,
+        "net": 123085,
+        "tech": 14,
+        "homeTroops": 0,
+        "militia": 0,
+        "army": 24,
+        "morale": 95,
+        "clay": 86,
+        "brick": 0,
+        "wall": 1,
+        "rep": 427,
+        "visitors": 2,
+        "dev": {
+          "C02": 133116,
+          "N03": 677,
+          "N06": 948
+        },
+        "maxGrowth": 1.33935
+      },
+      {
+        "day": 211,
+        "pop": 126,
+        "food": 29579,
+        "net": 158895,
+        "tech": 16,
+        "homeTroops": 2,
+        "militia": 0,
+        "army": 24,
+        "morale": 93,
+        "clay": 46,
+        "brick": 0,
+        "wall": 1,
+        "rep": 487,
+        "visitors": 0,
+        "dev": {
+          "C02": 138948,
+          "N03": 703,
+          "N06": 984
+        },
+        "maxGrowth": 1.41945
+      },
+      {
+        "day": 241,
+        "pop": 134,
+        "food": 36440,
+        "net": 176580,
+        "tech": 18,
+        "homeTroops": 2,
+        "militia": 4,
+        "army": 24,
+        "morale": 103,
+        "clay": 36,
+        "brick": 0,
+        "wall": 1,
+        "rep": 541,
+        "visitors": 1,
+        "dev": {
+          "C02": 145894,
+          "N03": 724,
+          "N06": 1020
+        },
+        "maxGrowth": 1.45894
+      },
+      {
+        "day": 271,
+        "pop": 154,
+        "food": 46247,
+        "net": 227287,
+        "tech": 19,
+        "homeTroops": 4,
+        "militia": 8,
+        "army": 22,
+        "morale": 95,
+        "clay": 38,
+        "brick": 0,
+        "wall": 1,
+        "rep": 601,
+        "visitors": 2,
+        "dev": {
+          "C02": 150269,
+          "N03": 752,
+          "N06": 1050
+        },
+        "maxGrowth": 1.50269
+      },
+      {
+        "day": 301,
+        "pop": 170,
+        "food": 57944,
+        "net": 286027,
+        "tech": 20,
+        "homeTroops": 4,
+        "militia": 11,
+        "army": 22,
+        "morale": 83,
+        "clay": 43,
+        "brick": 0,
+        "wall": 1,
+        "rep": 642,
+        "visitors": 1,
+        "dev": {
+          "C02": 154776,
+          "N03": 767,
+          "N06": 1081
+        },
+        "maxGrowth": 1.54776
+      },
+      {
+        "day": 331,
+        "pop": 186,
+        "food": 70824,
+        "net": 356191,
+        "tech": 22,
+        "homeTroops": 4,
+        "militia": 11,
+        "army": 22,
+        "morale": 79,
+        "clay": 45,
+        "brick": 0,
+        "wall": 1,
+        "rep": 692,
+        "visitors": 1,
+        "dev": {
+          "C02": 156323,
+          "N03": 782,
+          "N06": 1112
+        },
+        "maxGrowth": 1.59825
+      },
+      {
+        "day": 361,
+        "pop": 198,
+        "food": 76063,
+        "net": 403487,
+        "tech": 24,
+        "homeTroops": 4,
+        "militia": 13,
+        "army": 22,
+        "morale": 27,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 707,
+        "visitors": 0,
+        "dev": {
+          "C02": 156604,
+          "N03": 623,
+          "N06": 1156
+        },
+        "maxGrowth": 1.6302
+      }
+    ],
+    "raids": [
+      {
+        "day": 107,
+        "arrival": 111,
+        "count": 10,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 68,
+        "food": 8406
+      },
+      {
+        "day": 126,
+        "arrival": 130,
+        "count": 9,
+        "playerMilitia": 0,
+        "playerRegular": 11,
+        "campPeople": 21,
+        "walls": 1,
+        "pop": 77,
+        "food": 8144
+      },
+      {
+        "day": 145,
+        "arrival": 149,
+        "count": 15,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 19,
+        "walls": 1,
+        "pop": 78,
+        "food": 11481
+      },
+      {
+        "day": 164,
+        "arrival": 168,
+        "count": 12,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 113,
+        "food": 13466
+      },
+      {
+        "day": 183,
+        "arrival": 187,
+        "count": 6,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 48,
+        "walls": 1,
+        "pop": 115,
+        "food": 18057
+      },
+      {
+        "day": 202,
+        "arrival": 206,
+        "count": 6,
+        "playerMilitia": 0,
+        "playerRegular": 2,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 126,
+        "food": 25206
+      },
+      {
+        "day": 221,
+        "arrival": 226,
+        "count": 12,
+        "playerMilitia": 0,
+        "playerRegular": 2,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 130,
+        "food": 30920
+      },
+      {
+        "day": 241,
+        "arrival": 246,
+        "count": 40,
+        "playerMilitia": 4,
+        "playerRegular": 2,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 134,
+        "food": 36440
+      },
+      {
+        "day": 261,
+        "arrival": 266,
+        "count": 9,
+        "playerMilitia": 7,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 146,
+        "food": 41592
+      },
+      {
+        "day": 281,
+        "arrival": 286,
+        "count": 16,
+        "playerMilitia": 9,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 158,
+        "food": 50255
+      },
+      {
+        "day": 301,
+        "arrival": 306,
+        "count": 29,
+        "playerMilitia": 11,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 170,
+        "food": 57944
+      },
+      {
+        "day": 321,
+        "arrival": 326,
+        "count": 6,
+        "playerMilitia": 11,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 181,
+        "food": 65158
+      },
+      {
+        "day": 341,
+        "arrival": 346,
+        "count": 26,
+        "playerMilitia": 11,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 190,
+        "food": 72272
+      },
+      {
+        "day": 361,
+        "arrival": 366,
+        "count": 21,
+        "playerMilitia": 13,
+        "playerRegular": 4,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 198,
+        "food": 76063
+      }
+    ],
+    "firstArrival": 5,
+    "visitors": 300,
+    "capPeak": 2340,
+    "maxCargo": 2103,
+    "errors": [],
+    "moraleReasons": {
+      "村落足糧": 260,
+      "三日安養": 83,
+      "季節民生需求": 0,
+      "軍營缺糧 2.4／草料不足 1.0": -2,
+      "軍營缺糧 9.4／草料不足 0.0": -2,
+      "軍營缺糧 10.8／草料不足 0.0": -2,
+      "軍營缺糧 10.8／草料不足 1.0": -8,
+      "軍營缺糧 12.2／草料不足 1.0": -6,
+      "軍營缺糧 12.2／草料不足 2.0": -2,
+      "軍營缺糧 13.6／草料不足 2.0": -8,
+      "軍營缺糧 15.0／草料不足 2.0": -8,
+      "軍營缺糧 16.4／草料不足 2.0": -2,
+      "軍營缺糧 16.4／草料不足 3.0": -6,
+      "軍營缺糧 17.8／草料不足 3.0": -10,
+      "軍營缺糧 19.2／草料不足 3.0": -4,
+      "戰勝": 70,
+      "軍營缺糧 36.5／草料不足 0.0": -2,
+      "軍營缺糧 43.4／草料不足 0.0": -2,
+      "軍營缺糧 49.8／草料不足 0.0": -2,
+      "軍營缺糧 58.2／草料不足 0.0": -2,
+      "軍營缺糧 60.0／草料不足 0.0": -10,
+      "軍營缺糧 57.6／草料不足 0.0": -14,
+      "軍營缺糧 57.6／草料不足 4.0": -36,
+      "軍營缺糧 59.0／草料不足 4.0": -2,
+      "軍營缺糧 60.4／草料不足 4.0": -32,
+      "冬寒薪柴短缺": -62,
+      "商棧缺糧 0.0／草料不足 2.0": -64,
+      "商棧缺糧 0.0／草料不足 3.0": -178
+    },
+    "reportTotals": {},
+    "actions": {
+      "招募流民": 95,
+      "調撥 軍營 rice": 60,
+      "調撥 軍營 cash": 17,
+      "調撥 軍營 sword_t1": 21,
+      "調撥 軍營 shield_t1": 24,
+      "調撥 軍營 cloth_armor": 19,
+      "正規軍整編 shield_infantry": 31,
+      "村口交易": 155,
+      "營造 weapon_workshop": 1,
+      "調撥 軍營 cattle": 11,
+      "招募武將": 1,
+      "營造 house": 28,
+      "營造 granary": 11,
+      "調撥 村落 cash": 45,
+      "營造 reclaim_field": 20,
+      "建立軍隊": 1,
+      "營造 academy": 2,
+      "軍隊撥補": 59,
+      "國戰捐款": 3,
+      "科技 trade_t1": 1,
+      "科技 agri_t1": 1,
+      "科技 craft_t1": 1,
+      "收割改種": 40,
+      "科技 mil_t1": 1,
+      "科技 archer_t1": 1,
+      "科技 spearman_t1": 1,
+      "科技 trade_t2": 2,
+      "調撥 軍營 spear_t1": 5,
+      "調撥 軍營 bow_t1": 5,
+      "正規軍整編 spearman": 10,
+      "正規軍整編 archer": 3,
+      "科技 agri_t2": 2,
+      "軍事委託": 3,
+      "科技 craft_t2": 2,
+      "營造 textile_workshop": 1,
+      "科技 mil_t2": 2,
+      "科技 archer_t2": 2,
+      "科技 spearman_t2": 2,
+      "科技 trade_t3": 2,
+      "營造 trading_post": 2,
+      "科技 agri_t3": 2,
+      "營造 smelting_workshop": 1,
+      "科技 craft_t3": 2,
+      "調撥 商棧 cash": 180,
+      "調撥 商棧 iron_ore": 118,
+      "調撥 村落 iron_ore": 128,
+      "營造 food_workshop": 1,
+      "調撥 商棧 coal": 105,
+      "調撥 商棧 fur": 115,
+      "調撥 村落 coal": 112,
+      "調撥 村落 fur": 111,
+      "科技 mil_t3": 2,
+      "科技 archer_t3": 2,
+      "科技 spearman_t3": 2,
+      "科技 trade_t4": 2,
+      "調撥 商棧 cattle": 2,
+      "科技 agri_t4": 2,
+      "調撥 商棧 stone": 33,
+      "調撥 村落 stone": 33,
+      "科技 craft_t4": 2,
+      "科技 mil_t4": 2,
+      "調撥 商棧 clay": 2,
+      "調撥 村落 clay": 2,
+      "科技 archer_t4": 2,
+      "科技 spearman_t4": 2
+    },
+    "rejections": [
+      {
+        "day": 1,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 1,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 2,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 2,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 2,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 3,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 3,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 3,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 4,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 4,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 4,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 5,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 5,
+        "action": "正規軍整編",
+        "reason": "缺裝備、鄉勇或軍營容量"
+      },
+      {
+        "day": 5,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 6,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      }
+    ],
+    "townGrowth": [
+      {
+        "id": "C01",
+        "name": "平陽書坊",
+        "initial": 20000,
+        "final": 25870
+      },
+      {
+        "id": "C02",
+        "name": "洛陽皇城",
+        "initial": 100000,
+        "final": 156604
+      },
+      {
+        "id": "C03",
+        "name": "長安西市",
+        "initial": 50000,
+        "final": 72599
+      },
+      {
+        "id": "C04",
+        "name": "汴河糧津",
+        "initial": 50000,
+        "final": 69698
+      },
+      {
+        "id": "C05",
+        "name": "邯鄲鐵冶",
+        "initial": 20000,
+        "final": 27203
+      },
+      {
+        "id": "C06",
+        "name": "晉陽酒坊",
+        "initial": 50000,
+        "final": 66211
+      },
+      {
+        "id": "C07",
+        "name": "襄陽漢津",
+        "initial": 50000,
+        "final": 74688
+      },
+      {
+        "id": "C08",
+        "name": "開封鹽埠",
+        "initial": 20000,
+        "final": 28954
+      },
+      {
+        "id": "C09",
+        "name": "濟南絲市",
+        "initial": 20000,
+        "final": 29628
+      },
+      {
+        "id": "C10",
+        "name": "成都錦官城",
+        "initial": 100000,
+        "final": 148399
+      },
+      {
+        "id": "N01",
+        "name": "塞北礦鎮",
+        "initial": 20000,
+        "final": 17432
+      },
+      {
+        "id": "N02",
+        "name": "朔方軍堡",
+        "initial": 20000,
+        "final": 16711
+      },
+      {
+        "id": "N03",
+        "name": "漠北牧營",
+        "initial": 1000,
+        "final": 623
+      },
+      {
+        "id": "N04",
+        "name": "雲中馬市",
+        "initial": 20000,
+        "final": 12346
+      },
+      {
+        "id": "N05",
+        "name": "鐵嶺林場",
+        "initial": 50000,
+        "final": 57699
+      },
+      {
+        "id": "N06",
+        "name": "黑水獵營",
+        "initial": 1000,
+        "final": 1156
+      },
+      {
+        "id": "S03",
+        "name": "姑蘇織坊",
+        "initial": 50000,
+        "final": 77735
+      },
+      {
+        "id": "S04",
+        "name": "景德瓷鎮",
+        "initial": 20000,
+        "final": 30189
+      },
+      {
+        "id": "S05",
+        "name": "建州茶市",
+        "initial": 20000,
+        "final": 31983
+      },
+      {
+        "id": "S01",
+        "name": "江南桑里",
+        "initial": 5000,
+        "final": 7613
+      },
+      {
+        "id": "S06",
+        "name": "泉州瓷港",
+        "initial": 50000,
+        "final": 77681
+      },
+      {
+        "id": "S07",
+        "name": "廣州糖埠",
+        "initial": 100000,
+        "final": 118806
+      },
+      {
+        "id": "S08",
+        "name": "瓊州香埠",
+        "initial": 20000,
+        "final": 24375
+      },
+      {
+        "id": "W02",
+        "name": "敦煌畫坊",
+        "initial": 50000,
+        "final": 41627
+      },
+      {
+        "id": "W07",
+        "name": "樓蘭鹽驛",
+        "initial": 5000,
+        "final": 4447
+      },
+      {
+        "id": "W03",
+        "name": "于闐玉市",
+        "initial": 50000,
+        "final": 52033
+      },
+      {
+        "id": "W06",
+        "name": "天竺香市",
+        "initial": 20000,
+        "final": 24745
+      },
+      {
+        "id": "W04",
+        "name": "撒馬爾罕",
+        "initial": 100000,
+        "final": 149567
+      },
+      {
+        "id": "W05",
+        "name": "波斯銀山",
+        "initial": 20000,
+        "final": 21354
+      },
+      {
+        "id": "A01",
+        "name": "漢中茶關",
+        "initial": 20000,
+        "final": 28980
+      },
+      {
+        "id": "A02",
+        "name": "劍閣木寨",
+        "initial": 5000,
+        "final": 7092
+      },
+      {
+        "id": "A03",
+        "name": "渝州鹽埠",
+        "initial": 50000,
+        "final": 71667
+      },
+      {
+        "id": "A04",
+        "name": "和林王庭",
+        "initial": 100000,
+        "final": 90508
+      },
+      {
+        "id": "A05",
+        "name": "陰山牧場",
+        "initial": 5000,
+        "final": 4390
+      },
+      {
+        "id": "A06",
+        "name": "遼陽琥珀市",
+        "initial": 100000,
+        "final": 125030
+      },
+      {
+        "id": "A07",
+        "name": "松花江鹿場",
+        "initial": 20000,
+        "final": 23610
+      },
+      {
+        "id": "A08",
+        "name": "金陵雲錦城",
+        "initial": 100000,
+        "final": 159992
+      },
+      {
+        "id": "A09",
+        "name": "桂林藥市",
+        "initial": 20000,
+        "final": 25163
+      },
+      {
+        "id": "A10",
+        "name": "邕州珠市",
+        "initial": 20000,
+        "final": 25484
+      },
+      {
+        "id": "A11",
+        "name": "龜茲樂坊",
+        "initial": 100000,
+        "final": 93169
+      },
+      {
+        "id": "A12",
+        "name": "喀什果市",
+        "initial": 20000,
+        "final": 21251
+      },
+      {
+        "id": "A13",
+        "name": "德里金坊",
+        "initial": 100000,
+        "final": 117693
+      },
+      {
+        "id": "A14",
+        "name": "恆河錦市",
+        "initial": 50000,
+        "final": 47539
+      },
+      {
+        "id": "A15",
+        "name": "孟加拉棉港",
+        "initial": 50000,
+        "final": 53924
+      },
+      {
+        "id": "A16",
+        "name": "古吉拉特染坊",
+        "initial": 20000,
+        "final": 21624
+      },
+      {
+        "id": "A17",
+        "name": "德干鋼城",
+        "initial": 20000,
+        "final": 24679
+      },
+      {
+        "id": "A18",
+        "name": "布哈拉銀坊",
+        "initial": 50000,
+        "final": 76968
+      },
+      {
+        "id": "A19",
+        "name": "花剌子模棉市",
+        "initial": 20000,
+        "final": 31980
+      },
+      {
+        "id": "A20",
+        "name": "費爾干納馬場",
+        "initial": 20000,
+        "final": 32604
+      },
+      {
+        "id": "A21",
+        "name": "伊斯法罕",
+        "initial": 100000,
+        "final": 113972
+      },
+      {
+        "id": "A22",
+        "name": "泰西封琉璃坊",
+        "initial": 50000,
+        "final": 55725
+      },
+      {
+        "id": "A23",
+        "name": "設拉子酒鄉",
+        "initial": 20000,
+        "final": 22493
+      },
+      {
+        "id": "A24",
+        "name": "大不里士毛市",
+        "initial": 20000,
+        "final": 23383
+      },
+      {
+        "id": "A25",
+        "name": "波斯灣珠港",
+        "initial": 20000,
+        "final": 23753
+      },
+      {
+        "id": "A26",
+        "name": "邏些王城",
+        "initial": 100000,
+        "final": 65445
+      },
+      {
+        "id": "A27",
+        "name": "西寧鹽馬市",
+        "initial": 50000,
+        "final": 31846
+      },
+      {
+        "id": "A28",
+        "name": "日喀則牧場",
+        "initial": 20000,
+        "final": 11221
+      },
+      {
+        "id": "A29",
+        "name": "昌都藥驛",
+        "initial": 5000,
+        "final": 1092
+      },
+      {
+        "id": "A30",
+        "name": "太和染坊",
+        "initial": 100000,
+        "final": 141762
+      },
+      {
+        "id": "A31",
+        "name": "拓東銅市",
+        "initial": 50000,
+        "final": 64989
+      },
+      {
+        "id": "A32",
+        "name": "永昌玉關",
+        "initial": 20000,
+        "final": 26304
+      },
+      {
+        "id": "A33",
+        "name": "石城煤鎮",
+        "initial": 5000,
+        "final": 5899
+      }
+    ]
+  },
+  {
+    "profile": "商業型",
+    "seed": 271,
+    "initial": {
+      "C01": {
+        "name": "平陽書坊",
+        "dev": 20000
+      },
+      "C02": {
+        "name": "洛陽皇城",
+        "dev": 100000
+      },
+      "C03": {
+        "name": "長安西市",
+        "dev": 50000
+      },
+      "C04": {
+        "name": "汴河糧津",
+        "dev": 50000
+      },
+      "C05": {
+        "name": "邯鄲鐵冶",
+        "dev": 20000
+      },
+      "C06": {
+        "name": "晉陽酒坊",
+        "dev": 50000
+      },
+      "C07": {
+        "name": "襄陽漢津",
+        "dev": 50000
+      },
+      "C08": {
+        "name": "開封鹽埠",
+        "dev": 20000
+      },
+      "C09": {
+        "name": "濟南絲市",
+        "dev": 20000
+      },
+      "C10": {
+        "name": "成都錦官城",
+        "dev": 100000
+      },
+      "N01": {
+        "name": "塞北礦鎮",
+        "dev": 20000
+      },
+      "N02": {
+        "name": "朔方軍堡",
+        "dev": 20000
+      },
+      "N03": {
+        "name": "漠北牧營",
+        "dev": 1000
+      },
+      "N04": {
+        "name": "雲中馬市",
+        "dev": 20000
+      },
+      "N05": {
+        "name": "鐵嶺林場",
+        "dev": 50000
+      },
+      "N06": {
+        "name": "黑水獵營",
+        "dev": 1000
+      },
+      "S03": {
+        "name": "姑蘇織坊",
+        "dev": 50000
+      },
+      "S04": {
+        "name": "景德瓷鎮",
+        "dev": 20000
+      },
+      "S05": {
+        "name": "建州茶市",
+        "dev": 20000
+      },
+      "S01": {
+        "name": "江南桑里",
+        "dev": 5000
+      },
+      "S06": {
+        "name": "泉州瓷港",
+        "dev": 50000
+      },
+      "S07": {
+        "name": "廣州糖埠",
+        "dev": 100000
+      },
+      "S08": {
+        "name": "瓊州香埠",
+        "dev": 20000
+      },
+      "W02": {
+        "name": "敦煌畫坊",
+        "dev": 50000
+      },
+      "W07": {
+        "name": "樓蘭鹽驛",
+        "dev": 5000
+      },
+      "W03": {
+        "name": "于闐玉市",
+        "dev": 50000
+      },
+      "W06": {
+        "name": "天竺香市",
+        "dev": 20000
+      },
+      "W04": {
+        "name": "撒馬爾罕",
+        "dev": 100000
+      },
+      "W05": {
+        "name": "波斯銀山",
+        "dev": 20000
+      },
+      "A01": {
+        "name": "漢中茶關",
+        "dev": 20000
+      },
+      "A02": {
+        "name": "劍閣木寨",
+        "dev": 5000
+      },
+      "A03": {
+        "name": "渝州鹽埠",
+        "dev": 50000
+      },
+      "A04": {
+        "name": "和林王庭",
+        "dev": 100000
+      },
+      "A05": {
+        "name": "陰山牧場",
+        "dev": 5000
+      },
+      "A06": {
+        "name": "遼陽琥珀市",
+        "dev": 100000
+      },
+      "A07": {
+        "name": "松花江鹿場",
+        "dev": 20000
+      },
+      "A08": {
+        "name": "金陵雲錦城",
+        "dev": 100000
+      },
+      "A09": {
+        "name": "桂林藥市",
+        "dev": 20000
+      },
+      "A10": {
+        "name": "邕州珠市",
+        "dev": 20000
+      },
+      "A11": {
+        "name": "龜茲樂坊",
+        "dev": 100000
+      },
+      "A12": {
+        "name": "喀什果市",
+        "dev": 20000
+      },
+      "A13": {
+        "name": "德里金坊",
+        "dev": 100000
+      },
+      "A14": {
+        "name": "恆河錦市",
+        "dev": 50000
+      },
+      "A15": {
+        "name": "孟加拉棉港",
+        "dev": 50000
+      },
+      "A16": {
+        "name": "古吉拉特染坊",
+        "dev": 20000
+      },
+      "A17": {
+        "name": "德干鋼城",
+        "dev": 20000
+      },
+      "A18": {
+        "name": "布哈拉銀坊",
+        "dev": 50000
+      },
+      "A19": {
+        "name": "花剌子模棉市",
+        "dev": 20000
+      },
+      "A20": {
+        "name": "費爾干納馬場",
+        "dev": 20000
+      },
+      "A21": {
+        "name": "伊斯法罕",
+        "dev": 100000
+      },
+      "A22": {
+        "name": "泰西封琉璃坊",
+        "dev": 50000
+      },
+      "A23": {
+        "name": "設拉子酒鄉",
+        "dev": 20000
+      },
+      "A24": {
+        "name": "大不里士毛市",
+        "dev": 20000
+      },
+      "A25": {
+        "name": "波斯灣珠港",
+        "dev": 20000
+      },
+      "A26": {
+        "name": "邏些王城",
+        "dev": 100000
+      },
+      "A27": {
+        "name": "西寧鹽馬市",
+        "dev": 50000
+      },
+      "A28": {
+        "name": "日喀則牧場",
+        "dev": 20000
+      },
+      "A29": {
+        "name": "昌都藥驛",
+        "dev": 5000
+      },
+      "A30": {
+        "name": "太和染坊",
+        "dev": 100000
+      },
+      "A31": {
+        "name": "拓東銅市",
+        "dev": 50000
+      },
+      "A32": {
+        "name": "永昌玉關",
+        "dev": 20000
+      },
+      "A33": {
+        "name": "石城煤鎮",
+        "dev": 5000
+      }
+    },
+    "rows": [
+      {
+        "day": 1,
+        "pop": 19,
+        "food": 540,
+        "net": 3100,
+        "tech": 0,
+        "homeTroops": 0,
+        "militia": 2,
+        "army": 0,
+        "morale": 80,
+        "clay": 0,
+        "brick": 0,
+        "wall": 1,
+        "rep": 50,
+        "visitors": 0,
+        "dev": {
+          "C02": 100000,
+          "N03": 1000,
+          "N06": 1000
+        },
+        "maxGrowth": 1
+      },
+      {
+        "day": 31,
+        "pop": 40,
+        "food": 2043,
+        "net": 20453,
+        "tech": 0,
+        "homeTroops": 2,
+        "militia": 3,
+        "army": 0,
+        "morale": 101,
+        "clay": 22,
+        "brick": 0,
+        "wall": 1,
+        "rep": 106,
+        "visitors": 0,
+        "dev": {
+          "C02": 104000,
+          "N03": 1030,
+          "N06": 1050
+        },
+        "maxGrowth": 1.07
+      },
+      {
+        "day": 61,
+        "pop": 57,
+        "food": 3806,
+        "net": 35699,
+        "tech": 3,
+        "homeTroops": 3,
+        "militia": 0,
+        "army": 4,
+        "morale": 97,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 164,
+        "visitors": 1,
+        "dev": {
+          "C02": 104246,
+          "N03": 1040,
+          "N06": 1071
+        },
+        "maxGrowth": 1.1128
+      },
+      {
+        "day": 91,
+        "pop": 61,
+        "food": 7793,
+        "net": 53534,
+        "tech": 6,
+        "homeTroops": 3,
+        "militia": 0,
+        "army": 4,
+        "morale": 61,
+        "clay": 21,
+        "brick": 0,
+        "wall": 1,
+        "rep": 174,
+        "visitors": 1,
+        "dev": {
+          "C02": 108414,
+          "N03": 964,
+          "N06": 840
+        },
+        "maxGrowth": 1.1684
+      },
+      {
+        "day": 121,
+        "pop": 66,
+        "food": 8034,
+        "net": 57639,
+        "tech": 10,
+        "homeTroops": 4,
+        "militia": 0,
+        "army": 4,
+        "morale": 69,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 199,
+        "visitors": 0,
+        "dev": {
+          "C02": 112750,
+          "N03": 1011,
+          "N06": 872
+        },
+        "maxGrowth": 1.21505
+      },
+      {
+        "day": 151,
+        "pop": 71,
+        "food": 9277,
+        "net": 94985,
+        "tech": 12,
+        "homeTroops": 4,
+        "militia": 0,
+        "army": 4,
+        "morale": 73,
+        "clay": 62,
+        "brick": 0,
+        "wall": 1,
+        "rep": 242,
+        "visitors": 0,
+        "dev": {
+          "C02": 117260,
+          "N03": 1051,
+          "N06": 897
+        },
+        "maxGrowth": 1.26365
+      },
+      {
+        "day": 181,
+        "pop": 82,
+        "food": 14473,
+        "net": 130490,
+        "tech": 14,
+        "homeTroops": 9,
+        "militia": 0,
+        "army": 4,
+        "morale": 61,
+        "clay": 70,
+        "brick": 0,
+        "wall": 1,
+        "rep": 270,
+        "visitors": 0,
+        "dev": {
+          "C02": 121950,
+          "N03": 1093,
+          "N06": 931
+        },
+        "maxGrowth": 1.3136
+      },
+      {
+        "day": 211,
+        "pop": 85,
+        "food": 18895.5,
+        "net": 165023,
+        "tech": 17,
+        "homeTroops": 6,
+        "militia": 0,
+        "army": 4,
+        "morale": 35,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 310,
+        "visitors": 1,
+        "dev": {
+          "C02": 128047,
+          "N03": 1135,
+          "N06": 958
+        },
+        "maxGrowth": 1.366
+      },
+      {
+        "day": 241,
+        "pop": 89,
+        "food": 23469.5,
+        "net": 180500,
+        "tech": 18,
+        "homeTroops": 7,
+        "militia": 1,
+        "army": 4,
+        "morale": 15,
+        "clay": 27,
+        "brick": 0,
+        "wall": 1,
+        "rep": 340,
+        "visitors": 2,
+        "dev": {
+          "C02": 133167,
+          "N03": 1179,
+          "N06": 996
+        },
+        "maxGrowth": 1.4212
+      },
+      {
+        "day": 271,
+        "pop": 126,
+        "food": 25402.5,
+        "net": 200729,
+        "tech": 19,
+        "homeTroops": 0,
+        "militia": 1,
+        "army": 14,
+        "morale": 1,
+        "clay": 29,
+        "brick": 0,
+        "wall": 1,
+        "rep": 320,
+        "visitors": 0,
+        "dev": {
+          "C02": 139847,
+          "N03": 1237,
+          "N06": 1064
+        },
+        "maxGrowth": 1.46382
+      },
+      {
+        "day": 301,
+        "pop": 128,
+        "food": 33331.5,
+        "net": 225934,
+        "tech": 20,
+        "homeTroops": 0,
+        "militia": 0,
+        "army": 13,
+        "morale": 1,
+        "clay": 34,
+        "brick": 0,
+        "wall": 1,
+        "rep": 290,
+        "visitors": 2,
+        "dev": {
+          "C02": 140345,
+          "N03": 1249,
+          "N06": 1106
+        },
+        "maxGrowth": 1.42555
+      },
+      {
+        "day": 331,
+        "pop": 110,
+        "food": 40636.5,
+        "net": 240059,
+        "tech": 22,
+        "homeTroops": 14,
+        "militia": 0,
+        "army": 0,
+        "morale": 1,
+        "clay": 10,
+        "brick": 0,
+        "wall": 1,
+        "rep": 286,
+        "visitors": 1,
+        "dev": {
+          "C02": 139333,
+          "N03": 1273,
+          "N06": 1149
+        },
+        "maxGrowth": 1.48
+      },
+      {
+        "day": 361,
+        "pop": 138,
+        "food": 41500.5,
+        "net": 265838,
+        "tech": 24,
+        "homeTroops": 0,
+        "militia": 1,
+        "army": 16,
+        "morale": 5,
+        "clay": 36,
+        "brick": 0,
+        "wall": 1,
+        "rep": 252,
+        "visitors": 1,
+        "dev": {
+          "C02": 143512,
+          "N03": 689,
+          "N06": 1192
+        },
+        "maxGrowth": 1.5398
+      }
+    ],
+    "raids": [
+      {
+        "day": 107,
+        "arrival": 111,
+        "count": 7,
+        "playerMilitia": 0,
+        "playerRegular": 3,
+        "campPeople": 13,
+        "walls": 1,
+        "pop": 61,
+        "food": 7640
+      },
+      {
+        "day": 126,
+        "arrival": 130,
+        "count": 6,
+        "playerMilitia": 0,
+        "playerRegular": 4,
+        "campPeople": 14,
+        "walls": 1,
+        "pop": 66,
+        "food": 7936
+      },
+      {
+        "day": 145,
+        "arrival": 149,
+        "count": 13,
+        "playerMilitia": 0,
+        "playerRegular": 4,
+        "campPeople": 14,
+        "walls": 1,
+        "pop": 70,
+        "food": 9220
+      },
+      {
+        "day": 164,
+        "arrival": 168,
+        "count": 18,
+        "playerMilitia": 0,
+        "playerRegular": 6,
+        "campPeople": 15,
+        "walls": 1,
+        "pop": 75,
+        "food": 10939
+      },
+      {
+        "day": 183,
+        "arrival": 187,
+        "count": 12,
+        "playerMilitia": 0,
+        "playerRegular": 9,
+        "campPeople": 18,
+        "walls": 1,
+        "pop": 82,
+        "food": 15169
+      },
+      {
+        "day": 202,
+        "arrival": 206,
+        "count": 20,
+        "playerMilitia": 0,
+        "playerRegular": 7,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 84,
+        "food": 17409
+      },
+      {
+        "day": 221,
+        "arrival": 226,
+        "count": 12,
+        "playerMilitia": 0,
+        "playerRegular": 7,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 84,
+        "food": 22718.5
+      },
+      {
+        "day": 241,
+        "arrival": 246,
+        "count": 48,
+        "playerMilitia": 1,
+        "playerRegular": 7,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 89,
+        "food": 23469.5
+      },
+      {
+        "day": 261,
+        "arrival": 266,
+        "count": 46,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 11,
+        "walls": 1,
+        "pop": 87,
+        "food": 26986.5
+      },
+      {
+        "day": 281,
+        "arrival": 286,
+        "count": 26,
+        "playerMilitia": 0,
+        "playerRegular": 1,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 130,
+        "food": 28525.5
+      },
+      {
+        "day": 301,
+        "arrival": 306,
+        "count": 28,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 49,
+        "walls": 1,
+        "pop": 128,
+        "food": 33331.5
+      },
+      {
+        "day": 321,
+        "arrival": 326,
+        "count": 14,
+        "playerMilitia": 0,
+        "playerRegular": 14,
+        "campPeople": 14,
+        "walls": 1,
+        "pop": 113,
+        "food": 40367.5
+      },
+      {
+        "day": 341,
+        "arrival": 346,
+        "count": 46,
+        "playerMilitia": 0,
+        "playerRegular": 0,
+        "campPeople": 16,
+        "walls": 1,
+        "pop": 109,
+        "food": 41241.5
+      },
+      {
+        "day": 361,
+        "arrival": 366,
+        "count": 18,
+        "playerMilitia": 1,
+        "playerRegular": 0,
+        "campPeople": 50,
+        "walls": 1,
+        "pop": 138,
+        "food": 41500.5
+      }
+    ],
+    "firstArrival": 5,
+    "visitors": 292,
+    "capPeak": 2340,
+    "maxCargo": 2103,
+    "errors": [],
+    "moraleReasons": {
+      "村落足糧": 325,
+      "三日安養": 108,
+      "季節民生需求": 0,
+      "軍營缺糧 12.0／草料不足 2.0": -2,
+      "軍營缺糧 15.8／草料不足 2.0": -72,
+      "商棧缺糧 0.0／草料不足 1.0": -14,
+      "商棧缺糧 0.0／草料不足 2.0": -36,
+      "商棧缺糧 0.0／草料不足 3.0": -410,
+      "戰勝": 64,
+      "軍營缺糧 20.4／草料不足 4.0": -14,
+      "軍營缺糧 22.0／草料不足 4.0": -4,
+      "軍營缺糧 21.0／草料不足 4.0": -4,
+      "冬寒薪柴短缺": -8,
+      "守村戰敗": -1,
+      "軍營缺糧 12.7／草料不足 2.0": -2,
+      "軍營缺糧 15.0／草料不足 1.0": 0,
+      "軍營缺糧 25.6／草料不足 0.0": 0,
+      "軍營缺糧 40.8／草料不足 0.0": 0,
+      "軍營缺糧 54.6／草料不足 0.0": 0,
+      "軍營缺糧 55.2／草料不足 0.0": 0,
+      "軍營缺糧 16.8／草料不足 0.0": 0,
+      "軍營缺糧 19.6／草料不足 0.0": 0,
+      "軍營缺糧 19.6／草料不足 2.0": 0,
+      "軍營缺糧 12.2／草料不足 2.0": -2,
+      "軍營缺糧 20.6／草料不足 5.0": -3,
+      "軍營缺糧 21.2／草料不足 3.0": 0,
+      "軍營缺糧 22.0／草料不足 5.0": 0,
+      "軍營缺糧 33.8／草料不足 0.0": 0,
+      "軍營缺糧 47.0／草料不足 0.0": 0,
+      "軍營缺糧 56.4／草料不足 0.0": 0
+    },
+    "reportTotals": {},
+    "actions": {
+      "招募流民": 53,
+      "調撥 軍營 rice": 65,
+      "調撥 軍營 cash": 22,
+      "村口交易": 160,
+      "營造 house": 13,
+      "營造 weapon_workshop": 1,
+      "招募武將": 2,
+      "營造 academy": 2,
+      "調撥 軍營 sword_t1": 20,
+      "調撥 軍營 shield_t1": 20,
+      "調撥 軍營 cloth_armor": 23,
+      "正規軍整編 shield_infantry": 58,
+      "營造 trading_post": 2,
+      "調撥 村落 cash": 153,
+      "建立軍隊": 5,
+      "營造 granary": 7,
+      "科技 trade_t1": 1,
+      "科技 agri_t1": 1,
+      "調撥 軍營 cattle": 10,
+      "科技 craft_t1": 1,
+      "營造 reclaim_field": 10,
+      "調撥 商棧 cash": 250,
+      "調撥 商棧 coal": 150,
+      "調撥 商棧 fur": 125,
+      "調撥 村落 coal": 167,
+      "調撥 村落 fur": 111,
+      "科技 mil_t1": 1,
+      "科技 archer_t1": 1,
+      "科技 spearman_t1": 1,
+      "調撥 商棧 wood": 1,
+      "調撥 村落 wood": 1,
+      "調撥 商棧 stone": 71,
+      "調撥 村落 stone": 71,
+      "調撥 商棧 cattle": 3,
+      "科技 trade_t2": 1,
+      "收割改種": 30,
+      "科技 agri_t2": 2,
+      "科技 craft_t2": 2,
+      "調撥 軍營 spear_t1": 5,
+      "調撥 軍營 bow_t1": 4,
+      "正規軍整編 spearman": 11,
+      "調撥 商棧 iron_ore": 2,
+      "科技 mil_t2": 2,
+      "調撥 商棧 hemp": 5,
+      "調撥 商棧 herb": 11,
+      "科技 archer_t2": 2,
+      "科技 spearman_t2": 2,
+      "營造 textile_workshop": 1,
+      "調撥 村落 iron_ore": 3,
+      "調撥 村落 hemp": 3,
+      "調撥 村落 herb": 6,
+      "科技 trade_t3": 2,
+      "營造 smelting_workshop": 1,
+      "正規軍整編 archer": 6,
+      "科技 agri_t3": 2,
+      "營造 food_workshop": 1,
+      "科技 craft_t3": 2,
+      "科技 mil_t3": 2,
+      "科技 archer_t3": 2,
+      "調撥 商棧 hemp_cloth": 10,
+      "調撥 村落 hemp_cloth": 10,
+      "科技 spearman_t3": 2,
+      "調撥 商棧 clay": 3,
+      "科技 trade_t4": 2,
+      "調撥 村落 clay": 4,
+      "軍隊撥補": 41,
+      "國戰捐款": 2,
+      "科技 agri_t4": 2,
+      "軍事委託": 4,
+      "科技 craft_t4": 2,
+      "科技 mil_t4": 2,
+      "科技 archer_t4": 2,
+      "科技 spearman_t4": 2
+    },
+    "rejections": [
+      {
+        "day": 1,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 2,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 2,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 3,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 3,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 4,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 4,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 5,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 6,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 7,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 8,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 9,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 9,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      },
+      {
+        "day": 10,
+        "action": "營造 trading_post",
+        "reason": "材料或科技不足"
+      },
+      {
+        "day": 10,
+        "action": "建立軍隊",
+        "reason": "後備軍、閒置運力、糧餉或名額未達規劃"
+      }
+    ],
+    "townGrowth": [
+      {
+        "id": "C01",
+        "name": "平陽書坊",
+        "initial": 20000,
+        "final": 28676
+      },
+      {
+        "id": "C02",
+        "name": "洛陽皇城",
+        "initial": 100000,
+        "final": 143512
+      },
+      {
+        "id": "C03",
+        "name": "長安西市",
+        "initial": 50000,
+        "final": 65266
+      },
+      {
+        "id": "C04",
+        "name": "汴河糧津",
+        "initial": 50000,
+        "final": 62318
+      },
+      {
+        "id": "C05",
+        "name": "邯鄲鐵冶",
+        "initial": 20000,
+        "final": 27999
+      },
+      {
+        "id": "C06",
+        "name": "晉陽酒坊",
+        "initial": 50000,
+        "final": 69281
+      },
+      {
+        "id": "C07",
+        "name": "襄陽漢津",
+        "initial": 50000,
+        "final": 75698
+      },
+      {
+        "id": "C08",
+        "name": "開封鹽埠",
+        "initial": 20000,
+        "final": 29160
+      },
+      {
+        "id": "C09",
+        "name": "濟南絲市",
+        "initial": 20000,
+        "final": 30784
+      },
+      {
+        "id": "C10",
+        "name": "成都錦官城",
+        "initial": 100000,
+        "final": 72850
+      },
+      {
+        "id": "N01",
+        "name": "塞北礦鎮",
+        "initial": 20000,
+        "final": 16453
+      },
+      {
+        "id": "N02",
+        "name": "朔方軍堡",
+        "initial": 20000,
+        "final": 18454
+      },
+      {
+        "id": "N03",
+        "name": "漠北牧營",
+        "initial": 1000,
+        "final": 689
+      },
+      {
+        "id": "N04",
+        "name": "雲中馬市",
+        "initial": 20000,
+        "final": 18661
+      },
+      {
+        "id": "N05",
+        "name": "鐵嶺林場",
+        "initial": 50000,
+        "final": 59962
+      },
+      {
+        "id": "N06",
+        "name": "黑水獵營",
+        "initial": 1000,
+        "final": 1192
+      },
+      {
+        "id": "S03",
+        "name": "姑蘇織坊",
+        "initial": 50000,
+        "final": 60939
+      },
+      {
+        "id": "S04",
+        "name": "景德瓷鎮",
+        "initial": 20000,
+        "final": 22426
+      },
+      {
+        "id": "S05",
+        "name": "建州茶市",
+        "initial": 20000,
+        "final": 24298
+      },
+      {
+        "id": "S01",
+        "name": "江南桑里",
+        "initial": 5000,
+        "final": 6014
+      },
+      {
+        "id": "S06",
+        "name": "泉州瓷港",
+        "initial": 50000,
+        "final": 57832
+      },
+      {
+        "id": "S07",
+        "name": "廣州糖埠",
+        "initial": 100000,
+        "final": 127420
+      },
+      {
+        "id": "S08",
+        "name": "瓊州香埠",
+        "initial": 20000,
+        "final": 26432
+      },
+      {
+        "id": "W02",
+        "name": "敦煌畫坊",
+        "initial": 50000,
+        "final": 57959
+      },
+      {
+        "id": "W07",
+        "name": "樓蘭鹽驛",
+        "initial": 5000,
+        "final": 5887
+      },
+      {
+        "id": "W03",
+        "name": "于闐玉市",
+        "initial": 50000,
+        "final": 59554
+      },
+      {
+        "id": "W06",
+        "name": "天竺香市",
+        "initial": 20000,
+        "final": 29049
+      },
+      {
+        "id": "W04",
+        "name": "撒馬爾罕",
+        "initial": 100000,
+        "final": 113987
+      },
+      {
+        "id": "W05",
+        "name": "波斯銀山",
+        "initial": 20000,
+        "final": 17194
+      },
+      {
+        "id": "A01",
+        "name": "漢中茶關",
+        "initial": 20000,
+        "final": 10132
+      },
+      {
+        "id": "A02",
+        "name": "劍閣木寨",
+        "initial": 5000,
+        "final": 3722
+      },
+      {
+        "id": "A03",
+        "name": "渝州鹽埠",
+        "initial": 50000,
+        "final": 32470
+      },
+      {
+        "id": "A04",
+        "name": "和林王庭",
+        "initial": 100000,
+        "final": 103194
+      },
+      {
+        "id": "A05",
+        "name": "陰山牧場",
+        "initial": 5000,
+        "final": 4442
+      },
+      {
+        "id": "A06",
+        "name": "遼陽琥珀市",
+        "initial": 100000,
+        "final": 115806
+      },
+      {
+        "id": "A07",
+        "name": "松花江鹿場",
+        "initial": 20000,
+        "final": 22402
+      },
+      {
+        "id": "A08",
+        "name": "金陵雲錦城",
+        "initial": 100000,
+        "final": 116563
+      },
+      {
+        "id": "A09",
+        "name": "桂林藥市",
+        "initial": 20000,
+        "final": 25949
+      },
+      {
+        "id": "A10",
+        "name": "邕州珠市",
+        "initial": 20000,
+        "final": 22072
+      },
+      {
+        "id": "A11",
+        "name": "龜茲樂坊",
+        "initial": 100000,
+        "final": 106708
+      },
+      {
+        "id": "A12",
+        "name": "喀什果市",
+        "initial": 20000,
+        "final": 22817
+      },
+      {
+        "id": "A13",
+        "name": "德里金坊",
+        "initial": 100000,
+        "final": 144951
+      },
+      {
+        "id": "A14",
+        "name": "恆河錦市",
+        "initial": 50000,
+        "final": 74133
+      },
+      {
+        "id": "A15",
+        "name": "孟加拉棉港",
+        "initial": 50000,
+        "final": 76990
+      },
+      {
+        "id": "A16",
+        "name": "古吉拉特染坊",
+        "initial": 20000,
+        "final": 28128
+      },
+      {
+        "id": "A17",
+        "name": "德干鋼城",
+        "initial": 20000,
+        "final": 29059
+      },
+      {
+        "id": "A18",
+        "name": "布哈拉銀坊",
+        "initial": 50000,
+        "final": 58063
+      },
+      {
+        "id": "A19",
+        "name": "花剌子模棉市",
+        "initial": 20000,
+        "final": 25726
+      },
+      {
+        "id": "A20",
+        "name": "費爾干納馬場",
+        "initial": 20000,
+        "final": 18763
+      },
+      {
+        "id": "A21",
+        "name": "伊斯法罕",
+        "initial": 100000,
+        "final": 88802
+      },
+      {
+        "id": "A22",
+        "name": "泰西封琉璃坊",
+        "initial": 50000,
+        "final": 45416
+      },
+      {
+        "id": "A23",
+        "name": "設拉子酒鄉",
+        "initial": 20000,
+        "final": 16516
+      },
+      {
+        "id": "A24",
+        "name": "大不里士毛市",
+        "initial": 20000,
+        "final": 17651
+      },
+      {
+        "id": "A25",
+        "name": "波斯灣珠港",
+        "initial": 20000,
+        "final": 17363
+      },
+      {
+        "id": "A26",
+        "name": "邏些王城",
+        "initial": 100000,
+        "final": 117923
+      },
+      {
+        "id": "A27",
+        "name": "西寧鹽馬市",
+        "initial": 50000,
+        "final": 60383
+      },
+      {
+        "id": "A28",
+        "name": "日喀則牧場",
+        "initial": 20000,
+        "final": 19973
+      },
+      {
+        "id": "A29",
+        "name": "昌都藥驛",
+        "initial": 5000,
+        "final": 6197
+      },
+      {
+        "id": "A30",
+        "name": "太和染坊",
+        "initial": 100000,
+        "final": 74760
+      },
+      {
+        "id": "A31",
+        "name": "拓東銅市",
+        "initial": 50000,
+        "final": 39274
+      },
+      {
+        "id": "A32",
+        "name": "永昌玉關",
+        "initial": 20000,
+        "final": 14213
+      },
+      {
+        "id": "A33",
+        "name": "石城煤鎮",
+        "initial": 5000,
+        "final": 1742
+      }
+    ]
+  }
+]

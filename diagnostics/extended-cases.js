@@ -21,7 +21,7 @@ qaExtra('BAT','大型軍隊：83兵＋100挑夫＋1000牛＋1000馬，逐回合�
  if(q.travelFed===false&&first===null)first=i;
  if(i===1){qaEq(q.supplies.ration,5000-militaryDailyFood(q),'乾糧第一日');qaEq(q.supplies.hemp,5000-militaryDailyFeed(q),'苧麻第一日');}
  }
- qaEq(first,3,'現行規則下應在第三次行軍扣糧時因苧麻不足斷糧，非第一日');return {firstShortage:first,trace,notes:'現行公式驗證；耕牛消耗歸類的已確認改版規則由下面的驗收案例單獨檢查'};
+ qaEq(first,2,'每回合3000苧麻，5000苧麻在第二次扣除時不足');return {firstShortage:first,trace,notes:'現行公式驗證；耕牛消耗歸類的已確認改版規則由下面的驗收案例單獨檢查'};
 });
 qaExtra('BAT','大型軍隊自動補給7回合，驗證實際貨單、每日支出、軍餉與不重複扣糧',()=>{
  const p=qaLargeArmy({},7),initial=qaClone(p.supplies),initialCash=p.loot;qaOk(canFeed(p,7),'自動補給後足7日');qaOk(issueDuty(p,'patrol_'),'派遣');
@@ -33,10 +33,10 @@ qaExtra('BAT','大型軍隊自動補給7回合，驗證實際貨單、每日支�
  }
  qaOk(p.loot<initialCash,'軍餉有扣除');return {initial,initialCash,trace};
 });
-qaExtra('BAT','已確認的新規則：耕牛只增加苧麻需求，不增加口糧需求（待正式修復）',()=>{
+qaExtra('BAT','已確認的新規則：耕牛只增加苧麻需求，不增加口糧需求',()=>{
  qaReset();qaPlentiful();const p=qaCreateArmy();const originalFood=militaryDailyFood(p),originalFeed=militaryDailyFeed(p);
  const q={...p,transport:{...p.transport,cattle:10,horses:3}};
- // This is a forward acceptance criterion, deliberately not masked to match the current bug.
+ // Approved cattle/horse forage acceptance criterion.
  const actual={food:militaryDailyFood(q)-originalFood,hemp:militaryDailyFeed(q)-originalFeed};
  qaAssert(actual.food===0&&actual.hemp===16,'新規則應為10牛×1＋3馬×2苧麻，口糧不變',actual,{food:0,hemp:16});
  return actual;

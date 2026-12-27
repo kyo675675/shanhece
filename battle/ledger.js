@@ -4,7 +4,7 @@ function batLedger(result,cfg,force){
  const record={id:result.battleId,mode:cfg.mode,commander:side?.commanderId,day:GameState.day,full:false,transfers:[],
   forces:result.armies.map(a=>({army:a.armyId,owner:side?.armies.find(x=>x.id===a.armyId)?.ownerId||'enemy',side:a.side,before:a.initialPeople,remaining:a.remainingPeople,
    losses:a.unclassifiedLoss,routed:a.routedPeople,powder:a.consumed.gunpowder,gear:a.gearDestroyed})),
-  enemyBefore:{...force.stock},enemyEquipmentBefore:{...enemyEquipment(force)}};
+  groups:result.armies.flatMap(a=>a.groups.map(g=>({...g,side:a.side,armyId:a.armyId}))),enemyBefore:{...force.stock},enemyEquipmentBefore:{...enemyEquipment(force)}};
  return record;
 }
 function batRecipient(cfg){
@@ -78,9 +78,15 @@ function batFinalize(cfg,force,ledger,cache,logs,outcome){
  const snapshots=GameState.batReplays.find(x=>x.snapshot.battleId===ledger.id);
  if(snapshots)snapshots.ledger=ledger;
 }
+function batUnitName32(id){
+ if(id==='militia')return '護村鄉勇';
+ return UNIT_TYPES.find(u=>u.id===id)?.name.replace(/^\s*[^\p{L}\p{N}]+/u,'').trim()||'部隊';
+}
 function batLedgerHTML(l){
  if(!l)return '';
- const rows=l.forces.map(a=>'<div>'+escapeHtml(a.side==='right'?'敵軍':a.owner==='nation'?'本國援軍':(m02Group()?'村莊 '+a.owner.replace(/^P/,'')+'・':'我軍 ')+a.army)+'　'+a.before+' → '+a.remaining+' 人｜潰散 '+a.routed+'｜火藥 '+a.powder+'</div>').join('');
- const list=bag=>Object.entries(bag||{}).filter(([,n])=>n>0).map(([k,n])=>escapeHtml(cargoName(k))+' × '+n).join('、')||'無';
- return '<details class="card-item"><summary>戰後清冊 · '+escapeHtml(l.id)+' · 統領 '+escapeHtml(l.commander||'本軍')+'</summary>'+rows+'<div>結算時戰場暫存　'+list(l.cached)+'</div>'+l.transfers.filter(x=>x.to==='enemy').map(x=>'<div>敵軍接收　'+fmtCopper(x.cash)+'、'+list(x.inventory)+'</div>').join('')+'</details>';
+ const rows=(l.forces||[]).map((a,i)=>'<tr><td>'+escapeHtml(a.side==='right'?'敵軍':a.owner==='nation'?'本國援軍':'我軍')+'・第'+(i+1)+'隊</td><td>'+a.before+'</td><td>'+a.remaining+'</td><td>'+a.losses+'</td><td>'+a.routed+'</td><td>'+a.powder+'</td></tr>').join('');
+ const groups=(l.groups||[]).map(g=>'<tr><td>'+(g.side==='left'?'我軍':'敵軍')+'</td><td>'+escapeHtml(batUnitName32(g.unit))+' '+(g.tier?'第'+g.tier+'階':'民兵')+'</td><td>'+g.initialPeople+'</td><td>'+g.remainingPeople+'</td><td>'+Number(g.damageDealt||0).toFixed(2)+'</td><td>'+Number(g.fortDamage||0).toFixed(1)+'</td><td>'+g.unclassifiedLoss+'</td><td>'+[g.casualties?.dead||0,g.casualties?.heavy||0,g.casualties?.light||0,g.casualties?.captured||0].join('／')+'</td><td>'+g.routed+'</td></tr>').join('');
+ const list=bag=>Object.entries(bag||{}).filter(([,n])=>n>0).map(([k,n])=>escapeHtml(k==='copper'?'銀錢':cargoName(k))+' × '+n).join('、')||'無';
+ const table=(headers,body)=>'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+ return '<div class="card-item"><div class="section-title">兵力與戰鬥紀錄</div>'+table(['部隊','戰前','剩餘','接敵損失','潰散','火藥'],rows)+(groups?'<h3>逐兵種／兵階戰鬥明細</h3>'+table(['陣營','兵種','戰前人數','接敵後','有效傷害（折合人數）','城防傷害','接敵損失','陣亡／重傷／輕傷／被俘','潰散'],groups)+'<div class="text-dim">有效傷害為接敵演算累計（非憑空戰損比）；人員結算依實際受擊、傷亡分類及撤退處理。不含另計之軍備解編。</div>':'<p>舊版戰報未保存逐兵種資料；不補造數字。</p>')+'<div>結算時戰場暫存：'+list(l.cached)+'</div>'+l.transfers.filter(x=>x.to==='enemy').map(x=>'<div>敵軍接收 '+fmtCopper(x.cash)+'、'+list(x.inventory)+'</div>').join('')+'</div>';
 }

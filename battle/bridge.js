@@ -128,17 +128,19 @@ function batFight(cfg,ours,theirs,force,logs){
  world.batSequence=seq;
  const archive=world.batReplays??=[];
  archive.unshift({snapshot,result});archive.splice(8);
- logs.push('【方陣交戰】'+battleId+' · '+result.rounds+' 戰鬥回合（'+result.engineVersion+'）');
+ logs.push('【方陣交戰】共 '+result.rounds+' 戰鬥回合');
  const reasons={rout:'士氣低於40',ordered:'指揮者下令撤退','personnel-loss':'人員損失達停損','food':'糧食達停損','ammunition':'彈藥達停損','morale':'士氣達停損','cash':'現金達停損','commercial-loss':'資產損失達停損','valuation-unavailable':'資產估價資料不足',elimination:'兵力消滅','mutual-elimination':'雙方兵力消滅','withdrawal-or-rout':'一方撤退或潰散','combat-incapable':'一方失去作戰能力','mutual-combat-incapable':'雙方失去作戰能力','fortification-holds':'城防仍有效','no-contact':'未接敵',stalemate:'戰場無進展','safety-stop':'運算保護停止（未強制判勝）'};
  logs.push('【結束判定】'+(reasons[result.reason]||result.reason));
- for(const w of result.withdrawalLog||[])logs.push('【撤退判定】'+(w.side==='left'?'我軍':'敵軍')+' '+w.armyId+'｜第 '+w.round+' 戰鬥回合｜'+(reasons[w.reason]||w.reason)+'｜士氣 '+w.morale+'｜剩餘 '+w.people+'/'+w.initialPeople+' 人');
- for(const a of result.armies)if(a.withdrawal)logs.push('【撤退去向】'+a.armyId+' 安全退出 '+a.escapedPeople+' 人；其中潰散離隊 '+a.routedPeople+' 人，未能撤離被俘 '+a.groups.reduce((n,g)=>n+(g.strandedCaptured||0),0)+' 人。');
+ for(const w of result.withdrawalLog||[])logs.push('【撤退判定】'+(w.side==='left'?'我軍':'敵軍')+' '+'部隊｜第 '+w.round+' 戰鬥回合｜'+(reasons[w.reason]||w.reason)+'｜士氣 '+w.morale+'｜剩餘 '+w.people+'/'+w.initialPeople+' 人');
+ for(const a of result.armies)if(a.withdrawal){const first=result.withdrawalLog.find(w=>w.armyId===a.armyId);logs.push('【撤退去向】'+(a.side==='right'?'敵軍':'我軍')+' 安全退出 '+a.escapedPeople+' 人；其中潰散離隊 '+a.routedPeople+' 人，未能撤離被俘 '+a.groups.reduce((n,g)=>n+(g.strandedCaptured||0),0)+' 人。'+(first?' 觸發時接敵損失 '+(first.initialPeople-first.people)+' 人，撤退後新增 '+Math.max(0,first.people-a.remainingPeople)+' 人。':''));}
+ const groupName=id=>{const a=result.armies.find(a=>a.armyId===id||a.groups.some(g=>g.groupId===id)),g=a?.groups.find(g=>g.groupId===id);return (a?.side==='right'?'敵軍':'我軍')+(g?'・'+batUnitName32(g.unit)+' 第'+g.tier+'階':'部隊');};
  const sectionName=id=>id?.endsWith(':0')?'上段城牆':id?.endsWith(':1')?'下段城牆':id==='gate'||id?.endsWith(':2')?'城門':id;
  for(const r of result.roundSummaries){
   logs.push('第 '+r.round+' 回合｜我軍 '+r.left+' 人，敵軍 '+r.right+' 人'+(r.sections?.length?'｜'+r.sections.map(f=>sectionName(f.id)+' '+Math.round(f.hp/f.maxHp*100)+'%'+(f.controlledBy!==f.side?' 已奪取':f.hp<=0?' 已破壞':f.landed?' 登牆'+Math.round(f.climbRatio*100)+'%':'')).join('、'):''));
-  for(const a of r.wallCombat||[])logs.push('　【牆上交戰】'+a.from+' → '+a.to+'｜'+sectionName(a.wallSection)+'｜參戰 '+a.participants+' 人｜接敵傷害倍率 '+Math.round(a.modifier*100)+'%');
+  for(const p of r.pursuit||[])logs.push('　【騎兵追擊】'+groupName(p.id)+' 潰散撤離時遭高階騎兵追擊 '+p.people+' 人（計入當回合接敵損失）。');
+  for(const a of r.wallCombat||[])logs.push((a.wallAction==='assault-repulse'?'　【城防反擊】':'　【牆上交戰】')+groupName(a.from)+' → '+groupName(a.to)+'｜'+sectionName(a.wallSection)+'｜參戰 '+a.participants+' 人｜接敵傷害倍率 '+Math.round(a.modifier*100)+'%');
  }
- for(const x of result.siegeLog||[]){if(x.kind==='climb-prepare')logs.push('【登牆準備】第 '+x.round+' 回合 '+sectionName(x.section)+' '+x.groupId);else if(x.kind==='climb')logs.push('【登牆】第 '+x.round+' 回合 '+sectionName(x.section)+' '+x.groupId+' '+x.landed+'/'+x.people+' 人；比例 '+Math.round(x.ratio*100)+'%');else logs.push('【城防突破】第 '+x.round+' 回合 '+sectionName(x.section)+' '+(x.kind==='wall-captured'?'奪取控制權':'耐久歸零'));}
+ for(const x of result.siegeLog||[]){if(x.kind==='climb-prepare')logs.push('【登牆準備】第 '+x.round+' 回合 '+sectionName(x.section)+' '+groupName(x.groupId));else if(x.kind==='climb')logs.push('【登牆】第 '+x.round+' 回合 '+sectionName(x.section)+' '+groupName(x.groupId)+' '+x.landed+'/'+x.people+' 人；比例 '+Math.round(x.ratio*100)+'%');else logs.push('【城防突破】第 '+x.round+' 回合 '+sectionName(x.section)+' '+(x.kind==='wall-captured'?'奪取控制權':'耐久歸零'));}
  for(const f of result.sections||[])if(['wall','gate'].includes(f.kind))logs.push('【城防區段】'+sectionName(f.id)+' '+f.initialHp+' → '+f.hp+'｜'+(f.controlledBy!==f.side?'被攻方控制':f.hp<=0?'已破壞':'守方控制'));
  for(const f of result.forts)logs.push((f.kind==='wall'?'城牆':'城門')+'耐久 '+f.before+' → '+f.after);
  return {battleId,armies:result.armies,contact:result.contact,ammo,morale:morale.map((n,i)=>n/Math.max(1,people[i])),outcome:result.outcome,reason:result.reason,territoryCandidate:result.territoryCandidate,withdrawalLog:result.withdrawalLog};
