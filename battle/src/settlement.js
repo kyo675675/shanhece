@@ -37,11 +37,9 @@ function propose(snapshot,result){
    if(g.equipment!=null){assert(Object.keys({...equipped,...g.equipment}).every(k=>eq(equipped[k]||0,g.equipment[k]||0)),'配備清單不符兵種階級');}
    addBag(x.equippedBefore,equipped);addBag(inputGear,equipped);
    const armor=g.unit==='cavalry'?Math.max(2,g.tier):g.tier,level=g.level??a.unitLevels?.[g.unit]??0;
-   const [d,h,l,c]=(failed?[[55,20,10,15],[40,25,15,20],[30,25,25,20],[20,25,35,20]]:[[50,30,20,0],[35,30,35,0],[25,30,45,0],[15,25,60,0]])[armor];
-   const counts={dead:0,captured:0,heavy:0,light:0};
-   for(let i=0;i<loss;i++){const v=rng()*100;if(v<d&&rng()>=(g.unit==='shield_infantry'&&level>=7?.15:0)&&!(defend&&g.unit!=='artillery'&&R.has(a,'mil_t7')&&rng()<.1))counts.dead++;else if(overrun||v>=100-c)counts.captured++;else if(v<d+h)counts.heavy++;else counts.light++;}
-   let routed=q.routed||0,remaining=q.remainingPeople-routed;
-   if(failed&&q.stranded){counts.captured+=remaining;remaining=0;}
+   assert(q.casualties,'缺少新版傷亡分類');
+   const counts=clone(q.casualties);
+   let routed=q.routed||0,remaining=q.remainingPeople-routed-(q.strandedCaptured||0);
    assert(qty(routed)&&qty(remaining)&&initial===remaining+routed+sum(Object.values(counts),n=>n),'人員分流不守恆');
    const report={groupId:g.id,unit:g.unit,tier:g.tier,initial,remaining,...counts,routed,escaped:q.escaped?q.remainingPeople:0,released:0,crewAdded:0,completeCrews:0,partialCrewPeople:remaining%crew,gearLost:{},gearRecovered:{},gearReplaced:{},woundedEquipment:{}};
    const rates={};
@@ -137,7 +135,7 @@ function propose(snapshot,result){
  const populationLedger={before:populationBefore,afterIncludingDeadAndRouted:populationAfter};
 
  const territory=result.territoryCandidate&&designated?{siteId:snapshot.siteId,ownerId:designated.ownerId,armyId:designated.armyId}:null;
- const report={battleId:snapshot.battleId,round:snapshot.round,type:snapshot.type,outcome:result.outcome,reason:result.reason,armies:armies.map(({next,...x})=>x),forts,caches,captives,territory,populationLedger};
+ const report={battleId:snapshot.battleId,round:snapshot.round,type:snapshot.type,outcome:result.outcome,reason:result.reason,sections:result.sections||[],siegeLog:result.siegeLog||[],armies:armies.map(({next,...x})=>x),forts,caches,captives,territory,populationLedger};
  return {status:'settlement-preview',commitReady:false,battleId:snapshot.battleId,revision:snapshot.revision,armies,forts,report,caches,captives,territory,checks:{combatPopulation:true,totalPopulation:true,inventoryConsumption:true,equipmentConservation:true,cashConservation:true,fortDurability:true},archivePolicy:'返營歸檔只存軍報，不再次扣除資產'};
 }
 const api={propose};root.BATSettlement=api;if(typeof module!=='undefined')module.exports=api;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1366">
-<title>《山河策：古風村落經營與征伐》V2.6.6-BUG02-07</title>
+<title>《山河策：古風村落經營與征伐》V2.7.0 MAP-FIX-07 · BAT-ART-01</title>
 <link rel="stylesheet" href="styles/legacy.css">
 <link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/components.css">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="styles/widgets.css">
 <link rel="stylesheet" href="styles/immersive.css">
 <link rel="stylesheet" href="styles/picture-ui.css">
+<link rel="stylesheet" href="styles/start.css">
 </head>
 <body class="awaitChrome">
 <div id="chromeNotice" role="status"><strong>山河策・桌機版</strong><p>請使用最新版桌機 Google Chrome 開啟遊戲。</p></div>
@@ -21,7 +22,7 @@
     <span class="seal-box">山河策</span>
     <div>
       <div style="font-weight:700;color:#f5deb3;font-size:var(--fs-title);">古風村落經營與征伐</div>
-      <div class="text-muted" id="versionTag">V2.6.6-BUG02-07</div>
+      <div class="text-muted" id="versionTag">V2.7.0-MAP</div>
     </div>
   </div>
 
@@ -120,6 +121,7 @@
 
 <div class="toast-bar" id="toastBar"></div>
 
+<script src="ui/atlas-data.js"></script>
 <script src="battle/src/catalog.js"></script>
 <script src="battle/src/combat-data.js"></script>
 <script src="battle/src/rules.js"></script>
@@ -140,10 +142,10 @@
 <script src="battle/ledger.js"></script>
 <script src="battle/bridge.js"></script>
 <script>
-const GAME_VERSION = 'V2.6.5-BAT-M02-R1';
+const GAME_VERSION = 'V2.7.0-MAP';
 const DEFAULT_TAX_RATE = 15; // M10：新局預設中稅
 const INITIAL_CAMP_COPPER = 300; // M11：軍營首季維護準備金
-const SAVE_STORAGE_PREFIX = 'shanhece_bat_m02_r1_slot_';
+const SAVE_STORAGE_PREFIX = 'shanhece_map270_slot_';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -1116,7 +1118,7 @@ const topVal=dice32(65,75);
 
   // 00 模組第 6 章：開局總人口 19 人（3 將領 + 5 農夫 + 5 獵戶 + 2 伐木工 + 1 採石工 + 1 築城隊 + 2 護村鄉勇 = 19 人，閒置 0 人）
   return {
-    version: GAME_VERSION,batSeed:Math.floor(Math.random()*4294967296),batSequence:0,batReplays:[],sites:{house:[1,1,1,1,1,1,1,1,1,1],granary:[1],farm:[]},nextBuilding:0,barracks:[1],hp32:500,targets32:{},campStock:{},campCash:INITIAL_CAMP_COPPER,officeIdle:[0,0,0],ledger:[],arrears:{},refugees:0,studies:[],pursuit:[],captives:[],moored:[],tax32:DEFAULT_TAX_RATE,taxSchemeE:true,
+    version: GAME_VERSION,atlas:{version:SHAtlas.version,site:SHAtlas.defaults[0],chosen:false,realmId:1},batSeed:Math.floor(Math.random()*4294967296),batSequence:0,batReplays:[],sites:{house:[1,1,1,1,1,1,1,1,1,1],granary:[1],farm:[]},nextBuilding:0,barracks:[1],hp32:500,targets32:{},campStock:{},campCash:INITIAL_CAMP_COPPER,officeIdle:[0,0,0],ledger:[],arrears:{},refugees:0,studies:[],pursuit:[],captives:[],moored:[],tax32:DEFAULT_TAX_RATE,taxSchemeE:true,
     day: 1,
     morale: 80,
     reputation: 50,
@@ -3150,7 +3152,7 @@ function renderHubContent(preserveDraft = false) {
   else if (activeHub === 'academy') body.innerHTML = renderAcademyHub();
   else if (activeHub === 'military') body.innerHTML = renderMilitaryHub();
 if(activeHub==='census'){body.insertAdjacentHTML('afterbegin',ledger32());body.insertAdjacentHTML('beforeend',accounts32());}
-  body.insertAdjacentHTML('afterbegin',officeHelp261());
+  body.insertAdjacentHTML('afterbegin',officeHelp261()+mapFixGuidePanel(activeHub));
 
 
   if (preserveDraft && sameHub) {
@@ -3301,7 +3303,7 @@ function renderCensusHub() {
     const best=peakM02(stats);
     return statLabels.map(s=>{
       const val=stats[s.key]||0;
-      return `<span style="color:${colorM02(statRankM02(val))};${s.key===best?'font-weight:800;':''}">${s.key===best?'★':''}${s.label} ${val}</span>`;
+      return `<span title="${escapeHtml(mapFixStatTip(s.key))}" style="color:${colorM02(statRankM02(val))};${s.key===best?'font-weight:800;':''}">${s.key===best?'★':''}${s.label} ${val}</span>`;
     }).join('｜');
   };
 
@@ -3395,10 +3397,11 @@ ${skillList32(c)}
           return `
             <div class="card-item">
               <div class="card-head">
-<span><button class="btn-sm" onclick="pinOfficer(${GameState.generals.indexOf(g)})">${g.favorite?'★ 已收藏':'☆ 收藏'}</button> ${escapeHtml(g.name)}</span>
+<span><button class="btn-sm" onclick="pinOfficer(${GameState.generals.indexOf(g)})">${g.favorite?'★ 已收藏':'☆ 收藏'}</button> ${escapeHtml(g.name)} <button class="btn-sm" onclick="renameOfficerMapFix(${GameState.generals.indexOf(g)})">改名</button></span>
                 <span class="badge ${g.status === 'village' ? 'jade' : 'crimson'}">${getGeneralTaskLabel(g)}</span>
               </div>
 ${skillList32(g,true)}
+${mapFixOfficerDetails(g)}
               ${heldEdictName ? `<div class="text-dim">執掌政令：<strong>${escapeHtml(heldEdictName)}</strong>${g.status !== 'village' ? ' <span class="text-crimson">（離村暫停加成）</span>' : ' <span class="text-jade">（加成生效中）</span>'}</div>` : ''}
               <div class="text-dim">${renderCandidateStats(g.stats)}</div>
               <div>
@@ -4450,7 +4453,7 @@ function renderTradeCaravanSub() {
           </div>
         </div>
         <div class="grid-3">
-          <div>目標城鎮：<select id="cvTownSel" onchange="activeCaravanSetupDraft.townId=this.value;renderHubContent();" style="width:100%;">
+          <div><button onclick="SHMap.open(1,activeCaravanSetupDraft.townId)">輿圖選城</button> 目標城鎮：<select id="cvTownSel" onchange="activeCaravanSetupDraft.townId=this.value;renderHubContent();" style="width:100%;">
             ${activeTowns.map(t => `<option value="${t.id}" ${draft.townId === t.id ? 'selected' : ''}>${t.name}（單程 ${m02HomeDays(t)}日｜盛產：${getTownSpecialtyLabel(t)}）</option>`).join('')}
           </select></div>
           <div>必備領隊（0 載重）：<select id="cvLeaderSel" onchange="activeCaravanSetupDraft.leaderId=this.value;renderHubContent();" style="width:100%;">
@@ -4737,7 +4740,7 @@ GameState.officeIdle[1]=Math.max(0,GameState.officeIdle[1]-draft.porters);
 
 const newcv=GameState.caravans.at(-1);reportStart(newcv);cashTransfer('商棧','商隊',draft.copper,fromPlan?'委任撥補':'派遣撥款',newcv.id);
 draft.escort=escortFrom();draft.guards=0;
-  addLog(`【商隊出航】領隊「${ldr.name}」率隊前往「${town.name}」（預計 ${town.dist} 日），成交後平安返村計聲望${pauseNote}。`, 'good');
+  addLog(`【商隊出航】領隊「${ldr.name}」率隊前往「${town.name}」（預計 ${m02HomeDays(town)} 日），成交後平安返村計聲望${pauseNote}。`, 'good');
   updateAllUI();
 }
 
@@ -4973,7 +4976,7 @@ function m02Original_openCaravanTownModal(caravanId){
     <div class="card-item">
       <div class="card-head"><span>🗺 行程決策：返航回村 或 多城繞行續航</span></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="btn-jade" onclick="caravanDepartReturn('${cv.id}')">🏠 滿載返航回清溪村（預計 ${town.dist} 日）</button>
+        <button class="btn-jade" onclick="caravanDepartReturn('${cv.id}')">🏠 滿載返航回清溪村（預計 ${m02HomeDays(town)} 日）</button>
         <span>或 前往下一城鎮：</span>
         <select id="cvNextTownSel">
           ${otherTowns.map(ot => {
@@ -5080,7 +5083,7 @@ function m02Original_caravanDepartReturn(caravanId){
   const town = GameState.towns[cv.townId];
 if(cv.army){marchHome(cv.army);closeModal();updateAllUI();return}
   cv.status = 'returning';
-  cv.remDays = town ? m02HomeDays(town) : 5;
+  cv.remDays = cv.legDays = town ? m02HomeDays(town) : 5;
   closeModal();
   addLog(`【商隊返航】「${cv.townName}」商隊啟程返回清溪村（預計 ${cv.remDays} 日）。`, 'good');
   updateAllUI();
@@ -5097,7 +5100,7 @@ function m02Original_caravanDepartNextTown(caravanId){
   if (!curTown || !nextTown || nextTown.hidden || nextTown.id === curTown.id) return; if(tradeBanned(curTown)||tradeBanned(nextTown))return showToast('敵國禁運');
   const hopDays = getTownLegDays(curTown, nextTown);
 if(cv.army){if(goTown(cv.army,nextTown,hopDays)){closeModal();updateAllUI()}return}
-  cv.townId = nextTown.id;
+  cv.mapFrom=curTown.id;cv.townId = nextTown.id;
   cv.townName = nextTown.name;
   cv.haggleLock = null; // 05 模組第 3.3 節：下一站開啟新貨單時方重新議價判定並鎖定
   cv.status = 'outbound';delete cv.m02Arrival;
@@ -6012,7 +6015,7 @@ case 'nation':content=realmPanel(nationState());break;
  default:content=`<div class="panel-box"><div class="section-title">軍務總覽</div><div>守城軍 ${defenders().length} 隊｜護村鄉勇（待命隊） ${GameState.unarmedMilitia||0} 人｜第一波失守後由後備軍與護村鄉勇（待命隊）接戰</div><div class="grid-3">${REGULARS.map(u=>{const h=getHomeTierCounts(u),n=h[1]+h[2]+h[3];return `<div class="card-item">${u.name}<br>後備軍 ${n} 組／已編入各隊 ${Math.max(0,(GameState.troops[u.id]||0)-n)} 組／總數 ${GameState.troops[u.id]||0} 組</div>`}).join('')}</div><div>軍事人口 ${used.militaryUsed}/${caps.militaryCap}｜城防 ${def.peaceDef}/${def.warDef}｜治安 ${localMilitary().security}/100</div><div>遠征 ${currentExpedition()?escapeHtml(currentExpedition().targetName):'無'}｜巡防 ${localMilitary().patrol?'執行中':'無'}｜斥候 ${localMilitary().scout?'執行中':'無'}｜委託 ${commissionState().active.length} 隊｜國戰 ${nationState().detachment?'出兵中':'無'}</div></div>`;
  }
 if(militaryTab==='overview')content+=`<div class="panel-box">傷兵：輕 ${GameState.lightWoundedList.length}／重 ${GameState.heavyWoundedList.length} <button onclick="openWoundedModal()">檢視及救治</button></div>`+pursuitUI32()+history34();
-return nav+(militaryTab==="overview"?alert:"")+`<div class="mil-content" role="tabpanel">${content}</div>`;
+return '<button onclick="SHMap.open(2)">山河輿圖 · 軍事</button>'+nav+(militaryTab==="overview"?alert:"")+`<div class="mil-content" role="tabpanel">${content}</div>`;
 }
 function history34(){return `<div class="panel-box"><div class="section-title">戰事紀錄・${GameState.battleReports.length} 份戰報</div>${GameState.prisoners?`<button onclick="openPrisonerModal()">處置俘虜 ${GameState.prisoners} 人</button>`:''}${GameState.battleReports.map((r,i)=>`<div class="card-item">第 ${r.day??'—'} 日｜${escapeHtml(r.title||'作戰戰報')} <button onclick="openBattleReportModal(${i})">詳閱戰報</button></div>`).join('')||'尚無戰報'}</div>`}
 function armoryCanReceive(returned, issued = {}, count = 1) {
@@ -6191,7 +6194,7 @@ function resolveExpeditionBattle(exp) {
     siege:exp.siege
   });
   if(exp.roamId){const z=ecologyState(),r=z.roaming.find(x=>x.id===exp.roamId);if(r){if(enemyCount(r.force)===0){z.roaming=z.roaming.filter(x=>x!==r);localMilitary().security=Math.min(100,localMilitary().security+8);}else{r.born=GameState.day;ecologyLog('殘軍逃散重整，仍可能投靠據點。');}}}
-  if(exp.siege&&report.outcome==='win'&&enemyCount(ensureEnemyWorld()[exp.campId])===0)markConquest(exp,[exp,...joined].reduce((n,p)=>n+localPeople(p),0));
+  if(exp.siege&&report.outcome==='win'&&report.territoryCandidate&&enemyCount(ensureEnemyWorld()[exp.campId])===0)markConquest(exp,[exp,...joined].reduce((n,p)=>n+localPeople(p),0));
   if(exp.siege){report.heavyCount+=(exp.siege.wounded||0);report.logs.unshift(...exp.siege.logs,`圍城軍糧 ${exp.siege.food}、火藥 ${exp.siege.ammo}；進入方陣攻防。`);}
   for(const p of joined)m02In(m02Find(p)||GameState,()=>{if(wiped(p))loseParty(p);else if(!exp.engaged32||wiped(exp))marchHome(p)});
   GameState.battleReports.unshift(report);
@@ -6577,9 +6580,10 @@ function tickOccupied(){const s=siegeWorks();if(s.lastDay===GameState.day)return
   mobilizeEnemy(e);
   GameState.clearedCamps=GameState.clearedCamps.filter(k=>k!==id);if(id==='B03')GameState.b03Active=true;flagLostSite(id);delete s.sites[id];addLog('【據點失守】'+x.name+' 遭敵軍奪回，庫存全損；相關編隊待令。','warn');}}}}
 
-function siegeStep(exp){const e=ensureEnemyWorld()[exp.campId],f=fortFor(exp.campId),z=exp.siege,s=siegeWorks();z.round++;const r=z.reinforcement;const pending=r&&z.round<r.arrival?r.n:0;if(r&&z.round===r.arrival)z.logs.push('援軍 '+r.n+' 人抵達。');const men=UNIT_TYPES.reduce((n,u)=>n+(exp.squadCounts[u.id]||0)*(u.manpower||1),0)-pending;const food=Math.ceil(men*1.4);if(!men||(!exp.transport&&getAvailableFoodUnits()<food)||z.round>12)return 'retreat';if(!exp.transport)consumeVillageFood(food);z.food+=food;const used=Math.min(e.stock.rice||0,enemyCount(e));e.stock.rice-=used;if(used<enemyCount(e))e.morale=Math.max(0,e.morale-8);if(z.strategy==='parley'&&enemyStrength(e)<men*20)e.morale=Math.max(0,e.morale-8);
+function siegeStep(exp){const e=ensureEnemyWorld()[exp.campId],f=fortFor(exp.campId),z=exp.siege,s=siegeWorks();z.round++;const r=z.reinforcement;const pending=r&&z.round<r.arrival?r.n:0;if(r&&z.round===r.arrival)z.logs.push('援軍 '+r.n+' 人抵達。');const men=UNIT_TYPES.reduce((n,u)=>n+(exp.squadCounts[u.id]||0)*(u.manpower||1),0)-pending;const food=Math.ceil(men*1.4);if(!men||(!exp.transport&&getAvailableFoodUnits()<food))return 'retreat';if(!exp.transport)consumeVillageFood(food);z.food+=food;const used=Math.min(e.stock.rice||0,enemyCount(e));e.stock.rice-=used;if(used<enemyCount(e))e.morale=Math.max(0,e.morale-8);if(z.strategy==='parley'&&enemyStrength(e)<men*20)e.morale=Math.max(0,e.morale-8);
  z.logs.push('圍城第 '+z.round+' 回合，寨牆 '+f.wall+'、寨門 '+f.gate+'。');
- if(e.morale<=20||!enemyCount(e))return 'surrender';
+ if(z.strategy==='parley'&&(e.morale<=20||!enemyCount(e)))return 'surrender';
+ if(!enemyCount(e)&&!f.wall&&!f.gate)return 'surrender';
  if(pending||z.strategy==='parley'||z.strategy==='wait'&&!r)return 'continue';
  return 'battle';}
 function finishSurrender(exp){const e=ensureEnemyWorld()[exp.campId],n=enemyCount(e);exp.prisoners=(exp.prisoners||0)+n;e.units.forEach(u=>u.men=0);if(exp.campId==='B03')GameState.b03Active=false;else if(!GameState.clearedCamps.includes(exp.campId))GameState.clearedCamps.push(exp.campId);markConquest(exp);const l=GameState.generals.find(g=>g.id===exp.leaderId);GameState.battleReports.unshift({day:GameState.day,title:exp.targetName+' 守軍投降',outcome:'win',deadCount:0,capturedCount:0,heavyCount:exp.siege.wounded||0,lightCount:0,lootSummary:'守軍投降，俘虜 '+n+' 人。',logs:exp.siege.logs});}
@@ -6898,11 +6902,20 @@ function retireOldGuard(s){
  s.troops.footman=tc[1]+tc[2]+tc[3];return s;
 }
 function militiaChange(delta){
- if(delta===1&&getIdleVillagers()>0)GameState.unarmedMilitia++;
- else if(delta===-1&&GameState.unarmedMilitia>0)GameState.unarmedMilitia--;
- else return false;
- updateAllUI();return true;
+ if(!batOrder(null)||!Number.isSafeInteger(delta)||!delta)return false;
+ if(delta>0&&delta>getIdleVillagers()||delta<0&&-delta>GameState.unarmedMilitia)return showToast('請核對閒置村民及鄉勇人數');
+ GameState.unarmedMilitia+=delta;updateAllUI();return true;
 }
+function militiaBatchSync(value){
+ const mode=el32('militiaMode'),range=el32('militiaRange'),qty=el32('militiaQty'),release=mode.value==='release';
+ const max=release?GameState.unarmedMilitia:getIdleVillagers();
+ const n=Math.max(0,Math.min(max,Math.floor(Number(value)||0)));
+ range.max=qty.max=max;range.value=qty.value=n;
+ el32('militiaMax').textContent=max;el32('militiaAfter').textContent=GameState.unarmedMilitia+(release?-n:n);
+ el32('militiaConfirm').disabled=!n;return n;
+}
+function militiaBatchCommit(){const n=militiaBatchSync(el32('militiaQty').value);if(n)militiaChange(el32('militiaMode').value==='release'?-n:n)}
+
 
 
 
@@ -6915,16 +6928,15 @@ function militiaChange(delta){
 function armyReserve(){return GameState.campStock}
 
 function renderArmyReserve(){return renderPartySpare()+renderSiegeCargo()}
-function applyBinaryGearLoss(sq,groups,party,logs){const req=enemyGear(sq),keys=Object.keys(req);if(!keys.length)return;const a=party&&!inVillage(party)?party.supplies:GameState.stock;const u=UNIT_TYPES.find(u=>u.id===sq.id);for(let i=0;i<groups;i++){if((GameState.troopTierCounts[sq.id][sq.tier]||0)<=0||party&&!(party.tiers?.[sq.id]?.[sq.tier]>0))break;if(Math.random()>=.08)continue;const k=keys[Math.floor(Math.random()*keys.length)];if((a[k]||0)>=req[k]){a[k]-=req[k];logs.push('軍備損壞，備品補裝：'+ITEMS[k].name);continue;}GameState.troopTierCounts[sq.id][sq.tier]--;GameState.troops[sq.id]--;if(party){party.squadCounts[sq.id]--;if(party.tiers)party.tiers[sq.id][sq.tier]--;}if(party&&(party.transport||party.fixed))party.unarmedMilitia=(party.unarmedMilitia||0)+(u.manpower||1);else GameState.unarmedMilitia=(GameState.unarmedMilitia||0)+(u.manpower||1);for(const j of keys)if(j!==k){const q=party?.transport&&!inVillage(party)?Math.min(req[j],Math.max(0,Math.floor(party.transport.capacity-partyCargoUsed(party)))):req[j];a[j]=(a[j]||0)+q;}logs.push('軍備損壞，降為護村鄉勇：'+u.name);}}
 function resolveSiteCounterattack(id,x,attackers){
  const stationed=m02AllUnits().filter(p=>p.stationed&&p.id===id&&localPeople(p)>0);
  const force=makeEnemy('敵對村寨',attackers,2,true);
  if(stationed.length){
-  const report=resolveWorldBattle({title:x.name+' 據點聯合防守',mode:'site',siteId:id,force,parties:stationed,noMobilize:true});
+  const report=resolveWorldBattle({title:x.name+' 據點聯合防守',mode:'site',siteId:id,force,parties:stationed,noMobilize:true,defenseFort:x.fort});
   GameState.battleReports.unshift(report);
   for(const team of stationed)if(wiped(team))m02In(m02Find(team)||GameState,()=>loseParty(team));
   x.devPoints=Math.max(0,x.devPoints-report.deadCount*5);
-  if(stationed.some(p=>localPeople(p)>0)||!enemyCount(force))return null;
+  if(report.outcome!=='lose'||!enemyCount(force)||!report.territoryCandidate)return null;
  }
  return force
 }
@@ -7062,20 +7074,18 @@ function batResolveOnce(cfg) {
   ensureTroopTierCounts();
   ensureWoundedLists();
   const logs = [];
-  const requested=cfg.parties ? cfg.parties.reduce((n,p)=>n+localPeople(p),0) : UNIT_TYPES.reduce((n,u)=>n+Math.min(Math.max(0, cfg.squadCounts?.[u.id]||0), Object.values(cfg.tiers?cfg.tiers[u.id]:cfg.mode==='expedition'?(currentExpedition()?.tiers?.[u.id]||GameState.troopTierCounts[u.id]):getHomeTierCounts(u)).reduce((a,b)=>a+b,0)),0);
-  if(!requested && !cfg.militiaCount) return {day:GameState.day,title:cfg.title,outcome:'cancelled',deadCount:0,capturedCount:0,heavyCount:0,lightCount:0,lootSummary:'無可戰兵力，取消作戰。',logs:['無可戰兵力。']};
+  const requested=cfg.parties ? cfg.parties.reduce((n,p)=>n+localPeople(p)+(p.unarmedMilitia||0),0) : UNIT_TYPES.reduce((n,u)=>n+Math.min(Math.max(0, cfg.squadCounts?.[u.id]||0), Object.values(cfg.tiers?cfg.tiers[u.id]:cfg.mode==='expedition'?(currentExpedition()?.tiers?.[u.id]||GameState.troopTierCounts[u.id]):getHomeTierCounts(u)).reduce((a,b)=>a+b,0)),0);
+  if(!requested && !cfg.militiaCount && !cfg.party?.unarmedMilitia) return {day:GameState.day,title:cfg.title,outcome:'cancelled',deadCount:0,capturedCount:0,heavyCount:0,lightCount:0,lootSummary:'無可戰兵力，取消作戰。',logs:['無可戰兵力。']};
   const ldr = GameState.generals.find(g => g.id === cfg.leaderId);
 
   // 第 1 步：戰前檢定與彈藥來源。進入射程後逐回合按方陣配發。
 const initMorale=normal32(cfg.party||{});
   let myMorale = initMorale;
   const force=getBattleEnemy(cfg);
-  if(!force||!enemyCount(force))return {day:GameState.day,title:cfg.title,outcome:"cancelled",deadCount:0,capturedCount:0,heavyCount:0,lightCount:0,lootSummary:"敵軍已無兵力。",logs:["無敵軍可交戰。"]};
+  if(!force||!enemyCount(force)&&!(cfg.siege&&(cfg.city34?force.fort:fortFor(cfg.campId))&&Object.entries(cfg.city34?force.fort:fortFor(cfg.campId)).some(([k,v])=>['wall','gate'].includes(k)&&v>0)))return {day:GameState.day,title:cfg.title,outcome:"cancelled",deadCount:0,capturedCount:0,heavyCount:0,lightCount:0,lootSummary:"敵軍已無兵力。",logs:["無敵軍可交戰。"]};
   let enemyMorale=force.morale;
 
-  const gpTechMult = (hasTech('mil_t5') ? 0.88 : 1.0) * (hasTech('mil_t9') ? 0.85 : 1.0);
   let playerAmmo=0, enemyAmmo=0;
-  const hasGunpowder=true;
   // 構建參戰方陣列
   const activeSquads = [];
   let myTotalMen = 0;
@@ -7083,13 +7093,15 @@ const initMorale=normal32(cfg.party||{});
     const healthy = Math.min(cfg.militiaCount||0,GameState.unarmedMilitia||0);
     const t1 = Math.min(healthy, GameState.stock.cloth_armor || 0);
     const t2 = Math.min(Math.max(0, healthy - t1), GameState.stock.leather_armor || 0);
-    const avgArmor = (t1 * 4 + t2 * 9) / Math.max(1, healthy);
     for(const [tier,men] of [[0,healthy-t1-t2],[1,t1],[2,t2]]) if(men) activeSquads.push({id:'militia',name:'護村鄉勇（待命隊）',initial:men,men,armorTier:tier,range:3,speed:.8,aoe:1,power:15+[0,4,9][tier]});
     myTotalMen = healthy;
     logs.push(`【村防】後備軍與護村鄉勇（待命隊）共同防守，動員 ${healthy} 名鄉勇（配發 T1布甲 ${t1}、T2皮甲 ${t2}）。`);
   }
   {
-    for(const owner of (cfg.parties||[null])) UNIT_TYPES.forEach(u => {
+    for(const owner of (cfg.parties||[null])){
+      const party=owner||cfg.party;
+      if(party?.unarmedMilitia){const men=party.unarmedMilitia;activeSquads.push({owner:party,id:'militia',name:'隨隊護村鄉勇',initial:men,men,armorTier:0,crew:1});myTotalMen+=men;}
+      UNIT_TYPES.forEach(u => {
       const grp = (owner?.squadCounts||cfg.squadCounts)?.[u.id] || 0;
       if (grp > 0) {
         const available = owner ? owner.tiers[u.id] : cfg.tiers ? cfg.tiers[u.id] : cfg.mode === 'expedition' ? (currentExpedition()?.tiers?.[u.id]||GameState.troopTierCounts[u.id]) : getHomeTierCounts(u);
@@ -7100,12 +7112,10 @@ const initMorale=normal32(cfg.party||{});
           if (!groups) continue;
           const men = groups * (u.manpower || 1);
           myTotalMen += men;
-          const baseStat = ['defense','site'].includes(cfg.mode) ? u.def + (u.garrisonBonus || 0) : u.atk;
-          const dry = u.usesGunpowder && !hasGunpowder;
-          activeSquads.push({owner,id:u.id, combatId:dry?'footman':u.id, name:u.name, tier, initial:men, men, range:dry?1:u.range, speed:dry?1:u.speed, aoe:dry?1:u.aoe, power:(dry?14:baseStat)*getTierPowerMultiplier(tier), crew:dry?1:(u.manpower||1)});
+          activeSquads.push({owner,id:u.id,name:u.name,tier,initial:men,men,crew:u.manpower||1});
         }
       }
-    });
+    });}
   }
 
   if(!activeSquads.length)return {day:GameState.day,title:cfg.title,outcome:'cancelled',deadCount:0,capturedCount:0,heavyCount:0,lightCount:0,lootSummary:'無可戰兵力',logs:['未投入兵團']};
@@ -7184,7 +7194,7 @@ const result32=batFight(cfg,activeSquads,enemies,force,logs);
 
 
 
-  // 第 3 步：勝負裁決優先序（第一優先：敵軍全滅且我軍 >= 1 人無條件獲勝）
+  // 勝敗由 BAT 引擎裁決；世界只處理任務及資產。
   let outcome = result32.outcome==='left-win'?'win':result32.outcome==='right-win'?'lose':'draw';
   if(cfg.mode==='intercept'&&enemyMen>0&&myTotalMen>0&&myMorale>=40&&result32.contact&&outcome!=='lose')outcome='intercept_partial';
   logs.push('【交戰結果】'+({win:'我軍獲勝',lose:'我軍失利',draw:'雙方對峙',intercept_partial:'迎敵後撤回村防'})[outcome]);
@@ -7195,10 +7205,10 @@ const cache=cache32(cfg);
   const failed=outcome==='lose';
 
   const friendlyLosses=[]; let rebuildCost=0, rebuildDays=0;
-  for(const sq of activeSquads)m02In(m02Find(sq.id==='militia'?null:sq.owner||cfg.party)||GameState,()=>{
+  for(const sq of activeSquads)m02In(m02Find(sq.owner||(sq.id==='militia'?null:cfg.party))||GameState,()=>{
     const loss=sq.initial-sq.men;
     const armor=sq.armorTier ?? (sq.id==='cavalry'?Math.max(2,sq.tier):sq.tier);
-const counts=losses32(sq,failed,!myTotalMen&&enemyMen>0,cfg.mode==='defense'),{dead,captured,heavy,light}=counts;let injuries=[[],[]],disarmed=0,crewReleased=0,crewAdded=0;
+const counts=sq.casualties,{dead,captured,heavy,light}=counts;let injuries=[[],[]],disarmed=0,crewReleased=0,crewAdded=0;
 
 
 
@@ -7206,11 +7216,11 @@ const counts=losses32(sq,failed,!myTotalMen&&enemyMen>0,cfg.mode==='defense'),{d
 
 
 
-    if(sq.id==='militia')GameState.unarmedMilitia-=loss;
+    if(sq.id==='militia'){if(sq.owner)sq.owner.unarmedMilitia-=loss;else GameState.unarmedMilitia-=loss;}
 const party=sq.owner||cfg.party||(cfg.mode==='expedition'?currentExpedition():null);const meta=sq.tier?{id:sq.id,tier:sq.tier,office:cfg.mode==='escort'?1:2,partyId:party?.partyId}:null;
     if(meta){
       const u=UNIT_TYPES.find(x=>x.id===sq.id), size=u.manpower||1;
-({injuries,disarmed,crewReleased,crewAdded}=wear32(sq,party,counts,outcome,cache));const groups=Math.ceil((sq.initial-sq.men)/size);
+if(result32.contact||loss)({injuries,disarmed,crewReleased,crewAdded}=wear32(sq,party,counts,outcome,cache));const groups=Math.ceil((sq.initial-sq.men)/size);
       GameState.troopTierCounts[sq.id][sq.tier]-=groups;
       if(party){party.squadCounts[sq.id]=Math.max(0,(party.squadCounts[sq.id]||0)-groups);if(party.tiers)party.tiers[sq.id][sq.tier]-=groups;}
 
@@ -7269,7 +7279,7 @@ const party=sq.owner||cfg.party||(cfg.mode==='expedition'?currentExpedition():nu
     logs.push('【第6步・清點所獲】'+lootSummary)
   } else if (outcome === 'win' && !['site','escort'].includes(cfg.mode)) {
 const recipient=batRecipient(cfg)||cfg.party;
-const captured=Math.floor(Math.max(0,initEnemyMen-enemyMen-escaped32)*.2);
+const captured=sum32(enemies,e=>e.casualties.captured);
     if(recipient?.transport)recipient.prisoners=(recipient.prisoners||0)+captured;else GameState.prisoners=(GameState.prisoners||0)+captured;
     const repGain=cfg.mode==='defense'||cfg.mode==='intercept'?15:cfg.roamId?(enemyMen===0||captured?20:0):cfg.campId?(enemyMen===0||captured?BANDIT_CAMPS_BASE.find(x=>x.id===cfg.campId)?.repReward||50:0):12;
 const fraction=ledger.full?0:escaped32?dice32(60,90)/100:!enemyMen?1:dice32(15,35)/100;
@@ -7302,7 +7312,7 @@ if(!enemyMen)for(const id of force.held32||[])m02In(typeof id==='object'?m02At(i
     enemyDevelopmentLoss(force,Math.max(0,initEnemyMen-enemyMen-escaped32)*5);
     logs.push('【據點戰損】發展度減少 '+(before-force.devPoints)+' 點，現為'+settlementLabel(force.devPoints)+'。');
   }
-  force.units=enemies.map(e=>({id:e.id,tier:e.tier,men:e.men}));force.morale=enemyMorale;if(cfg.party?.transport&&cfg.siege&&enemyMen>0&&myTotalMen>0&&myMorale>=40){cfg.party.engaged32=true;logs.push("雙方尚有兵力，請至兵馬司選擇再戰、休整或撤回。")}
+  force.units=enemies.map(e=>({id:e.id,tier:e.tier,men:e.men}));force.morale=enemyMorale;if(cfg.party?.transport&&cfg.siege&&outcome==='draw'&&myTotalMen>0&&myMorale>=40){cfg.party.engaged32=true;logs.push("雙方尚有兵力，請至兵馬司選擇再戰、休整或撤回。")}
   logs.push('【敵軍逐兵種戰損】'+enemies.map(e=>e.name+'：戰前 '+e.initial+'，剩餘 '+e.men).join('；'));
   logs.push('【我軍逐兵種戰損】'+friendlyLosses.map(e=>(e.partyIndex==null?'':e.partyIndex<0?'護村鄉勇（待命隊）・':cfg.mode==='defense'?(cfg.parties[e.partyIndex].partyId||'後備軍')+'・':(m02Group()?'村莊 '+batOwner(cfg.parties[e.partyIndex])+'・'+cfg.parties[e.partyIndex].partyId:'駐軍 '+(e.partyIndex+1))+'・')+e.id+'：陣亡 '+e.dead+'、被俘 '+e.captured+'、重傷 '+e.heavy+'、輕傷 '+e.light+'、潰散離隊 '+e.fled+'、軍備損壞解除武裝 '+e.disarmed+(e.crewReleased||e.crewAdded?'、火炮解編 '+e.crewReleased+'、火炮補組 '+e.crewAdded:'')).join('；'));
   if(settlementBattle&&enemyCount(force)>0&&!cfg.noMobilize){
@@ -7314,7 +7324,7 @@ if(!enemyMen)for(const id of force.held32||[])m02In(typeof id==='object'?m02At(i
   return {
     day: GameState.day,
     title: cfg.title,
-    battleId:result32.battleId,ledger,outcome,cityDeaths34:cfg.city34?Math.max(0,initEnemyMen-enemyMen-escaped32):undefined,
+    battleId:result32.battleId,ledger,outcome,battleReason:result32.reason,withdrawalLog:result32.withdrawalLog,territoryCandidate:result32.territoryCandidate,cityDeaths34:cfg.city34?Math.max(0,initEnemyMen-enemyMen-escaped32):undefined,
     deadCount,
     capturedCount,
     heavyCount,
@@ -7615,6 +7625,7 @@ function loadFromSlot(slot) {
     const loaded = migrateSaveState(data);
     setGameSpeed(0); modalQueue = [];
     GameState = loaded;
+    GameState.atlas.chosen=true;document.getElementById("pictureBack")?.click();
     closeModal();
     showToast(`✔ 已載入存檔槽 #${slot}`);
     updateAllUI();
@@ -7642,6 +7653,7 @@ function importSaveCode() {
     const loaded = migrateSaveState(parsed);
     setGameSpeed(0); modalQueue = [];
     GameState = loaded;
+    GameState.atlas.chosen=true;document.getElementById("pictureBack")?.click();
     closeModal();
     showToast('✔ 存檔匯入成功，已載入至 '+GAME_VERSION+'。');
     updateAllUI();
@@ -7652,6 +7664,7 @@ function importSaveCode() {
 
 function migrateSaveState(data){return m02Load(data)}
 function m02OriginalMigrate(data) {
+ if(data?.atlas?.version!==SHAtlas.version||!SHAtlas.sites.some(x=>x.id===data.atlas.site)||data.atlas.realmId!==1)throw Error('地圖版本不符，請開新局');
  if(data?.commandWorld)batValidateWorld(data);
  if(data?.battleCaches&&(!Array.isArray(data.battleCaches)||data.battleCaches.some(x=>!Number.isInteger(x?.expiry)||!x.stock||Object.values(x.stock).some(n=>!Number.isFinite(n)||n<0))))throw Error('戰場暫存錯誤');
  if(data?.batSettled&&Object.entries(data.batSettled).some(([k,v])=>!k||!v?.battleId||v.battleId!==v.ledger?.id))throw Error('結算識別錯誤');
@@ -7770,7 +7783,7 @@ function openCodexModal() {
 function openRestartConfirmModal() {
   openModal(
     '↺ 確認重新開局',
-    '<div>確定要重置當前清溪村進度並以 <strong>V2.6.5-BAT-M02-R1</strong> 基準重新開局嗎？</div>',
+    '<div>確定要重置當前清溪村進度並以 <strong>V2.7.0-MAP</strong> 基準重新開局嗎？</div>',
     `<button class="btn-crimson" onclick="setGameSpeed(0);modalQueue=[];GameState=createInitialState();closeModal();updateAllUI();showToast('✔ 已重新開局');">確認重開</button>
      <button onclick="closeModal()">取消</button>`
   );
@@ -7797,7 +7810,7 @@ function initialStateChecks(sample) {
 
 function openSelfTestModal() {
   const checks = [
-    { name: '基準版本號 V2.6.5-BAT-M02', ok: GAME_VERSION === 'V2.6.5-BAT-M02-R1' },
+    { name: '基準版本號 V2.6.5-BAT-M02', ok: GAME_VERSION === 'V2.7.0-MAP' },
     { name: '倉儲 21 大類完整定義', ok: CATEGORIES_21.length === 21 },
     ...initialStateChecks(createInitialState()),
     { name: '城鎮版圖 64 啟用 + 5 隱藏保留', ok: TOWNS_BASE.length === 69 && TOWNS_BASE.filter(t => !t.hidden).length === 64 }
@@ -7823,7 +7836,7 @@ function updateAllUI(preserveDraft = false) {
 
 // 00 模組第四章：快捷鍵綁定（Enter / NumpadEnter 推進 1 日，輸入框或彈窗開啟時自動防誤觸）
 document.addEventListener('keydown', (e) => {
-  if(!GameState||e.repeat||document.querySelector('dialog[open]')||e.target?.closest?.('button'))return;
+  if(window.SHMap?.visible()||!GameState||e.repeat||document.querySelector('dialog[open]')||e.target?.closest?.('button'))return;
   const tag = document.activeElement?.tagName || '';
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.target?.closest?.('.tech-tabs,[data-game-help] summary,[data-game-help] button')) return;
   const modalOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
@@ -7847,8 +7860,7 @@ function desktopChrome(ua) {
 window.onload = function () {
   if(!desktopChrome(navigator))return;
   document.body.classList.remove('awaitChrome');
-  GameState = createInitialState();
-  updateAllUI();
+  SHStart.open();
 };
 // V2.4.29.4: roster owns each field formation. Duty views are derived and never serialized.
 const dutyNames={town:'城鎮',defend:'守城軍',ready:'編成待命',patrol:'巡防',scout:'斥候',hunt:'剿匪',campaign:'征伐',garrison:'駐軍',reinforce:'援軍',commission:'委託',war:'國戰',nation:'前線運輸',supply:'據點補給',collect:'收運',retake:'奪回',home:'返村'};
@@ -7859,6 +7871,7 @@ function duty(p,kind,target,days,out=days){
  else if(kind!=='home'&&kind!=='defend'&&(!p.batBase||p.state==='ready'))batDepart(p);
  ensurePartyIdentity(p);
  const duration=kind==='home'?days:travelDays(p,out);if(kind!=='ready'&&kind!=='home'){p.training=false;p.spirit??=normal32(p);if(p.drills>=7){p.spirit=Math.min(120,p.spirit+5*getEdictMultiplier('military'));p.drills=0}}
+ if(kind!=='home'){p.mapFrom=p.mission?.kind==='town'&&p.state==='active'?p.mission.target:null;p.mapTarget=['war','nation'].includes(kind)?GameState.nationWar?.active?.target:kind==='reinforce'?m02AllExpeditions().find(e=>e.partyId===target)?.mission?.target:target}
  p.mission={kind,target,started:GameState.day,duration};
  p.arrival=duration?GameState.day+duration:null;
  delete p.remaining;delete p.remDays;delete p.returnDay;delete p.arrivalDay;
@@ -8376,7 +8389,15 @@ function train32(g,k,n=1,sp=1,selected=undefined){
  g.specialty=g.skills[0]||empty32
 }
 function xpNeed32(v){return Math.ceil(4+v*v/500+Math.max(0,v-89)**2)}
-function skillList32(g,manage=false){return g.skills.map((x,i)=>`<div class="text-dim"><span style="color:${skillColorM02(x)}">${x.name}</span> · ${x.effect} ${Math.round(x.bonus*100)}% ${manage?button32('遺忘',`forget32('${g.id}',${i})`):''}</div>`).join('')+`空格 ${5-g.skills.length}/5`}
+function skillList32(g,manage=false){return skillsOf32(g).map((x,i)=>`<div class="text-dim" title="${escapeHtml(mapFixSkillTip(x))}"><span style="color:${skillColorM02(x)}">${escapeHtml(x.name)}</span> · ${escapeHtml(x.effect)} ${Math.round(x.bonus*100)}% ${manage?button32('遺忘',`forget32('${g.id}',${i})`):''}<small style="display:block;margin-left:8px">${escapeHtml(mapFixSkillTip(x))}</small></div>`).join('')+`空格 ${5-skillsOf32(g).length}/5`}
+function renameOfficerMapFix(index){
+ if(!batOrder(null))return;
+ const g=GameState.generals[index];if(!g)return;
+ const value=prompt('修改在籍武將姓名（1～16字）',g.name);
+ if(value===null)return;const name=value.trim();
+ if(!name||[...name].length>16||!/^[-·・． \p{L}\p{N}]+$/u.test(name))return showToast('姓名限1～16字，可用文字、數字、空格及連字號。');
+ g.name=name;updateAllUI();showToast('武將姓名已更新');
+}
 function forget32(id,i){const g=officer32(id);if(g&&confirm('遺忘此專長及其熟練度？')){const removed=g.skills[i]?.baseName;g.skills.splice(i,1);for(const e of Object.values(GameState.edicts||{}))if(e.generalId===g.id&&e.skillName===removed)delete e.skillName;g.specialty=g.skills[0]||empty32;updateAllUI()}}
 function keep32(id){let s=GameState,c=s.gateCandidates.find(c=>c.id===id),cost=Math.max(10,Math.ceil(value32(c,false,true)*.05))
  if(s.copper<cost||c.kept>=3||c.keep||s.gateCandidates.filter(x=>x.keep).length>=5)return showToast('銀錢不足或已達挽留上限')
@@ -8852,17 +8873,6 @@ function flee32(squads,tag='逃兵',levels={}){
  return force
 }
 function release32(p){if(!p.prisoners)return;let f=flee32([{id:'footman',tier:1,men:p.prisoners}],'散兵');if(f)f.equipment={};p.prisoners=0}
-function losses32(sq,failed,overrun,defend){
- const armor=parts32(sq),[d,h,l,c]= (failed?[[55,20,10,15],[40,25,15,20],[30,25,25,20],[20,25,35,20]]:[[50,30,20,0],[35,30,35,0],[25,30,45,0],[15,25,60,0]])[armor]
- let dead=0,captured=0,heavy=0,light=0
- for(let n=sq.initial-sq.men-sq.fled;n>0;n--){
- let r=Math.random()*100
- if(r<d&&Math.random()>=(sq.id==='shield_infantry'&&sq.level>=7?.15:0)&&!(defend&&sq.id!=='artillery'&&hasTech('mil_t7')&&Math.random()<.1))dead++
- else if(overrun||r>=100-c)captured++
- else if(r<d+h)heavy++
- else light++}
- return {dead,captured,heavy,light}
-}
 function cache32(cfg){
  const s=GameState,site=cfg.national?.site||cfg.city34||cfg.siteId||(cfg.roamId?'R'+cfg.roamId:cfg.campId||cfg.party?.position||cfg.parties?.[0]?.position||'村落')
  const pack={site,expiry:s.day+3,stock:{}};s.battleCaches??=[];s.battleCaches.push(pack);return pack.stock
@@ -9037,7 +9047,10 @@ function enlistEquipped34(u,tier){
  GameState.unarmedMilitia-=src.local;GameState.troopTierCounts[u.id][tier]++;GameState.troops[u.id]++;return true;
 }
 function militia34(){
- return panel32('護村鄉勇（待命隊） · '+GameState.unarmedMilitia+' 人','留村守備，不需自備軍械。先將閒置村民編入護村鄉勇，再由護村鄉勇整編為正規後備軍。<p>'+button32('編入一人','militiaChange(1)',!getIdleVillagers())+button32('退回一人','militiaChange(-1)',!GameState.unarmedMilitia)+'</p>')
+ const max=getIdleVillagers(),n=Math.min(1,max),current=GameState.unarmedMilitia;
+ return panel32('護村鄉勇 · '+current+' 人',`留村守備，不需自備軍械。先由閒置村民編入護村鄉勇，再整編為正規後備軍。
+ <div class="freight-controls"><select id="militiaMode" onchange="militiaBatchSync(1)"><option value="recruit">批量編入</option><option value="release">批量退回</option></select><input id="militiaRange" aria-label="護村鄉勇人數" type="range" min="0" max="${max}" value="${n}" oninput="militiaBatchSync(this.value)" style="flex:1;min-width:75px"><input id="militiaQty" type="number" aria-label="數量" min="0" max="${max}" value="${n}" oninput="militiaBatchSync(this.value)" style="width:78px"><button class="btn-sm" onclick="militiaBatchSync(Number.MAX_SAFE_INTEGER)">最大</button></div>
+ <div>可操作上限 <b id="militiaMax">${max}</b> 人｜完成後 <b id="militiaAfter">${current+n}</b> 人｜額外資源消耗：無</div><button id="militiaConfirm" onclick="militiaBatchCommit()" ${n?'':'disabled'}>確認編制</button>`)
 }
 function dept34(){
  const ps=militaryParties()
@@ -9103,9 +9116,10 @@ function pickMission34(code){
  const units=ready34().filter(p=>code.startsWith('city_')||dutyOptions(p).some(x=>x.kind+'_'+x.id===code))
  return `<div style="margin-top:8px"><select style="max-width:100%" id="go34${code}"><option value="">${units.length?'選擇待命軍隊':'無可出征軍隊'}</option>${units.map(p=>`<option value="${p.partyId}">${escapeHtml(p.partyName||p.partyId)} · ${localPeople(p)}人 · 糧${Math.floor(packFood(p.supplies))}份</option>`).join('')}</select> ${button32('出征',`send34('${code}')`,!units.length)}</div>`
 }
-function send34(code){
- const p=partyById(el32('go34'+code)?.value)
+function send34(code,selectedId){
+ const p=partyById(selectedId||el32('go34'+code)?.value)
  if(!p||!ready34().includes(p))return showToast('請選擇有主將及兵力的待命軍隊')
+ if(!batOrder(p))return;
  if(code.startsWith('city_')){
  const t=targets34().find(x=>x.id===code.slice(5))
  if(!t)return showToast('目標已變更')
@@ -9174,11 +9188,12 @@ function siegeCity34(p){
  const before=warMen(t)
  if(before&&(!t.guard34||enemyCount(t.guard34)!==before)){
  const grade=siteGrade(t,enemyDice()),level=Math.max(1,grade-1)
+ const previousFort=t.guard34?.fort;
  t.guard34=levyForce(t.realm===3?'草原敵軍':'敵國正規軍',before,grade,false,level===1?[100,0]:level===2?[0,100]:[0,0])
- t.guard34.fort={wall:grade*100,maxWall:grade*100}
+ t.guard34.fort=previousFort||{wall:grade*100,maxWall:grade*100}
  }
  let report
- if(before){
+ if(before||t.guard34?.fort?.wall>0||t.guard34?.fort?.gate>0){
  const f=t.guard34
  report=resolveWorldBattle({title:'攻城 · '+t.name,mode:'expedition',force:f,party:p,...(joined.length?{parties:[p,...joined]}:{}),tiers:p.tiers,squadCounts:p.squadCounts,leaderId:p.leaderId,city34:t.id,siege:true,repReward:0})
  const remaining=enemyCount(f)
@@ -9187,7 +9202,7 @@ function siegeCity34(p){
  report.logs.push(`【攻城】守軍 ${before} → ${remaining} 人，發展度 ${t.devPoints}。`)
  GameState.battleReports.unshift(report);queueModal('battle',()=>openBattleReportModal(0))
  }
- if((!before||report?.outcome==='win'&&!enemyCount(t.guard34))&&[p,...joined].some(q=>localPeople(q)>0&&!q.dispersed&&!q.assetsSettled)){
+ if((!report&&!before||report?.outcome==='win'&&!enemyCount(t.guard34)&&report.territoryCandidate)&&[p,...joined].some(q=>localPeople(q)>0&&!q.dispersed&&!q.assetsSettled)){
  const old=t.realm,seat=t.seat
  t.realm=1;t.seat=false;t.playerControl=true;occupationGain(t,'player',t.devPoints);t.vacant=Math.floor(t.devPoints/10);delete t.guard34
  if(seat){const next=domain(old).sort((a,b)=>b.devPoints-a.devPoints||a.id.localeCompare(b.id))[0];if(next)next.seat=true}
@@ -9412,10 +9427,10 @@ function autoArrival(cv){
  }
  autoTradeAt(cv,t,p.route[cv.planStop]);
  const next=p.route[++cv.planStop],nt=next&&GameState.towns[next.town];
- if(!planLegFood(cv,nt?getTownLegDays(t,nt):t.dist)){p.state='paused';delete cv.planId;addLog('【委任暫停】下一段路程糧草不足，請處理到站商隊。','warn');return false}
+ if(!planLegFood(cv,nt?getTownLegDays(t,nt):m02HomeDays(t))){p.state='paused';delete cv.planId;addLog('【委任暫停】下一段路程糧草不足，請處理到站商隊。','warn');return false}
  if(next&&(!nt||tradeBanned(nt))){p.state='paused';delete cv.planId;return false}
- if(nt){cv.townId=nt.id;cv.townName=nt.name;cv.remDays=cv.legDays=getTownLegDays(t,nt);cv.haggleLock=null;cv.status='outbound'}
- else{cv.status='returning';cv.remDays=cv.legDays=t.dist}
+ if(nt){cv.mapFrom=t.id;cv.townId=nt.id;cv.townName=nt.name;cv.remDays=cv.legDays=getTownLegDays(t,nt);cv.haggleLock=null;cv.status='outbound'}
+ else{cv.status='returning';cv.remDays=cv.legDays=m02HomeDays(t)}
  return true
 }
 function releasePlanCrew(cv){
@@ -9830,10 +9845,14 @@ function forecastCrop262(f,cal=getCalendarInfo()){
 }
 
 </script>
+<link rel="stylesheet" href="styles/atlas.css">
 <script src="ui/navigation.js"></script>
 <script src="ui/widgets.js"></script>
 <script src="ui/immersive.js"></script>
 <script src="ui/dev-tools.js"></script>
 <script src="ui/picture-ui.js"></script>
+<script src="ui/atlas.js"></script>
+<script src="ui/start.js"></script>
+<script src="ui/map-fix-help.js"></script>
 </body>
 </html>

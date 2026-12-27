@@ -16,13 +16,13 @@ function batScout(t){
 }
 function batFight(cfg,ours,theirs,force,logs){
  const world=GameState,seq=(world.batSequence||0)+1,day=world.day;
- const battleId='BAT-'+day+'-'+seq, defense=cfg.mode==='defense';
+ const battleId='BAT-'+day+'-'+seq, defense=cfg.mode==='defense'||!!cfg.defenseFort;
  const target=cfg.national?.site||cfg.siteId||cfg.campId||(cfg.roamId?'R'+cfg.roamId:cfg.city34)||cfg.mode;
- const fort=defense?{wall:world.hp32,maxWall:wall32[world.walls]}:cfg.siege?(cfg.city34?force.fort:fortFor(cfg.campId)):null;
+ const fort=cfg.defenseFort||(cfg.mode==='defense'?{wall:world.hp32,maxWall:wall32[world.walls]}:cfg.siege?(cfg.city34?force.fort:fortFor(cfg.campId)):null);
  const forts=[];
  for(const kind of ['wall','gate']){
   const max=fort?.[kind==='wall'?'maxWall':'maxGate'];
-  if(max>0)forts.push({id:kind,kind,hp:Math.min(max,Math.max(0,fort[kind]||0)),maxHp:max});
+  if(max>0)forts.push({id:kind,kind,hp:Math.min(max,Math.max(0,fort[kind]||0)),maxHp:max,...(kind==='wall'?{sectionHp:cfg.mode==='defense'?world.batWallSectionHp:fort.sectionHp}: {})});
  }
  const left={kind:'player',commanderId:'player',intel:cfg.campId||cfg.roamId?intelLevel(target):0,armies:[],deploymentMode:'last',previousDeployment:[]};
  const right={kind:'npc',commanderId:'enemy',intel:0,armies:[],deploymentMode:'auto'};
@@ -41,7 +41,7 @@ function batFight(cfg,ours,theirs,force,logs){
     policies:!enemy&&p.boost32&&edictOn('military','battle_ready')?['battle_ready']:[],training:enemy?force.training||1:p.national?p.training:cfg.national?(NATION_ROLES[p.role]||NATION_ROLES.center)[1]*(p.suppliedToday?1:.4):cfg.escortBonus||1};
   if(!enemy&&!p.national){
    army.commandSeat=p.operatorSeat||p.ownerSeat||m02Seat();army.ownerSeat=p.ownerSeat||m02Seat();army.worldPartyId=p.partyId||'reserve';
-   army.offline=batOffline(p);army.villageDefense=defense;
+   army.offline=batOffline(p);army.villageDefense=cfg.mode==='defense';
    if(army.offline&&p.batPolicy){
     army.stopLoss={};if(p.batPolicy.people!=null)army.stopLoss.lossFraction=p.batPolicy.people/100;
     if(p.batPolicy.morale!=null)army.stopLoss.minMorale=p.batPolicy.morale;
@@ -69,7 +69,7 @@ function batFight(cfg,ours,theirs,force,logs){
     const officerId=wing?officer(p.deputies?.[wing-1]):army.leaderId;
     const order=officerId&&crew===1?preset.orders32?.[wing]||0:0;
     const tactic=[1,6].includes(order)?'hold':[3,4,8].includes(order)?'counter':[5,7,9].includes(order)?'ranged':'advance';
-    const g={id:id+'-g'+army.groups.length,unit:sq.id,tier:sq.tier??sq.armorTier,count,level,tactic,position:null,officerId};
+    const g={id:id+'-g'+army.groups.length,unit:sq.id,tier:sq.tier??sq.armorTier,count,level,tactic,siegeOrder:!enemy?({gate:'gate',ladder:'climb',bombard:'wall'}[cfg.siege?.strategy]||'auto'):'auto',position:null,officerId};
     if(manual){g.position={x:.25-Math.floor(j/3)*.1,y:(j%3+.5)/3};left.previousDeployment.push({...g,armyId:id});}
     army.groups.push(g);byGroup.set(g.id,sq);
     demand+=sq.id==='artillery'?count*5:sq.id==='gunner'?count*.5:0;
@@ -97,10 +97,10 @@ function batFight(cfg,ours,theirs,force,logs){
   for(const [k,n] of Object.entries(stock))if(k.startsWith('gear:')&&n>0&&Object.hasOwn(BATData.siegeGear,k.slice(5)))entries[0].army.inventory[k]=n;
  }
  const type=forts.length?(defense?'defense':'siege'):cfg.mode==='intercept'||[...owners.keys()].some(p=>p.orders32?.includes(3))?'ambush':'field';
- const snapshot={schemaVersion:'BAT/1',battleId,revision:GAME_VERSION+'-'+seq,round:day,seed:batSeed(battleId+'-'+target),siteId:String(target),type,attacker:defense||cfg.national?.defending?'right':'left',forts,terrain:[],sides:{left,right}};
+ const snapshot={schemaVersion:'BAT/1',battleId,revision:GAME_VERSION+'-'+seq,round:day,seed:batSeed(battleId+'-'+target),siteId:String(target),fortArt:cfg.campId||cfg.defenseFort?'stockade':'city',type,attacker:defense||cfg.national?.defending?'right':'left',forts,terrain:[],sides:{left,right}};
  const result=BATContract.resolve(snapshot);
  if(result.status!=='resolved-preview')throw Error('戰局資料不符 '+(result.errors||result.reasons||[]).join('、'));
- const rows=new Map([...ours,...theirs,...(cfg.national?.squads||[])].map(s=>[s,{men:0,fled:0,initial:0}]));
+ const rows=new Map([...ours,...theirs,...(cfg.national?.squads||[])].map(s=>[s,{men:0,fled:0,initial:0,casualties:{dead:0,captured:0,heavy:0,light:0}}]));
  const ammo=[0,0],morale=[0,0],people=[0,0];
  for(const a of result.armies){
   const i=a.side==='left'?0:1;
@@ -108,11 +108,12 @@ function batFight(cfg,ours,theirs,force,logs){
   for(const g of a.groups){
    const row=rows.get(byGroup.get(g.groupId));
    row.initial+=g.initialPeople;
-   if(g.routed)row.fled+=g.remainingPeople;else row.men+=g.remainingPeople;
+   row.fled+=g.routed||0;row.men+=g.remainingPeople-(g.routed||0)-(g.strandedCaptured||0);
+   for(const k of Object.keys(row.casualties))row.casualties[k]+=g.casualties[k];
   }
  }
  for(const [sq,r] of rows)if(r.initial!==sq.initial||r.men+r.fled>sq.initial)throw Error('方陣人數核對失敗');
- for(const [sq,r] of rows)Object.assign(sq,{men:r.men,fled:r.fled,level:toLevel(ours.includes(sq)?m02In(m02Find(sq.owner||cfg.party)||world,()=>techLevel32(sq.id)):force.levels?.[sq.id])});
+ for(const [sq,r] of rows)Object.assign(sq,{men:r.men,fled:r.fled,casualties:r.casualties,level:toLevel(ours.includes(sq)?m02In(m02Find(sq.owner||cfg.party)||world,()=>techLevel32(sq.id)):force.levels?.[sq.id])});
  for(const a of result.armies){
   const {p,stock}=links.get(a.armyId);
   if(a.consumed.gunpowder)stock.gunpowder-=a.consumed.gunpowder;
@@ -120,14 +121,27 @@ function batFight(cfg,ours,theirs,force,logs){
   p.powder32=a.powderCarryAfter;p.wings=Array(5).fill(a.remainingMorale);
   if(a.side==='left'){p.spirit=a.remainingMorale;p.fatigue=a.fatigueAfter;}
  }
- for(const f of result.forts){if(defense)world.hp32=f.after;else fort[f.kind]=f.after;}
+ for(const f of result.forts){
+  if(cfg.mode==='defense')world.hp32=f.after;else fort[f.kind]=f.after;
+  if(f.kind==='wall'){const sectionHp=result.sections.filter(x=>x.parentId===f.id).sort((x,y)=>x.section-y.section).map(x=>x.hp);if(cfg.mode==='defense')world.batWallSectionHp=sectionHp;else fort.sectionHp=sectionHp;}
+ }
  world.batSequence=seq;
  const archive=world.batReplays??=[];
  archive.unshift({snapshot,result});archive.splice(8);
- logs.push('【方陣交戰】'+battleId+' · '+result.rounds+' 回合');
- for(const r of result.roundSummaries)logs.push('第 '+r.round+' 回合｜我軍 '+r.left+' 人，敵軍 '+r.right+' 人');
+ logs.push('【方陣交戰】'+battleId+' · '+result.rounds+' 戰鬥回合（'+result.engineVersion+'）');
+ const reasons={rout:'士氣低於40',ordered:'指揮者下令撤退','personnel-loss':'人員損失達停損','food':'糧食達停損','ammunition':'彈藥達停損','morale':'士氣達停損','cash':'現金達停損','commercial-loss':'資產損失達停損','valuation-unavailable':'資產估價資料不足',elimination:'兵力消滅','mutual-elimination':'雙方兵力消滅','withdrawal-or-rout':'一方撤退或潰散','combat-incapable':'一方失去作戰能力','mutual-combat-incapable':'雙方失去作戰能力','fortification-holds':'城防仍有效','no-contact':'未接敵',stalemate:'戰場無進展','safety-stop':'運算保護停止（未強制判勝）'};
+ logs.push('【結束判定】'+(reasons[result.reason]||result.reason));
+ for(const w of result.withdrawalLog||[])logs.push('【撤退判定】'+(w.side==='left'?'我軍':'敵軍')+' '+w.armyId+'｜第 '+w.round+' 戰鬥回合｜'+(reasons[w.reason]||w.reason)+'｜士氣 '+w.morale+'｜剩餘 '+w.people+'/'+w.initialPeople+' 人');
+ for(const a of result.armies)if(a.withdrawal)logs.push('【撤退去向】'+a.armyId+' 安全退出 '+a.escapedPeople+' 人；其中潰散離隊 '+a.routedPeople+' 人，未能撤離被俘 '+a.groups.reduce((n,g)=>n+(g.strandedCaptured||0),0)+' 人。');
+ const sectionName=id=>id?.endsWith(':0')?'上段城牆':id?.endsWith(':1')?'下段城牆':id==='gate'||id?.endsWith(':2')?'城門':id;
+ for(const r of result.roundSummaries){
+  logs.push('第 '+r.round+' 回合｜我軍 '+r.left+' 人，敵軍 '+r.right+' 人'+(r.sections?.length?'｜'+r.sections.map(f=>sectionName(f.id)+' '+Math.round(f.hp/f.maxHp*100)+'%'+(f.controlledBy!==f.side?' 已奪取':f.hp<=0?' 已破壞':f.landed?' 登牆'+Math.round(f.climbRatio*100)+'%':'')).join('、'):''));
+  for(const a of r.wallCombat||[])logs.push('　【牆上交戰】'+a.from+' → '+a.to+'｜'+sectionName(a.wallSection)+'｜參戰 '+a.participants+' 人｜接敵傷害倍率 '+Math.round(a.modifier*100)+'%');
+ }
+ for(const x of result.siegeLog||[]){if(x.kind==='climb-prepare')logs.push('【登牆準備】第 '+x.round+' 回合 '+sectionName(x.section)+' '+x.groupId);else if(x.kind==='climb')logs.push('【登牆】第 '+x.round+' 回合 '+sectionName(x.section)+' '+x.groupId+' '+x.landed+'/'+x.people+' 人；比例 '+Math.round(x.ratio*100)+'%');else logs.push('【城防突破】第 '+x.round+' 回合 '+sectionName(x.section)+' '+(x.kind==='wall-captured'?'奪取控制權':'耐久歸零'));}
+ for(const f of result.sections||[])if(['wall','gate'].includes(f.kind))logs.push('【城防區段】'+sectionName(f.id)+' '+f.initialHp+' → '+f.hp+'｜'+(f.controlledBy!==f.side?'被攻方控制':f.hp<=0?'已破壞':'守方控制'));
  for(const f of result.forts)logs.push((f.kind==='wall'?'城牆':'城門')+'耐久 '+f.before+' → '+f.after);
- return {battleId,armies:result.armies,contact:result.contact,ammo,morale:morale.map((n,i)=>n/Math.max(1,people[i])),outcome:result.outcome};
+ return {battleId,armies:result.armies,contact:result.contact,ammo,morale:morale.map((n,i)=>n/Math.max(1,people[i])),outcome:result.outcome,reason:result.reason,territoryCandidate:result.territoryCandidate,withdrawalLog:result.withdrawalLog};
 }
 function batReplay(id){
  const rec=GameState.batReplays?.find(x=>x.snapshot.battleId===id);
@@ -136,7 +150,7 @@ function batReplay(id){
  if(!tape)return showToast('重播資料不完整');
  const dlg=document.createElement('dialog');
  dlg.style.cssText='width:min(94vw,1280px);background:#172322;color:#f9e4ae;border:1px solid #a98b54;padding:12px';
- dlg.innerHTML='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><strong>戰場重播</strong><span style="flex:1"></span><button>暫停</button><button>倍速 ×1</button><button>重播</button><button>跳至戰果</button><button>關閉</button></div><canvas width="1600" height="900" style="display:block;width:100%;max-height:77vh;object-fit:contain;margin-top:8px"></canvas><input type="range" aria-label="重播進度" style="width:100%" min="0" value="0">';
+ dlg.innerHTML='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><strong>戰場重播</strong><span style="flex:1"></span><button>暫停</button><button>倍速 ×1</button><button>重播</button><button>跳至戰果</button><button>關閉</button><button>匯出戰鬥快照</button></div><canvas width="1600" height="900" style="display:block;width:100%;max-height:77vh;object-fit:contain;margin-top:8px"></canvas><input type="range" aria-label="重播進度" style="width:100%" min="0" value="0">';
  document.body.append(dlg);dlg.showModal();
  const view=BATBattlefieldView.mount(dlg.querySelector('canvas')),buttons=dlg.querySelectorAll('button'),slider=dlg.querySelector('input');
  slider.max=tape.duration;
@@ -144,6 +158,7 @@ function batReplay(id){
  buttons[0].onclick=()=>player.state().position>=tape.duration?player.restart():player.toggle();
  buttons[1].onclick=()=>player.speed(player.state().speed===8?1:player.state().speed*2);
  buttons[2].onclick=()=>player.restart();buttons[3].onclick=()=>player.skip();buttons[4].onclick=()=>dlg.close();
+ buttons[5].onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({snapshot:rec.snapshot,result:rec.result},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=rec.snapshot.battleId+'-battle.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  slider.oninput=()=>player.seek(+slider.value);
  dlg.onclose=()=>{player.clear();dlg.remove()};dlg.onkeydown=e=>e.stopPropagation();player.load(tape);player.play();
 }

@@ -27,7 +27,7 @@ function m02Setup(n){
  initialMUpdates();nationState();ensureEnemyWorld();ecologyState();
  const first=GameState,states=[first];
  // Retain original starting resources and parameters for every village.
- for(let i=1;i<n;i++){const s=createInitialState();s.towns=first.towns;s.nationalEconomy=first.nationalEconomy;m02In(s,()=>{initialMUpdates();ensureTroopTierCounts()});states.push(s)}
+ for(let i=1;i<n;i++){const s=createInitialState();s.atlas.site=SHAtlas.sites.find(x=>!states.some(v=>SHAtlas.home(v).anchor===x.anchor)).id;s.towns=first.towns;s.nationalEconomy=first.nationalEconomy;m02In(s,()=>{initialMUpdates();ensureTroopTierCounts()});states.push(s)}
  GameState=m02Attach(states,1);
 }
 function m02Switch(id){
@@ -56,6 +56,7 @@ function m02Load(data){
   const id=p.partyId||p.id;if(!id||ids.has(id)||batOwner(p)!==i+1)throw Error('隊伍歸屬或編號異常');ids.add(id);
  }
  const villages=rows.map(s=>m02OriginalMigrate(s));
+ if(new Set(villages.map(s=>SHAtlas.home(s).anchor)).size!==villages.length)throw Error('村址重疊');
  return m02Attach(villages,w.actor);
 }
 function m02ArrivalNotice(){
@@ -118,8 +119,8 @@ function m02TransferArmy(p,to){
  return true;
 }
 // Existing map towns serve as village access points. No changes to road lengths.
-function m02Anchor(id){return ['C01','C02','C03','C04','C05'][id-1]}
-function m02HomeDays(t){if(!m02Group()||m02Seat()===1)return t.dist;return Math.max(2,roadTimes(m02Anchor(m02Seat()))[t.id]??t.dist)}
+function m02Anchor(id){return SHAtlas.home(m02At(+id)).anchor}
+function m02HomeDays(t){if(m02Anchor(m02Seat())==='C01')return t.dist;return Math.max(2,roadTimes(m02Anchor(m02Seat()))[t.id]??t.dist)}
 function m02VillageName(id){return '玩家 '+id+' 村莊（'+(GameState.towns[m02Anchor(id)]?.name||'')+'）'}
 function m02OrderPanel(p){
  const src=m02Find(p);if(!src||!batOrder(p))return;
@@ -131,12 +132,12 @@ function m02UnitAction(id,action,target){
  if(!src||!batOrder(p))return;
  try{m02Silent++;try{m02In(src,()=>{
   if(action==='return'){
-   if(p.cargo){if(p.status!=='arrived')throw Error('商隊須抵達後啟程返村');p.status='returning';p.remDays=m02HomeDays(GameState.towns[p.townId]);p.staying=false;}
+   if(p.cargo){if(p.status!=='arrived')throw Error('商隊須抵達後啟程返村');p.status='returning';p.remDays=p.legDays=m02HomeDays(GameState.towns[p.townId]);p.staying=false;}
    else{if(p.state==='ready')throw Error('已在村內');marchHome(p)}
   }else if(action==='retake'){siteChoice(p.partyId,true)}
   else if(action==='town'){
    const t=GameState.towns[m02Anchor(target)];if(!t)throw Error('目的地無效');
-   if(p.cargo){if(p.status!=='arrived')throw Error('須抵達後再轉向');const from=GameState.towns[p.townId];if(tradeBanned(t)||!friendlyTown(t))throw Error('交戰禁運或城鎮不可抵達');p.townId=t.id;p.townName=t.name;p.haggleLock=null;p.status='outbound';delete p.m02Arrival;p.remDays=getTownLegDays(from,t);p.legDays=p.remDays;}
+   if(p.cargo){if(p.status!=='arrived')throw Error('須抵達後再轉向');const from=GameState.towns[p.townId];if(tradeBanned(t)||!friendlyTown(t))throw Error('交戰禁運或城鎮不可抵達');p.mapFrom=from.id;p.townId=t.id;p.townName=t.name;p.haggleLock=null;p.status='outbound';delete p.m02Arrival;p.remDays=getTownLegDays(from,t);p.legDays=p.remDays;}
    else{if(!goTown(p,t,m02HomeDays(t)))throw Error('部隊不能啟程');delete p.m02Arrival;}
   }else if(action==='continue'){if(!p.engaged32)throw Error('不在交戰中');p.engaged32=false;p.arrival=GameState.day+1;p.retry32=true}
   else throw Error('無效軍令');

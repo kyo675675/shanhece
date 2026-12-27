@@ -6,7 +6,7 @@ const matrix=root.BATCombatData||(typeof require==='function'?require('./combat-
 const deploy=root.BATDeployment||(typeof require==='function'?require('./deployment.js'):null);
 const scenario=root.BATScenario||(typeof require==='function'?require('./scenario.js'):null);
 const R=root.BATRules||(typeof require==='function'?require('./rules.js'):null);
-const MAX_ROUNDS=10, START_GAP=10;
+const SAFETY_ROUNDS=512, START_GAP=10; // Technical replay bound only; never awards a victory.
 const sides=['left','right'], other=s=>s==='left'?'right':'left';
 const kind=id=>{const i=matrix.order.indexOf(id);return i<0?6:i};
 const unit=id=>catalog.units.find(x=>x.id===id);
@@ -29,12 +29,12 @@ function enough(g){const need=ammoUsage(g);return need>0&&(g.army.inventory.gunp
 function reach(g){return g.k===4&&!enough(g)?1:matrix.combat[g.k][2]+(g.army.behindWall?[0,0,2,0,1,2,0][g.k]:0)}
 function canFire(g,d){if(g.k===5)return d>2&&enough(g);return d<=reach(g)}
 function counter(k,t){return matrix.counter[k]?.[t]??(k===6&&t!==6?-20:0)}
-function damage(a,b,d,dry,rng){
+function damage(a,b,d,dry,rng,participants=usable(a)){
  const k=dry?6:a.k,t=b.k,art=k===5;
  const [atk,,,speed,aoe]=matrix.combat[k];
  const hp=100+matrix.combat[t][1]*2*R.defense(b);
  const resist=(matrix.armor[k]||matrix.armor[0])[armorTier(b)]/100;
- return Math.floor(usable(a)/a.crew)*atk*speed*(1+(aoe-1)*Math.min(1,b.people/5))*(dry?1:quality(a))*rangeFactor(k,d)*R.attack(a,b,k,!a.fired,a.army.behindWall||b.army.behindWall)*(art?1:moraleFactor(a.army.morale))*(.9+rng()*.2)*Math.max(.1,1-resist)/hp*(a.army.training||1);
+ return Math.floor(participants/a.crew)*atk*speed*(1+(aoe-1)*Math.min(1,b.people/5))*(dry?1:quality(a))*rangeFactor(k,d)*R.attack(a,b,k,!a.fired,a.army.behindWall||b.army.behindWall)*(art?1:moraleFactor(a.army.morale))*(.9+rng()*.2)*Math.max(.1,1-resist)/hp*(a.army.training||1);
 }
 function init(snapshot,plan){
  const armies=[], groups=[],positions=new Map(plan?Object.values(plan.sides).flat().map(p=>[p.id,p]):[]);
@@ -45,7 +45,7 @@ function init(snapshot,plan){
   for(const g of a.groups){
    const crew=unit(g.unit)?.manpower||1;
    const pos=positions.get(g.id);
-   const p={id:g.id,unit:g.unit,k:kind(g.unit),tier:g.tier,tactic:pos?.tactic||g.tactic,crew,initial:g.count*crew,people:g.count*crew,army,side,x:pos?.x??(side==='left'?0:START_GAP),y:pos?.y??0,size:pos?.size??0,move:0,level:g.level??a.unitLevels?.[g.unit]??0,officer:a.officers.find(o=>o.id===g.officerId&&!o.injury&&!o.captured),assignedCrew:0,fired:false,arrivalRound:g.arrivalRound||1,pending:(g.arrivalRound||1)>1};
+   const p={id:g.id,unit:g.unit,k:kind(g.unit),tier:g.tier,tactic:pos?.tactic||g.tactic,siegeOrder:g.siegeOrder||'auto',crew,initial:g.count*crew,people:g.count*crew,army,side,x:pos?.x??(side==='left'?0:START_GAP),y:pos?.y??0,size:pos?.size??0,move:0,level:g.level??a.unitLevels?.[g.unit]??0,officer:a.officers.find(o=>o.id===g.officerId&&!o.injury&&!o.captured),assignedCrew:0,fired:false,arrivalRound:g.arrivalRound||1,pending:(g.arrivalRound||1)>1};
    army.groups.push(p);groups.push(p);army.initialPeople+=p.initial;
   }
  }
@@ -53,7 +53,7 @@ function init(snapshot,plan){
 }
 function resolve(prepared){
  const s=prepared.snapshot, mode=prepared.mode;
- const base={schemaVersion:s.schemaVersion,engineVersion:'BAT-DEV-FIX-01',battleId:s.battleId,revision:s.revision,seed:s.seed,mode,commitReady:false};
+ const base={schemaVersion:s.schemaVersion,engineVersion:'BAT-MAP-FIX-07',battleId:s.battleId,revision:s.revision,seed:s.seed,mode,commitReady:false};
  const pending=[];
 
  if(s.sides.left.kind==='npc'&&s.sides.right.kind==='player')pending.push('玩家必須位於左側');
@@ -61,22 +61,57 @@ function resolve(prepared){
  const plan=mode==='full-background'?deploy.plan(s):null;
  if(plan&&!plan.ok)return {...base,status:'invalid',errors:plan.errors};
  const {armies,groups}=init(s,plan),rng=random(s.seed),events=[],totals=[];
- const forts=scenario.forts(s),fortEvents=[];
+ const forts=scenario.forts(s),fortEvents=[],siegeLog=[];
+ const isBattleSiege=['siege','defense'].includes(s.type);
+ if(mode==='npc-simulation'&&isBattleSiege)for(const g of groups){g.x=g.side==='left'?4:16;g.y=6;}
+ const walls=()=>forts.filter(f=>scenario.boundary(f));
+ const openings=()=>walls().filter(scenario.open);
+ const intact=()=>walls().filter(f=>!scenario.open(f));
+ const byFort=id=>forts.find(f=>f.id===id);
+ const outside=g=>walls().some(f=>(g.side==='left'?g.x<f.x:g.x>f.x));
+ const melee=g=>[0,1,3,6].includes(g.k)||g.k===4&&!enough(g);
+ const orderFort=(g,fs)=>fs.slice().sort((a,b)=>distance(g,a)-distance(g,b)||Math.abs(a.y-g.y)-Math.abs(b.y-g.y)||stable(a,b))[0];
+ // Defenders occupy the closest section; each unit is assigned to only one wall/gate.
+ const assignedGuards=new Set();
+ for(const g of groups.filter(g=>g.army.defending&&isBattleSiege).sort((a,b)=>Number([2,4,5].includes(a.k))-Number([2,4,5].includes(b.k))||stable(a,b))){
+  const ws=intact().filter(f=>f.kind==='wall'),uncovered=ws.filter(f=>!assignedGuards.has(f.id)),otherUncovered=intact().filter(f=>!assignedGuards.has(f.id)),choices=uncovered.length?uncovered:otherUncovered.length?otherUncovered:intact();
+  const chosen=orderFort(g,choices);
+  g.guardId=chosen?.id||null;if(chosen)assignedGuards.add(chosen.id);
+ }
+
+ for(const g of groups){g.climbId=null;g.climbStart=null;g.landed=0;g.breachChoice=null;g.wallGuard=false;}
+ function ratioFor(f){const gs=groups.filter(g=>g.climbId===f.id&&active(g));return sum(gs,g=>g.people)?sum(gs,g=>g.landed)/sum(gs,g=>g.people):0;}
+ function updateWall(f,round){
+  const gs=groups.filter(g=>g.climbId===f.id&&active(g));f.landed=sum(gs,g=>g.landed);f.climbRatio=ratioFor(f);
+  if(f.kind==='wall'&&!scenario.open(f)&&f.landed>0&&!groups.some(g=>active(g)&&g.army.defending&&g.guardId===f.id&&g.wallGuard)){
+   f.controlledBy=s.attacker;siegeLog.push({round,kind:'wall-captured',section:f.id,people:f.landed});
+  }
+ }
+ const fortFrame=()=>forts.map(scenario.sectionState);
+ const initialSections=fortFrame();
+
  const living=side=>groups.filter(g=>g.side===side&&active(g));
  const available=side=>sum(living(side),usable);
  const count=side=>sum(groups.filter(g=>g.side===side),g=>g.people);
  // Test guard only; no gameplay limit is implied.
  if(groups.length>512||armies.some(a=>a.initialPeople>10000000)||!armies.every(a=>Number.isSafeInteger(a.initialPeople)))return {...base,status:'invalid',errors:['DEV-02 測試規模上限：512 兵團、單軍隊 1000 萬人口']};
- let contact=false,turns=0;
- for(const a of armies)if(!a.withdrawal&&a.morale<40)a.withdrawal='rout';
- const fighting=side=>available(side)||forts.some(f=>f.side===side&&f.hp>0)||groups.some(g=>g.side===side&&g.people>0&&!g.escaped&&(g.army.withdrawal||g.pending));
+ let contact=false,turns=0,stop=null,unchanged=0,lastState=null;
+ const withdrawalLog=[];
+ function retreat(a,reason,r,phase){
+  if(a.withdrawal&&phase!=='initial')return;
+  a.withdrawal=reason;
+  withdrawalLog.push({armyId:a.id,side:a.side,round:r,phase,reason,morale:a.morale,people:sum(a.groups,g=>g.people),initialPeople:a.initialPeople});
+ }
+ for(const a of armies)if(a.withdrawal)retreat(a,a.withdrawal,0,'initial');else if(a.morale<40)retreat(a,'rout',0,'initial');
+ const fighting=side=>available(side)||(intact().some(f=>f.side===side)&&!openings().length)||groups.some(g=>g.side===side&&g.people>0&&!g.escaped&&(g.army.withdrawal||g.pending));
  const combatReady=side=>available(side)||groups.some(g=>g.side===side&&g.pending&&g.people>0&&!g.army.withdrawal);
  const equipmentFrames=[];
- for(let r=1;r<=MAX_ROUNDS&&fighting('left')&&fighting('right');r++){
+ for(let r=1;r<=SAFETY_ROUNDS&&fighting('left')&&fighting('right');r++){
   turns=r;
-  for(const g of groups){g.pending=g.arrivalRound>r;g.assignedCrew=0;}
-  for(const a of armies)a.behindWall=a.defending&&forts.some(f=>f.side===a.side&&['wall','gate'].includes(f.kind)&&f.hp>0);
-  for(const a of armies){if(!a.withdrawal){a.withdrawal=a.morale<40?'rout':scenario.stopReason(a,s);}}
+  for(const g of groups){g.pending=g.arrivalRound>r;g.assignedCrew=0;if(g.army.withdrawal||g.people<=0){g.landed=0;g.climbId=null;g.climbStart=null;}if(g.guardId&&scenario.open(byFort(g.guardId))){g.guardId=null;g.wallGuard=false;}if(g.climbId&&scenario.open(byFort(g.climbId))){g.climbId=null;g.climbStart=null;g.landed=0;}}
+
+  for(const a of armies)a.behindWall=a.defending&&intact().length>0&&!openings().length;
+  for(const a of armies){if(!a.withdrawal){const why=a.morale<40?'rout':scenario.stopReason(a,s);if(why)retreat(a,why,r,'before-combat');}}
   const fortHits=[];
   const pursuit=[];
   for(const g of groups.filter(g=>g.people>0&&!g.escaped&&!g.pending&&g.army.withdrawal==='rout'&&!g.pursued)){
@@ -85,32 +120,68 @@ function resolve(prepared){
   }
   for(const g of groups.filter(g=>g.people>0&&!g.escaped&&!g.pending&&g.army.withdrawal)){if(mode==='npc-simulation')g.escaped=true;else scenario.withdraw(g,forts,groups,s);}
   const front={left:groups.filter(g=>g.side==='left'&&g.people>0&&!g.escaped&&!g.pending),right:groups.filter(g=>g.side==='right'&&g.people>0&&!g.escaped&&!g.pending)};
-  const dist=(a,b)=>mode==='npc-simulation'?Math.max(1,START_GAP-r*2+(a.kind||b.kind?1:0)):distance(a,b);
+  const dist=(a,b)=>mode==='npc-simulation'&&!isBattleSiege?Math.max(1,START_GAP-r*2+(a.kind||b.kind?1:0)):distance(a,b);
   // Pure NPC conflict retains virtual closing distance, with no tactical map or replay.
-  if(mode==='npc-simulation'){
+  if(mode==='npc-simulation'&&!isBattleSiege){
    for(const g of groups.filter(active))g.x=g.side==='left'?Math.min(4,r):START_GAP-Math.min(5,r);
   }else{
    for(const g of groups.filter(active)){
-    if(g.tactic==='hold'||g.k===5&&!enough(g))continue;
-    const enemies=front[other(g.side)];
-    const target=forts.filter(f=>f.side!==g.side&&f.hp>0).sort((a,b)=>dist(g,a)-dist(g,b))[0]||ordered(g,enemies,dist)[0];
-    if(!target||dist(g,target)<=reach(g)&&canFire(g,dist(g,target)))continue;
-    // Small deterministic steps avoid walking through the occupied square of another group.
-    scenario.move(g,target,[1,1,1,2,1,.5,1][g.k],forts,groups,s,p=>dist(p,target)<=reach(g));
-
+    if((!g.guardId||openings().length)&&(g.tactic==='hold'||g.k===5&&!enough(g)))continue;
+    const enemies=front[other(g.side)], barriers=forts.filter(f=>f.side!==g.side&&!scenario.open(f));
+    const nearer=(a,b)=>dist(g,a)-dist(g,b)||stable(a,b);
+    let target=null,limit=null;
+    // Guard stays at the inner side of its assigned segment, without crossing the wall.
+    const guard=byFort(g.guardId);
+    if(guard&&!scenario.open(guard)&&g.army.defending&&!openings().length){
+     target=guard;limit=1;
+    }else if(g.army.sieging&&outside(g)&&openings().length){
+     // Move through the available passage; then ordinary engagement takes over.
+     const gate=orderFort(g,openings());
+     target={x:gate.x+(g.side==='left'?1:-1)*(g.size/2+.5),y:gate.y,size:0};limit=0;
+    }else if(g.army.sieging&&outside(g)&&barriers.length){
+     const gear=[0,1,6].includes(g.k)?Object.entries(catalog.siegeGear).filter(([k,def])=>(g.army.inventory['gear:'+k]||0)>0&&sum(g.army.groups.filter(h=>active(h)&&[0,1,6].includes(h.k)),usable)>=def[3]).flatMap(([k])=>barriers.filter(f=>scenario.gearTarget(k,f)).map(f=>({f,range:scenario.gearRange(k)}))):[];
+     gear.sort((a,b)=>Math.max(0,dist(g,a.f)-a.range)-Math.max(0,dist(g,b.f)-b.range)||nearer(a.f,b.f));
+     const k=g.k;
+     if(gear.length&&!g.climbId){target=gear[0].f;limit=gear[0].range;g.breachChoice='gear';}
+     else if(melee(g)){
+      let chosen=byFort(g.climbId)||byFort(g.targetFortId);
+      if(!chosen||scenario.open(chosen)){
+       const options=barriers.filter(f=>scenario.boundary(f)&&scenario.fortEligible({...g,k},f));
+       // Nearest wall segment => climb; nearest gate => break. Counter tactic prioritizes gate, other melee uses nearest.
+       const want=g.siegeOrder==='gate'||g.siegeOrder==='auto'&&g.tactic==='counter'?'gate':g.siegeOrder==='wall'||g.siegeOrder==='climb'?'wall':null;
+       const candidates=want?options.filter(f=>f.kind===want):options;chosen=orderFort(g,candidates.length?candidates:options);
+      }
+      if(chosen){g.targetFortId=chosen.id;target=chosen;g.breachChoice=chosen.kind==='wall'&&scenario.canClimb(k)&&g.siegeOrder!=='wall'&&g.siegeOrder!=='gate'&&(g.siegeOrder==='climb'||g.tactic!=='counter')?'climb':'break';limit=g.breachChoice==='climb'?1:reach(g);}
+     }else if(g.k===5){target=barriers.filter(f=>scenario.fortEligible(g,f)).sort(nearer)[0];}
+    }
+    target=target||ordered(g,enemies,dist)[0]||barriers.filter(f=>scenario.fortEligible(g,f)).sort(nearer)[0];
+    if(!target)continue;
+    const inRange=p=>limit===0?Math.hypot(p.x-target.x,p.y-target.y)<.16:limit!==null?dist(p,target)<=limit:dist(p,target)<=reach(g)&&canFire(g,dist(p,target));
+    if(!inRange(g)){
+     if(mode==='npc-simulation'){g.x+=Math.sign(target.x-g.x)*Math.min(1,Math.abs(target.x-g.x));g.y+=Math.sign(target.y-g.y)*Math.min(1,Math.abs(target.y-g.y));}
+     else scenario.move(g,target,[1,1,1,2,1,.5,1][g.k],forts,groups,s,inRange);
+    }
+    if(guard&&target===guard&&inRange(g))g.wallGuard=true;
+    if(g.breachChoice==='climb'&&target.kind==='wall'&&!scenario.open(target)&&inRange(g)){
+     if(g.climbId!==target.id){g.climbId=target.id;g.climbStart=r;g.landed=0;siegeLog.push({round:r,kind:'climb-prepare',section:target.id,groupId:g.id});}
+    }
    }
   }
-  const incoming=new Map(pursuit.map(p=>[p.id,p.people])),attacks=[],ammo=[],gearFrame=[],shocks=new Map();
+  // Hold tactics can guard their section if already in reach.
+  for(const g of groups.filter(active))if(g.guardId){const f=byFort(g.guardId);g.wallGuard=!!f&&!scenario.open(f)&&dist(g,f)<=1;}
+  for(const g of groups.filter(active))if(g.climbId){const f=byFort(g.climbId);if(!f||scenario.open(f)||dist(g,f)>1){g.climbId=null;g.climbStart=null;g.landed=0;continue;}if(r>g.climbStart){const before=g.landed;g.landed=Math.min(g.people,g.landed+Math.max(1,Math.floor(g.people*.1)));if(g.landed>before){contact=true;siegeLog.push({round:r,kind:'climb',section:f.id,groupId:g.id,landed:g.landed,people:g.people,ratio:round6(g.landed/g.people)});}}}
+  for(const f of walls())updateWall(f,r);
+  const incoming=new Map(pursuit.map(p=>[p.id,p.people])),wallHits=new Map(),attacks=[],ammo=[],gearFrame=[],shocks=new Map();
   // Equipment is carried in army inventory. Staff it from combat infantry each round;
   // these crew cannot fire their ordinary attacks in the same round.
   for(const a of armies.filter(a=>a.sieging&&!a.withdrawal)){
-   const barrier=forts.filter(f=>f.side!==a.side&&f.hp>0);
+   const barrier=forts.filter(f=>f.side!==a.side&&!scenario.open(f));
    for(const [type,def] of Object.entries(catalog.siegeGear)){
     const key='gear:'+type,n=Math.floor(a.inventory[key]||0);if(!n||!barrier.length)continue;
-    const candidates=a.groups.filter(g=>active(g)&&[0,1,6].includes(g.k)&&usable(g)>0);
-    const target=barrier.filter(f=>['ram','engineer'].includes(type)?f.kind==='gate':['ladder','tower'].includes(type)?f.kind==='wall'&&f.hp/f.maxHp<.3:true).sort((x,y)=>x.hp-y.hp||stable(x,y))[0];
+    const candidates=a.groups.filter(g=>active(g)&&[0,1,6].includes(g.k)&&!g.climbId&&outside(g)&&usable(g)>0);
+    const target=barrier.filter(f=>scenario.gearTarget(type,f)).sort((x,y)=>Math.min(...candidates.map(g=>dist(g,x)))-Math.min(...candidates.map(g=>dist(g,y)))||x.hp-y.hp||stable(x,y))[0];
     if(!target)continue;
-    const range=['catapult','ballista','trebuchet'].includes(type)?8:2;
+    const range=scenario.gearRange(type);
     const near=candidates.filter(g=>dist(g,target)<=range).sort((x,y)=>dist(x,target)-dist(y,target)||stable(x,y));
     const staffed=Math.min(n,Math.floor(sum(near,usable)/def[3]));if(!staffed)continue;
     let allocate=staffed*def[3];for(const g of near){const k=Math.min(usable(g),allocate);g.assignedCrew+=k;allocate-=k;if(!allocate)break;}
@@ -123,12 +194,30 @@ function resolve(prepared){
   }
   equipmentFrames.push(...gearFrame.map(g=>({...g,round:r})));
   for(const a of groups.filter(g=>active(g)&&usable(g)>0)){
-   const targets=ordered(a,front[other(a.side)].filter(b=>dist(a,b)<=reach(a)&&canFire(a,dist(a,b))),dist);
-   const barriers=forts.filter(f=>f.side!==a.side&&f.hp>0);
-   const attackKind=a.k===4&&!enough(a)?6:a.k; // INT-02: dry gunner attacks as melee, including against walls.
-   const fort=barriers.filter(f=>scenario.fortEligible({...a,k:attackKind},f)&&dist(a,f)<=reach(a)&&canFire(a,dist(a,f))).sort((x,y)=>dist(a,x)-dist(a,y))[0];
-   const b=fort||targets.find(t=>!scenario.blocked(a,t,barriers));if(!b)continue;
-   const d=dist(a,b);let dry=false;
+   const barriers=forts.filter(f=>f.side!==a.side&&!scenario.open(f));
+   const attackKind=a.k===4&&!enough(a)?6:a.k,climbing=byFort(a.climbId),guard=byFort(a.guardId);
+   let wallFight=null,b=null,fort=null,d=0,participants=usable(a),factor=1;
+   if(climbing&&!scenario.open(climbing)&&a.landed>0){
+    b=ordered(a,front[other(a.side)].filter(t=>active(t)&&t.guardId===climbing.id&&t.wallGuard),dist)[0];
+    if(b){wallFight=climbing;d=1;participants=Math.min(participants,a.landed);factor=scenario.siegeMultiplier(climbing,a.landed/Math.max(1,a.people),true);}
+    if(!b)continue; // already climbing; cannot also hit structures with this formation
+   }else if(guard&&!scenario.open(guard)&&a.wallGuard&&melee(a)){
+    b=ordered(a,front[other(a.side)].filter(t=>active(t)&&t.climbId===guard.id&&t.landed>0),dist)[0];
+    if(b){wallFight=guard;d=1;factor=scenario.siegeMultiplier(guard,b.landed/Math.max(1,b.people),false);}
+   }
+   if(!b){
+    const targets=ordered(a,front[other(a.side)].filter(t=>dist(a,t)<=reach(a)&&canFire(a,dist(a,t))),dist);
+    // Ranged formations may shoot exposed defenders on the parapet; not through the wall at sheltered troops.
+    const exposed=t=>!melee(a)&&t.wallGuard&&t.guardId&&dist(a,t)<=reach(a);
+    const normal=targets.find(t=>!scenario.blocked(a,t,barriers)||exposed(t));
+    const preferred=byFort(a.targetFortId);
+    if(a.army.sieging&&outside(a)&&!openings().length&&a.breachChoice!=='climb'){
+     fort=(preferred&&!scenario.open(preferred)&&scenario.fortEligible(a,preferred)&&dist(a,preferred)<=reach(a)&&canFire(a,dist(a,preferred)))?preferred:barriers.filter(f=>scenario.fortEligible(a,f)&&dist(a,f)<=reach(a)&&canFire(a,dist(a,f))).sort((x,y)=>dist(a,x)-dist(a,y))[0];
+    }
+    if(a.breachChoice==='climb'&&climbing&&!scenario.open(climbing)&&melee(a))continue;
+    b=fort||normal;if(!b)continue;d=dist(a,b);
+   }
+   let dry=false;
    if(a.k===4||a.k===5){
     if(!enough(a)){if(a.k===5||d>1)continue;dry=true}
     else{
@@ -138,12 +227,14 @@ function resolve(prepared){
      ammo.push({armyId:a.army.id,groupId:a.id,used,carry:a.army.powder});
     }
    }
-   if(fort){if(!scenario.fortEligible({...a,k:dry?6:a.k},fort))continue;const hit=Math.min(fort.hp,Math.max(0,Math.floor(usable(a)/a.crew*matrix.combat[dry?6:a.k][0]*quality(a)*[.25,.15,.05,.1,.3,2,.1][dry?6:a.k])));fort.hp-=hit;fortHits.push({from:a.id,to:fort.id,damage:hit,hp:fort.hp});contact=contact||hit>0;a.fired=true;continue;}
-   const hit=damage(a,b,d,dry,rng);
+   if(fort){if(!scenario.fortEligible(a,fort))continue;const hit=Math.min(fort.hp,Math.max(0,usable(a)/a.crew*matrix.combat[dry?6:a.k][0]*quality(a)*scenario.fortMultiplier(a.k,fort)));fort.hp=round6(Math.max(0,fort.hp-hit));fortHits.push({from:a.id,to:fort.id,damage:round6(hit),hp:fort.hp});contact=contact||hit>0;a.fired=true;continue;}
+   const damageValue=damage(a,b,d,dry,rng,participants)*factor;
+   const hit=wallFight&&b.climbId===wallFight.id?Math.min(damageValue,Math.max(0,b.landed-(wallHits.get(b.id)||0))):damageValue;
+   if(wallFight&&b.climbId===wallFight.id)wallHits.set(b.id,(wallHits.get(b.id)||0)+hit);
    if(!a.fired&&!a.army.groupShock[a.k]&&((a.k===2&&R.level(a)>=7)||(a.k===4&&!dry&&R.level(a)>=10))){a.army.groupShock[a.k]=true;for(const e of armies.filter(e=>e.side!==a.side))shocks.set(e.id,(shocks.get(e.id)||0)+5*(a.k===4?R.scale(a,4):1));}
    a.fired=true;if(hit<=0)continue;
    contact=true;incoming.set(b.id,(incoming.get(b.id)||0)+hit);
-   if(mode==='full-background')attacks.push({from:a.id,to:b.id,distance:d,expectedLoss:round6(hit),dry});
+   if(mode==='full-background')attacks.push({from:a.id,to:b.id,distance:d,expectedLoss:round6(hit),dry,...(wallFight?{wallSection:wallFight.id,modifier:round6(factor),participants}: {})});
   }
   for(const f of forts.filter(f=>f.kind==='tower'&&f.hp>0&&front[f.side].some(g=>g.people>0&&!g.army.withdrawal))){const b=front[other(f.side)].filter(g=>dist(f,g)<=f.range).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(b){incoming.set(b.id,(incoming.get(b.id)||0)+f.attack/100);contact=true;if(mode==='full-background')attacks.push({from:f.id,to:b.id,distance:dist(f,b),expectedLoss:round6(f.attack/100),kind:'tower'});}}
   fortEvents.push(...fortHits.map(h=>({...h,round:r})));
@@ -152,42 +243,52 @@ function resolve(prepared){
    let lost=0;
    for(const g of army.groups){
     const n=Math.min(g.people,Math.floor(incoming.get(g.id)||0));
+    if(g.landed){const direct=Math.min(n,Math.floor(wallHits.get(g.id)||0)),otherLoss=n-direct;g.landed=Math.max(0,Math.min(g.people-n,g.landed-direct-Math.floor(otherLoss*Math.max(0,g.landed-direct)/Math.max(1,g.people-direct))));}
     g.people-=n;g.size*=Math.sqrt(g.people/Math.max(1,g.people+n));lost+=n;
     if(n)losses.push({groupId:g.id,armyId:army.id,people:n,remaining:g.people});
    }
    // Army-independent morale, original general loss coefficient. No rout or flee mutation yet.
    army.morale=round6(Math.max(0,army.morale-R.moraleLoss(army,lost,groups.filter(g=>g.side!==army.side))-(shocks.get(army.id)||0)));
+   if(!army.withdrawal&&army.morale<40)retreat(army,'rout',r,'after-combat');
   }
-  const summary={round:r,left:count('left'),right:count('right'),leftActive:available('left'),rightActive:available('right'),morale:armies.map(a=>({id:a.id,value:a.morale}))};
+  for(const f of walls()){updateWall(f,r);if(f.hp<=0&&!f.breachLogged){f.breachLogged=true;siegeLog.push({round:r,kind:'breach',section:f.id});}}
+  const summary={round:r,sections:fortFrame(),wallCombat:attacks.filter(x=>x.wallSection).map(({from,to,wallSection,modifier,participants,expectedLoss})=>({from,to,wallSection,modifier,participants,expectedLoss})),left:count('left'),right:count('right'),leftActive:available('left'),rightActive:available('right'),morale:armies.map(a=>({id:a.id,value:a.morale}))};
   totals.push(summary);
-  if(mode==='full-background')events.push({...summary,fortHits,withdrawals:armies.filter(a=>a.withdrawal).map(a=>({id:a.id,reason:a.withdrawal})),forts:forts.map(f=>({id:f.id,hp:f.hp})),equipment:gearFrame,positions:groups.map(g=>({id:g.id,x:round6(g.x),y:round6(g.y),size:round6(g.size),people:g.people,escaped:!!g.escaped,pending:g.pending})),attacks,losses,ammo});
+  if(mode==='full-background')events.push({...summary,fortHits,withdrawals:armies.filter(a=>a.withdrawal).map(a=>({id:a.id,reason:a.withdrawal})),forts:fortFrame(),equipment:gearFrame,positions:groups.map(g=>({id:g.id,x:round6(g.x),y:round6(g.y),size:round6(g.size),people:g.people,escaped:!!g.escaped,pending:g.pending,climbId:g.climbId,landed:g.landed,climbRatio:g.people?g.landed/g.people:0,wallGuard:g.wallGuard,guardId:g.guardId})),attacks,losses,ammo});
+  // Only stop for a measurable deadlock, never merely because ten rounds elapsed.
+  // NPC virtual contact must have closed, and scheduled reinforcements must arrive first.
+  const signature=JSON.stringify([groups.map(g=>[g.id,round6(g.x),round6(g.y),g.people,g.escaped,g.pending,g.fired,g.climbId,g.climbStart,g.landed,g.guardId,g.wallGuard]),armies.map(a=>[a.morale,a.withdrawal,a.inventory,a.powder]),forts.map(f=>[f.hp,f.controlledBy,f.landed])]);
+  unchanged=signature===lastState?unchanged+1:0;lastState=signature;
+  if(fighting('left')&&fighting('right')&&unchanged>=3&&!groups.some(g=>g.pending&&g.people>0)&&(mode!=='npc-simulation'||r>=5)){
+   stop=intact().length&&!openings().length?'fortification-holds':'stalemate';break;
+  }
  }
+ if(!stop&&turns===SAFETY_ROUNDS&&fighting('left')&&fighting('right'))stop='safety-stop';
  // Finish withdrawal at the proper edge; enemies can still pursue during the combat rounds.
- for(const a of armies){if(!a.withdrawal&&a.morale<40)a.withdrawal='rout';for(const g of a.groups)if(a.withdrawal&&g.people>0&&!g.escaped){
+ for(const a of armies){if(!a.withdrawal&&a.morale<40)retreat(a,'rout',turns,'after-combat');for(const g of a.groups)if(a.withdrawal&&g.people>0&&!g.escaped){
   if(mode==='npc-simulation')g.escaped=true;
   else for(let t=0;t<32&&!g.escaped;t++){const x=g.x,y=g.y;scenario.withdraw(g,forts,groups,s);if(x===g.x&&y===g.y&&!g.escaped)break;}
  }}
  if(events.length){const last=events[events.length-1];for(const p of last.positions){const g=groups.find(g=>g.id===p.id);p.x=round6(g.x);p.y=round6(g.y);p.escaped=!!g.escaped;}}
  const left=count('left'),right=count('right');
- let outcome='draw',reason='round-limit';
- if(!left||!right){outcome=left?'left-win':right?'right-win':'draw';reason=!left&&!right?'mutual-elimination':'elimination'}
- else if(!fighting('left')||!fighting('right')){outcome=fighting('left')?'left-win':fighting('right')?'right-win':'draw';reason=armies.some(a=>a.withdrawal)?'withdrawal-or-rout':'combat-incapable'}
- else if(!combatReady('left')||!combatReady('right')){
-  const defender=other(s.attacker),standing=forts.some(f=>f.side===defender&&f.hp>0);
-  if(standing&&combatReady(s.attacker)){outcome='draw';reason='fortification-holds';}
-  else if(!!combatReady('left')!==!!combatReady('right')){outcome=combatReady('left')?'left-win':'right-win';reason='withdrawal-or-rout';}
- }else if(!contact)reason='no-contact';
- else{
-  const lRatio=left/sum(armies.filter(a=>a.side==='left'),a=>a.initialPeople),rRatio=right/sum(armies.filter(a=>a.side==='right'),a=>a.initialPeople);
-  if(!forts.some(f=>f.hp>0)&&!armies.some(a=>a.withdrawal)&&Math.abs(lRatio-rRatio)>.05)outcome=lRatio>rRatio?'left-win':'right-win';
- }
- if(forts.some(f=>f.side!==s.attacker&&['wall','gate'].includes(f.kind)&&f.hp>0)&&outcome===s.attacker+'-win'){outcome='draw';reason='fortification-holds';}
+ let outcome='draw',reason=stop||'stalemate';
+ const defender=other(s.attacker),barrier=intact().length>0&&!openings().length;
+ const ready={left:!!combatReady('left'),right:!!combatReady('right')};
+ if(!ready[s.attacker]&&barrier){outcome=defender+'-win';reason=armies.some(a=>a.withdrawal)?'withdrawal-or-rout':'combat-incapable';}
+ else if(ready.left!==ready.right){
+  const winner=ready.left?'left':'right';
+  if(winner===s.attacker&&barrier){reason='fortification-holds';}
+  else{outcome=winner+'-win';reason=armies.some(a=>a.withdrawal)?'withdrawal-or-rout':!left||!right?'elimination':'combat-incapable';}
+ }else if(!ready.left&&!ready.right){reason=!left&&!right?'mutual-elimination':'mutual-combat-incapable';}
+ else if(barrier&&stop!=='safety-stop')reason='fortification-holds';
+ else if(!contact&&!stop)reason='no-contact';
  const results=armies.map(a=>({
   armyId:a.id,ownerId:a.ownerId,operatorId:a.operatorId,side:a.side,initialPeople:a.initialPeople,remainingPeople:sum(a.groups,g=>g.people),unclassifiedLoss:a.initialPeople-sum(a.groups,g=>g.people),initialMorale:a.initialMorale,remainingMorale:Math.max(0,a.morale-(contact?5:0)),fatigueAfter:Math.min(25,a.fatigue+(contact?5:0)),withdrawal:a.withdrawal,escapedPeople:sum(a.groups.filter(g=>g.escaped),g=>g.people),routedPeople:sum(a.groups.filter(g=>g.escaped&&a.withdrawal==='rout'),g=>g.people),gearDestroyed:a.gearDestroyed,
   inventoryBefore:a.initialInventory,inventoryAfter:a.inventory,consumed:{gunpowder:round6((a.initialInventory.gunpowder||0)-(a.inventory.gunpowder||0))},powderCarryBefore:a.initialPowder,powderCarryAfter:a.powder,
-  groups:a.groups.map(g=>({groupId:g.id,unit:g.unit,tier:g.tier,crew:g.crew,initialPeople:g.initial,remainingPeople:g.people,unclassifiedLoss:g.initial-g.people,completeCrews:Math.floor(g.people/g.crew),partialCrewPeople:g.people%g.crew,escaped:!!g.escaped,routed:g.escaped&&a.withdrawal==='rout'?g.people:0,stranded:!!a.withdrawal&&!g.escaped,pending:g.pending,canFight:active(g)}))
+  groups:a.groups.map(g=>({groupId:g.id,unit:g.unit,tier:g.tier,crew:g.crew,initialPeople:g.initial,remainingPeople:g.people,unclassifiedLoss:g.initial-g.people,completeCrews:Math.floor(g.people/g.crew),partialCrewPeople:g.people%g.crew,escaped:!!g.escaped,routed:g.escaped&&a.withdrawal==='rout'?g.people:0,stranded:!!a.withdrawal&&!g.escaped,pending:g.pending,climbId:g.climbId,landed:g.landed,climbRatio:g.people?g.landed/g.people:0,wallGuard:g.wallGuard,guardId:g.guardId,canFight:active(g)}))
  }));
- return {...base,status:'resolved-preview',territoryCandidate:!!s.siteId&&['siege','defense'].includes(s.type)&&outcome===s.attacker+'-win'&&!forts.some(f=>['wall','gate'].includes(f.kind)&&f.hp>0),equipmentEvents:equipmentFrames,...(plan?{deployment:plan}:{}),outcome,reason,forts:forts.map(f=>({id:f.id,kind:f.kind,before:f.initialHp,after:f.hp,maxHp:f.maxHp})),fortEvents:mode==='full-background'?fortEvents:[],rounds:turns,contact,armies:results,events,roundSummaries:totals};
+ R.classifyBattle(s,results,outcome,random((s.seed^0xBA704)>>>0));
+ return {...base,status:'resolved-preview',withdrawalLog,stop,siegeLog,initialSections,sections:fortFrame(),territoryCandidate:!!s.siteId&&['siege','defense'].includes(s.type)&&outcome===s.attacker+'-win'&&!barrier,equipmentEvents:equipmentFrames,...(plan?{deployment:plan}:{}),outcome,reason,forts:s.forts.map(f=>({id:f.id,kind:f.kind,before:f.hp,after:round6(sum(forts.filter(x=>x.parentId===f.id),x=>x.hp)),maxHp:f.maxHp})),fortEvents:mode==='full-background'?fortEvents:[],rounds:turns,contact,armies:results,events,roundSummaries:totals};
 }
 function distance(a,b){
  const hx=(a.size+(b.width??b.size))/2,hy=(a.size+(b.height??b.size))/2;
@@ -197,6 +298,6 @@ function ordered(a,enemies,dist){
  const priority=b=>a.tactic==='counter'?Number(counter(a.k,b.k)>0):a.tactic==='ranged'?Number([2,4,5].includes(b.k)):0;
  return enemies.slice().sort((x,y)=>priority(y)-priority(x)||dist(a,x)-dist(a,y)||stable(x,y));
 }
-const api={resolve,random,MAX_ROUNDS,counter,moraleFactor,distance,ordered};
+const api={resolve,random,SAFETY_ROUNDS,counter,moraleFactor,distance,ordered};
 root.BATEngine=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

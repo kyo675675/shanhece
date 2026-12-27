@@ -68,6 +68,24 @@ function trainOfficer(o,a,n,rng){
 const cargoWeight=k=>k.startsWith('gear:')?(C.siegeGear[k.slice(5)]?.[1]||Infinity):1;
 const cargoMass=b=>Object.entries(b||{}).reduce((n,[k,q])=>n+q*cargoWeight(k),0);
 const cargoFit=(k,room,q)=>{const n=Math.max(0,Math.min(q,room/cargoWeight(k)));return k.startsWith('gear:')||C.units.some(u=>[1,2,3].some(t=>Object.hasOwn(equipment({unit:u.id,tier:t}),k)))?Math.floor(n):n;};
-const api={trainOfficer,cargoWeight,cargoMass,cargoFit,clamp,level,has,policy,skill,martial,best,scale,techOf,armor,quality,ranged,ammoUsage,attack,defense,casualtyFactor,moraleLoss,equipment,capacity};
+// Single casualty classifier. Both the world bridge and isolated settlement consume these exact results.
+function classifyBattle(snapshot,results,outcome,rng){
+ const winner=outcome==='left-win'?'left':outcome==='right-win'?'right':null;
+ for(const a of results){
+  const original=snapshot.sides[a.side].armies.find(x=>x.id===a.armyId);
+  const failed=!!winner&&winner!==a.side,overrun=failed&&a.remainingPeople===0;
+  const defend=['siege','defense'].includes(snapshot.type)&&a.side!==snapshot.attacker;
+  for(const q of a.groups){
+   const g=original.groups.find(x=>x.id===q.groupId);
+   const tier=g.unit==='cavalry'?Math.max(2,g.tier):g.tier,lv=g.level??original.unitLevels?.[g.unit]??0;
+   const [d,h,l,c]=(failed?[[55,20,10,15],[40,25,15,20],[30,25,25,20],[20,25,35,20]]:[[50,30,20,0],[35,30,35,0],[25,30,45,0],[15,25,60,0]])[tier];
+   const counts={dead:0,captured:0,heavy:0,light:0};
+   for(let i=0;i<q.unclassifiedLoss;i++){const v=rng()*100;if(v<d&&rng()>=(g.unit==='shield_infantry'&&lv>=7?.15:0)&&!(defend&&g.unit!=='artillery'&&has(original,'mil_t7')&&rng()<.1))counts.dead++;else if(overrun||v>=100-c)counts.captured++;else if(v<d+h)counts.heavy++;else counts.light++;}
+   q.strandedCaptured=failed&&q.stranded?q.remainingPeople-q.routed:0;
+   counts.captured+=q.strandedCaptured;q.casualties=counts;
+  }
+ }
+}
+const api={classifyBattle,trainOfficer,cargoWeight,cargoMass,cargoFit,clamp,level,has,policy,skill,martial,best,scale,techOf,armor,quality,ranged,ammoUsage,attack,defense,casualtyFactor,moraleLoss,equipment,capacity};
 root.BATRules=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -44,6 +44,7 @@ function validateArmyInto(a,p,{add,keys,groups,officers,allowEmpty=false,sideKin
     if(g.arrivalRound!==undefined&&(!qty(g.arrivalRound)||g.arrivalRound<1||g.arrivalRound>10))add(p+'.groups.arrivalRound','預備波次須為1～10回合');
     if(g.equipment!==undefined&&g.equipment!==null&&(!plain(g.equipment)||Object.values(g.equipment).some(n=>!qty(n))))add(p+'.groups.equipment','裝備清冊無效');
     if(g.officerId!=null&&(!Array.isArray(a.officers)||!a.officers.some(o=>o?.id===g.officerId)))add(p+'.groups.officerId','將領非本軍隊');
+    if(g.siegeOrder!==undefined&&!['auto','climb','gate','wall'].includes(g.siegeOrder))add(p+'.groups.siegeOrder','未知攻城方式');
     if(!tactics.includes(g.tactic))add(p+'.groups.tactic','未知戰術');
     if(g.position!==null&&(!plain(g.position)||!Number.isFinite(g.position.x)||!Number.isFinite(g.position.y)||g.position.x<0||g.position.x>1||g.position.y<0||g.position.y>1))add(p+'.groups.position','座標須為 0～1 或 null');
    }
@@ -74,14 +75,14 @@ function validate(input){
   if(!Array.isArray(s.armies)||!s.armies.length){add(side+'.armies','須有參戰單位');continue}
   for(const [i,a] of s.armies.entries()){
    const p=side+'.armies['+i+']';
-   validateArmyInto(a,p,{add,keys,groups,officers,sideKind:s.kind,commanderId:s.commanderId});
+   validateArmyInto(a,p,{add,keys,groups,officers,allowEmpty:side!==input.attacker&&['siege','defense'].includes(input.type)&&Array.isArray(input.forts)&&input.forts.some(f=>f.hp>0),sideKind:s.kind,commanderId:s.commanderId});
   }
  }
  if(['siege','defense'].includes(input.type)&&(!Array.isArray(input.forts)||!input.forts.length))add('forts','需要城防資料');
  if(!Array.isArray(input.forts))add('forts','須為陣列');
  else {const seen=new Set();for(const f of input.forts){
   if(!plain(f)||!id(f.id)||seen.has(f.id)||!['wall','gate','tower'].includes(f.kind)||!Number.isFinite(f.maxHp)||f.maxHp<=0||!Number.isFinite(f.hp)||f.hp<0||f.hp>f.maxHp)add('forts','城防識別或耐久無效');
-  else seen.add(f.id);
+  else {seen.add(f.id);if(f.sectionHp!==undefined&&(!Array.isArray(f.sectionHp)||![2,3].includes(f.sectionHp.length)||f.sectionHp.some(n=>!Number.isFinite(n)||n<0)))add('forts','城牆區段耐久無效');}
  }}
  if(Array.isArray(input.forts)&&input.forts.some(f=>f&&(f.x!==undefined&&(!Number.isFinite(f.x)||f.x<0||f.x>20)||f.y!==undefined&&(!Number.isFinite(f.y)||f.y<0||f.y>12)||f.size!==undefined&&(!Number.isFinite(f.size)||f.size<=0||f.size>12)||f.attack!==undefined&&(!Number.isFinite(f.attack)||f.attack<0)||f.range!==undefined&&(!Number.isFinite(f.range)||f.range<0))))add('forts','城防幾何或攻擊參數無效');
  if(input.terrain!==undefined&&(!Array.isArray(input.terrain)||input.terrain.some(t=>!plain(t)||!['plain','road','bridge','forest','mountain','river'].includes(t.kind)||!['x','y','width','height'].every(k=>Number.isFinite(t[k])&&t[k]>=0)||!t.width||!t.height||t.x+t.width>20||t.y+t.height>12)))add('terrain','地形區域無效');

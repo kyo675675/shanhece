@@ -14,9 +14,10 @@ function build(snapshot,result){
  for(const side of ['left','right'])for(const a of s.sides[side].armies)for(const g of a.groups)
   meta[g.id]={id:g.id,unit:g.unit,tier:g.tier,armyId:a.id,side,enemy:side==='right',initial:g.count*(g.unit==='artillery'?5:1),pending:(g.arrivalRound||1)>1};
  const armies=Object.fromEntries([...left,...right].map(a=>[a.id,{id:a.id,morale:a.morale,side:left.some(x=>x.id===a.id)?'left':'right'}]));
+ const commanders=[...left.map(a=>({a,side:'left'})),...right.map(a=>({a,side:'right'}))].map(({a,side})=>({armyId:a.id,side,name:a.officers?.find(o=>o.id===a.leaderId)?.name||null})).filter(c=>c.name);
  const initial=Object.values(r.deployment.sides).flat().map(g=>({...meta[g.id],x:g.x,y:g.y,size:g.size,people:g.people,escaped:false}));
  const fortDefender=s.attacker==='left'?'right':'left';
- const initialForts=(s.forts||[]).map((f,i)=>({...f,side:fortDefender,x:f.x??(fortDefender==='right'?13:7),y:f.y??((i+.5)*H/s.forts.length),size:f.size??Math.min(2,H/s.forts.length)}));
+ const initialForts=r.initialSections||(s.forts||[]).map((f,i)=>({...f,side:fortDefender,x:f.x??(fortDefender==='right'?13:7),y:f.y??((i+.5)*H/s.forts.length),size:f.size??Math.min(2,H/s.forts.length)}));
  let units=new Map(initial.map(g=>[g.id,g])),forts=new Map(initialForts.map(f=>[f.id,f])),morale=Object.values(armies),withdrawals=new Map();
  const frames=[];
  for(const e of r.events||[]){
@@ -26,16 +27,16 @@ function build(snapshot,result){
   for(const [id,g] of next)next.set(id,{...g,withdrawal:withdrawals.get(g.armyId)||null});
   for(const hit of e.fortHits||[]){const f=afterForts.get(hit.to);if(f)afterForts.set(f.id,{...f,hp:Number.isFinite(hit.hp)?Math.max(0,hit.hp):Math.max(0,f.hp-(hit.damage||0))});}
   // Absolute fort states are an optional newer presentation field.
-  for(const f of e.forts||[]){const old=afterForts.get(f.id);if(old)afterForts.set(f.id,{...old,hp:f.hp});}
+  for(const f of e.forts||[]){const old=afterForts.get(f.id);if(old)afterForts.set(f.id,{...old,...f});}
   morale=(e.morale||[]).map(m=>({...armies[m.id],morale:m.value}));
   frames.push({round:e.round,prev,next,beforeForts,afterForts,beforeMorale,morale,attacks:e.attacks||[],fortHits:e.fortHits||[],losses:e.losses||[],equipment:e.equipment||[]});
   units=next;forts=afterForts;
  }
  // Final positions remain the last recorded positions. Final counts and fort HP come from result.
  const finalGroups=new Map(units);
- for(const a of r.armies||[])for(const g of a.groups||[]){const old=finalGroups.get(g.groupId);if(old)finalGroups.set(g.groupId,{...old,people:g.remainingPeople,escaped:!!g.escaped,withdrawal:a.withdrawal||old.withdrawal});}
+ for(const a of r.armies||[])for(const g of a.groups||[]){const old=finalGroups.get(g.groupId);if(old)finalGroups.set(g.groupId,{...old,people:g.remainingPeople,escaped:!!g.escaped,withdrawal:a.withdrawal||old.withdrawal,...(g.climbId!==undefined?{climbId:g.climbId,landed:g.landed,climbRatio:g.climbRatio,wallGuard:g.wallGuard,guardId:g.guardId}:{})});}
  const finalForts=new Map(forts);
- for(const f of r.forts||[]){const old=finalForts.get(f.id);if(old)finalForts.set(f.id,{...old,hp:f.after});}
+ for(const f of r.sections||r.forts||[]){const old=finalForts.get(f.id);if(old)finalForts.set(f.id,{...old,...f,hp:f.hp??f.after});}
  const finalMorale=(r.armies||[]).map(a=>({id:a.armyId,side:a.side,morale:a.remainingMorale}));
  // Real gear events recorded by background calculation. Last frame shows survivors only.
  const equipment=frames.length?frames[frames.length-1].equipment.filter(g=>g.count>g.destroyed):[];
@@ -53,7 +54,7 @@ function build(snapshot,result){
   const end=frames.length*ROUND_MS,time=clamp(ms,0,end);
   const done=time>=end;
   if(done||!frames.length){
-   const g=[...finalGroups.values()];return {groups:g.map(normal),forts:[...finalForts.values()],terrain:s.terrain||[],equipment,representation,round:r.rounds,phase:1,done:true,attacks:[],losses:[],morale:finalMorale,summary:totals(g,finalMorale),outcome:r.outcome,type:s.type};
+   const g=[...finalGroups.values()];return {groups:g.map(normal),commanders,forts:[...finalForts.values()],terrain:s.terrain||[],equipment,representation,round:r.rounds,phase:1,done:true,attacks:[],losses:[],morale:finalMorale,summary:totals(g,finalMorale),outcome:r.outcome,type:s.type,fortArt:s.fortArt||'stockade'};
   }
   const i=Math.floor(time/ROUND_MS),f=frames[i],p=(time-i*ROUND_MS)/ROUND_MS,move=smooth(p/.44);
   const shot=p>=.46&&p<.79,hit=p>=.73&&p<.95,apply=p>=.74;
@@ -61,7 +62,7 @@ function build(snapshot,result){
   const g=[...f.next.values()].map(b=>{
    const a=f.prev.get(b.id)||b,travelling=Math.abs(a.x-b.x)+Math.abs(a.y-b.y)>1e-7;
    return {...b,x:mix(a.x,b.x,move),y:mix(a.y,b.y,move),size:apply?b.size:a.size,people:apply?b.people:a.people,
-    escaped:apply?b.escaped:a.escaped,withdrawal:b.withdrawal||a.withdrawal,
+    escaped:apply?b.escaped:a.escaped,withdrawal:b.withdrawal||a.withdrawal,climbId:b.climbId,landed:apply?b.landed:a.landed,climbRatio:apply?b.climbRatio:a.climbRatio,wallGuard:b.wallGuard,guardId:b.guardId,
     moving:travelling&&p<.44,attack:shot&&attackIds.has(b.id),dryAttack:shot&&dryIds.has(b.id),hit:hit&&hitIds.has(b.id),falling:apply&&!a.escaped&&!b.escaped&&a.people>b.people,deadVisual:apply?Math.max(0,a.people-b.people):0,beforePeople:a.people,direction:travelling?Math.sign(b.x-a.x):(b.enemy?-1:1)};
   });
   const fs=[...(apply?f.afterForts:f.beforeForts).values()],positions=new Map(g.map(a=>[a.id,a]));
@@ -69,7 +70,7 @@ function build(snapshot,result){
   const attacks=shot||hit?[...f.attacks,...f.fortHits.map(a=>({...a,fort:true}))].map(a=>({...a,fromPoint:toPoint(positions.get(a.from)),toPoint:toPoint(positions.get(a.to)),unit:a.dry?'footman':meta[a.from]?.unit||(positions.get(a.from)?.kind==='tower'?'tower':'unknown'),progress:clamp((p-.46)/.31)})).filter(a=>a.fromPoint&&a.toPoint):[];
   const losses=apply?f.losses.map(a=>({...a,point:toPoint(positions.get(a.groupId)),progress:clamp((p-.74)/.26)})).filter(a=>a.point):[];
   const mm=apply?f.morale:f.beforeMorale;
-  return {groups:g.filter(x=>!x.pending).map(normal),forts:fs,terrain:s.terrain||[],equipment:f.equipment.filter(g=>!apply||g.count>g.destroyed),representation,round:f.round,phase:p,done:false,attacks,losses,morale:mm,summary:totals(g,mm),type:s.type};
+  return {groups:g.filter(x=>!x.pending).map(normal),commanders,forts:fs,terrain:s.terrain||[],equipment:f.equipment.filter(g=>!apply||g.count>g.destroyed),representation,round:f.round,phase:p,done:false,attacks,losses,morale:mm,summary:totals(g,mm),type:s.type,fortArt:s.fortArt||'stockade'};
  }
  return {duration:frames.length*ROUND_MS,rounds:r.rounds,frameCount:frames.length,battleId:r.battleId,at};
 }

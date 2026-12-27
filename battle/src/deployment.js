@@ -72,6 +72,7 @@ function plan(snapshot){
  for(const side of ['left','right']){
   const data=snapshot.sides[side];
   // Only the side's own data is read. Opponent deployments cannot influence auto placement.
+  if(side!==snapshot.attacker&&['siege','defense'].includes(snapshot.type)&&snapshot.forts.some(f=>f.hp>0)&&!data.armies.some(a=>a.groups.length)){plans[side]=[];continue;}
   const p=planSide(side,data,data.previousDeployment,snapshot.type==='ambush'&&side===snapshot.attacker,snapshot);
   if(!p.ok)return {ok:false,errors:p.errors.map(e=>side+'：'+e)};
   plans[side]=p.groups;
