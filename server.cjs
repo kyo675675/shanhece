@@ -168,6 +168,11 @@ if(require.main===module){
   const host=createServer({vpn});
   host.on('error',e=>{console.error('無法啟動房間。請檢查是否已開啟另一個主機程序。',e.code);process.exitCode=1;});
   host.listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
+    if(process.platform==='win32' && process.argv.includes('--open')){
+      require('node:child_process').execFile('rundll32.exe',['url.dll,FileProtocolHandler','http://127.0.0.1:'+port+'/'],err=>{
+        if(err)console.log('請手動開啟下方主機網址。');
+      });
+    }
     console.log('山河策 III · 區網會盟\n主機開房請開啟 http://127.0.0.1:'+port+'/');
     if(lan)for(const nic of Object.values(os.networkInterfaces()).flat()){
       if(nic.family==='IPv4'&&!nic.internal&&inside(nic.address))console.log('盟友網址 http://'+nic.address+':'+port+'/');
