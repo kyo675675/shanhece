@@ -151,27 +151,30 @@ function expand(g,t){
 }
 function develop(g,t){
  const p=t.district,a=p.tech;
- if(p.project||p.short||p.arrears)return;
+ if(p.short||p.arrears)return;
  const need=p.pop+max(8,ceil(p.pop*.16))-p.beds;
  // 擴村分批先付料。民居、田、工坊和穀倉分開計價，不隨戶籍憑空增加。
  const targets={field:ceil(p.beds*(p.main===0?.26:.22))-p.fields,
    store:ceil(max(0,p.beds*245-500)/3000)-p.stores,
    house:ceil(need/4),shop:ceil(p.beds*([2,5].includes(p.main)?.08:.06))-p.slots};
- for(const k of (p.school===0&&g.day>90&&p.pop>=100||p.school>0&&g.day%28===0?[]:['field','store','house','shop'])){
+ if(!p.project)for(const k of (p.school===0&&g.day>90&&p.pop>=100&&g.day%21===0?[]:['field','store','house','shop'])){
   if(targets[k]<=0)continue;
   const q=Village.buildPrice({tech:a,plans:[],buildings:{[k]:0}},k);
   const n=min(targets[k],max(1,floor(p.pop*.05)),floor(p.wood/q.cost.wood),floor((p.stock.stone||0)/q.cost.stone),floor((p.gold-15*p.pop)/q.fee));
   if(n<1)continue;
   draw(p,'stone',q.cost.stone*n);p.wood-=q.cost.wood*n;p.gold-=q.fee*n;
-  p.project={building:k,n,left:q.work*n};return
+  p.project={building:k,n,left:q.work*n};break
  }
+ if(p.research||p.project?.key)return;
  const list=Fronts.development(t.owner,a);
+ for(const k of list)a[k]??=0;
  const key=list.find(k=>a[k]<10&&Estate.research(p,k).pre?.every(c=>Estate.has(p,c)));if(!key)return;
  const r=Estate.research(p,key);
  if(r.school>p.school){
-  const [wood,stone,left,fee]=[[100,50,8,600],[500,250,40,12000],[2000,1000,160,70000],[6000,3000,480,180000],[15000,7500,1200,600000]][p.school]||[];
-  if(p.wood>=wood&&p.stock.stone>=stone&&p.gold>=fee+300){p.wood-=wood;draw(p,'stone',stone);p.gold-=fee;p.project={school:1,left}}
- }else if(p.gold>r.price+30*p.pop){p.gold-=r.price;p.project={key,left:r.work}}
+  if(p.project)return;
+  const {cost:{wood,stone},work,fee}=Village.buildPrice({tech:a,plans:[],buildings:{school:p.school}},'school');
+  if(p.wood>=wood&&p.stock.stone>=stone&&p.gold>=fee+300){p.wood-=wood;draw(p,'stone',stone);p.gold-=fee;p.project={school:1,building:'school',n:1,left:work}}
+ }else if(p.gold>r.price+30*p.pop){p.gold-=r.price;p.research={key,left:r.work}}
 }
 function space(p){
  return Village.capacity({tech:p.tech,buildings:{store:p.stores??max(1,ceil(p.beds*245/3000))}})-p.food-p.wood-values(p.stock).reduce((a,b)=>a+b,0)
@@ -194,13 +197,17 @@ function work(g,t){
  p.terrain.wild??=p.main===1?1.5:1;
  const day=(g.day-1)%120+1;
  let hands=max(0,civilians(t)-ceil(.1*local)-(p.pop<200?0:ceil(.3*local)));
+ if(p.research&&hands){
+  hands--;p.research.left-=100+5*(p.tech.A>=1)+10*(p.tech.A>=10);
+  if(p.research.left<=0){p.tech[p.research.key]++;delete p.research}
+ }
  const j=p.project;
  if(j&&hands){
   const staff=min(hands,j.key?1:max(1,floor(p.pop*.08)));hands-=staff;
   j.left-=j.key?100+5*(p.tech.A>=1)+10*(p.tech.A>=10):j.building?staff*(100+10*(p.tech.F>=1)+20*(p.tech.F>=10)):1;
   if(j.left<=0){
    if(j.beds){p.beds+=j.beds;p.fields+=ceil(.23*j.beds);p.slots+=ceil(.06*j.beds)}
-   else if(j.building)p[({house:'beds',field:'fields',shop:'slots',store:'stores'})[j.building]]+=j.n*(j.building==='house'?4:1);
+   else if(j.building)p[({house:'beds',field:'fields',shop:'slots',store:'stores',school:'school'})[j.building]]+=j.n*(j.building==='house'?4:1);
    else if(j.school)p.school++;
    else p.tech[j.key]++;
    delete p.project
@@ -215,15 +222,24 @@ function work(g,t){
   if(day===90)p.harvest=p.spoiled=0;
   // 舊存檔的本年累計工日只轉入一次。
   if(p.crop){p.parts[0].grainWork=(p.parts[0].grainWork||0)+round(p.crop*1000000*p.terrain.grain);p.crop=0}
+  // 先按現存口糧、距秋收日數及庫容估算尚需的收成。逐日依實際累計工日修正。
+  const room=space(p),expected=p.parts.reduce((n,b)=>n+Village.harvest({mult:b.grainWork||0,bonus:0}),0);
+  const target=max(0,min(room+local*(90-day),local*(205+90-day)-p.food));
+  const need=max(0,target-expected);
   for(const [i,b] of p.parts.entries()){
-   hands-=b.farm;
    const type=i?p.sub:p.main;
    farmer.terrain={grain:Estate.ratios[type][0]/100};
    const special=crops.length?crops[i%crops.length]:null;
    const other=special&&p.food>local*50&&stock(p,special)<p.pop*7?floor(b.farm*(special==='hemp'?.07:.15)):0;
    const mood=g.markets[t.id].mood;
    const weather=g.testing&&g.state.drought?.65:mood==='bumper'?1.15:1;
-   b.grainWork=(b.grainWork||0)+round((b.farm-other)*Village.cropMult(farmer,{crop:'rice'},g)*weather);
+   const mult=Village.cropMult(farmer,{crop:'rice'},g)*weather;
+   const yieldPerHand=Village.harvest({mult:round(mult*(91-day)),bonus:0});
+   if(p.pop>300&&local&&p.food>local*45&&yieldPerHand>0){
+    b.farm=min(b.farm,other+ceil(need*b.pop/p.pop/yieldPerHand))
+   }
+   hands-=b.farm;
+   b.grainWork=(b.grainWork||0)+round((b.farm-other)*mult);
    if(other)b.cashWork=(b.cashWork||0)+round(other*Village.cropMult(farmer,{crop:special},g)*weather);
    if(day===90){
     const yieldOf=mult=>Village.harvest({mult,bonus:0});
@@ -249,11 +265,22 @@ function work(g,t){
  const beforeBreed=hands;
  for(const [k,b] of Object.entries(p.animals)){
   const [days,base,output]=Village.feeds[k],feed=Village.breedCost(farmer,base);
-  if(hands<3||space(p)<output||p.food<feed+local*50||(s[k]||0)>=max(10,local/4))continue;
-  hands-=3;
-  if(!b.left){p.food-=feed;b.left=days}
-  b.left=max(0,b.left-Village.husbandry(farmer,k)/100);
-  if(!b.left)produce(g,t,k,output)
+  // 原有產地以實畜留種，增養需另付人力及飼料。每對在同一週期內只計一次。
+  const scale=ceil(local/(k==='horse'?90:260));
+  if(!b.left&&b.breeders<scale*2&&s[k]>=2&&p.food>local*70){
+   const pairs=min(scale-floor(b.breeders/2),floor(s[k]/2));
+   draw(p,k,pairs*2);b.breeders+=pairs*2
+  }
+  if(hands<3||space(p)<output||p.food<local*50||(s[k]||0)>=max(10,local/4))continue;
+  if(!b.left){
+   const pairs=min(floor(hands/3),floor(b.breeders/2),floor((p.food-local*50)/feed),floor(space(p)/output));
+   if(!pairs)continue;
+   p.food-=feed*pairs;b.pairs=pairs;b.left=days
+  }
+  const pairs=b.pairs||1,active=min(floor(hands/3),pairs);
+  hands-=3*active;
+  b.left=max(0,b.left-Village.husbandry(farmer,k)*active/(100*pairs));
+  if(!b.left){produce(g,t,k,min(pairs*output,max(0,space(p))));delete b.pairs}
  }
  // 種牛不充役。擴欄先從未派出的役牛撥種畜，依出勤供應工日與育種米。
  const pairs=ceil(local/240);
@@ -306,7 +333,7 @@ function work(g,t){
 function produce(g,t,k,n,source=0){
  if(!n)return;
  const p=t.district;
- if(!t.mills[k]){p.stock[k]=(p.stock[k]||0)+n;return}
+ if(!t.mills[k]){if(p.lots?.[k])Industry.put(p,k,n);else p.stock[k]=(p.stock[k]||0)+n;return}
  const a=Industry.grades(g,t,k,n,source,true);
  Industry.add(p,k,a);
  Industry.honor(g,t,k,t.mills[k])
@@ -358,10 +385,12 @@ function runShops(g,t,slots){
  const orders=Arsenal.demand(t),targets=keys(orders);
  // 輪替缺件次序，先給軍需部分工位，其餘工位留給當地產業。
  const civil=floor(slots*.35);left-=civil;
+ if(t.owner===1)for(const k of [...targets].sort((a,b)=>League.priority(g,'make',t,b)-League.priority(g,'make',t,a)))if(League.priority(g,'make',t,k))run(k,orders[k]);
  for(let i=0;i<targets.length&&left;i++){
   const k=targets[(i+g.day)%targets.length];run(k,orders[k])
  }
  left+=civil;
+ if(t.owner===1)products.sort((a,b)=>League.priority(g,'make',t,b)-League.priority(g,'make',t,a));
  for(const k of products)run(k,p.beds*2);
  if(left)for(const k of targets)run(k,orders[k]);
  return slots-left
@@ -401,7 +430,7 @@ function materials(g,t){
   const price=Trade.ask(g,t.id,k),n=min(p.stores?space(p):Infinity,q-stock(p,k),Trade.supply(m,k),floor((p.gold-25*p.pop)/price));
   if(n<=0||k==='rice'||k==='wood'||price>Data.items[k].basePrice*1.4)continue;
   const cargo={cargo:{},lots:{}};Economy.cityMove(g,t.id,cargo,k,n,0,true,true);
-  p.gold-=n*price;m.money+=n*price;Industry.move(cargo,p,k,n)
+  p.gold-=n*price;m.money+=n*price;Industry.move(cargo,p,k,n);Fronts.purchase(g,t,k,n)
  }
 }
 function tick(g){
@@ -442,7 +471,7 @@ function tick(g){
   if(p.food<need&&t.grain>7*t.men){
    const rescue=min(need*3-p.food,t.grain-7*t.men);t.grain-=rescue;p.food+=rescue
   }
-  const horses=(p.stock.horse||0)+Arsenal.units(t.arm).cav+Arsenal.units(t.reserveArm).cav+(p.train?Arsenal.units(p.train.arm).cav:0);
+  const horses=(p.stock.horse||0)+Arsenal.units(t.arm).cav+Arsenal.units(t.reserveArm).cav+(p.wards?.reduce((a,w)=>a+Arsenal.units(w.arm).cav,0)||0)+(p.train?Arsenal.units(p.train.arm).cav:0);
   const fodder=min(horses,p.stock.hemp||0);if(fodder)draw(p,'hemp',fodder);
   p.food-=min(max(0,p.food-need),horses-fodder);
   const hungry=t.grain<t.men||p.food<need;
@@ -459,6 +488,7 @@ function tick(g){
    t.budget+=payroll;t.treasury-=payroll;
    if(!hungry&&!p.unpaid&&!p.arrears)develop(g,t)
   }
+  Arsenal.recover(t,g.day);
   if(p.train&&p.train.day<=g.day){Arsenal.join(t.reserveArm,p.train.arm);t.levies+=p.train.n;p.train=0}
   if(!hungry&&!p.unpaid&&g.day%7===0&&g.day>t.last+4){
    if(g.day>120)t.cap=max(t.cap,floor(local*.085)+5*t.works);
@@ -486,7 +516,7 @@ function validate(g){
  for(const t of values(g.towns)){
   if(!t.owner)continue;
   const p=t.district;n++;
-  Core.check(p&&ok(p.strain??0)&&(p.strain||0)<=100&&p.busy>=0&&ok(p.ox)&&ok(p.cart)&&p.pop>=p.away+p.captured+t.men+t.levies+(p.train?.n||0),t.name+'兵籍或運力透支');
+  Core.check(p&&ok(p.strain??0)&&(p.strain||0)<=100&&p.busy>=0&&ok(p.ox)&&ok(p.cart)&&p.pop>=p.away+p.captured+p.hurt+t.men+t.levies+(p.train?.n||0),t.name+'兵籍或運力透支');
   Core.check(p&&[p.pop,p.away,p.gold,p.food,p.wood,p.source,p.captured,t.grain,t.treasury,t.budget,t.levies,t.men,...values(p.stock)].every(ok)&&
    p.parts.reduce((a,b)=>a+b.pop,0)===p.pop&&values(p.pools).every(x=>Number.isFinite(x)&&x>=0)&&
    Math.abs(values(p.influence).reduce((a,b)=>a+b,0)-100)<1e-6,t.name+'戶籍、庫存或商權異常');
@@ -521,7 +551,7 @@ function validate(g){
  }
  for(const t of cities(g)){
   const p=t.district;
-  Core.check(p.busy===(occupied[t.id]||0)&&p.pop>=p.away+p.captured+t.men+p.busy+(p.train?.n||0),t.name+'車夫或在訓人員重複');
+  Core.check(p.busy===(occupied[t.id]||0)&&p.pop>=p.away+p.captured+p.hurt+t.men+p.busy+(p.train?.n||0),t.name+'車夫或在訓人員重複');
   if(p.jobs){
    const j=p.jobs;
    Core.check([j.farm,j.hunt,j.breed,j.gather,j.shop,j.lease,j.idle].every(ok)&&j.farm+j.hunt+j.breed+j.gather+j.shop+j.lease+j.idle===j.staff,t.name+'分工重複')

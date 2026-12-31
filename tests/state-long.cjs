@@ -19,7 +19,7 @@ const checks=()=>{
  for(const t of Nation.cities(g)){
   const p=t.district;
   assert.equal(p.away,g.wars.filter(w=>w.from===t.id).reduce((a,w)=>a+w.men,0));
-  assert.ok(p.pop>=p.away+t.men+p.captured+t.levies+(p.train?.n||0),t.id+' 兵籍超額');
+  assert.ok(p.pop>=p.away+t.men+p.captured+p.hurt+t.levies+(p.train?.n||0),t.id+' 兵籍超額');
   assert.ok(p.busy>=0&&p.ox>=0&&p.cart>=0);
  }
  for(let i=1;i<=12;i++){
@@ -29,7 +29,7 @@ const checks=()=>{
 };
 function report(){
  const n=sum((t,p)=>p.pop),s=g.state;
- console.log(JSON.stringify({seed,size,day:g.day-1,ending:g.ended,pop:n,guard:sum(t=>t.men),trained:sum(t=>t.levies),dead:sum((t,p)=>p.deaths),
+ console.log(JSON.stringify({seed,size,day:g.day-1,ending:g.ended,pop:n,guard:sum(t=>t.men),trained:sum(t=>t.levies),dead:sum((t,p)=>p.deaths),hurt:sum((t,p)=>p.hurt),captured:sum((t,p)=>p.captured),
  low:sum((t,p)=>+(!!p.short)),central:s.nations[1].gold,cities:sum(t=>+(t.owner===1)),countries:Object.values(s.nations).filter(r=>r.active).length,
  accessions:s.accessions||0,tech:sum((t,p)=>Object.values(p.tech).reduce((a,b)=>a+b,0)),wars,contacts,conquests,convoys,bytes:JSON.stringify(g).length}))
 }

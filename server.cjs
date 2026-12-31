@@ -8,7 +8,7 @@ const {randomBytes} = require('node:crypto');
 for(const m of ['data','village','trade','battle','core']) require('./'+m+'.js');
 
 const allow = new Set([
-  'arsenal.js','nation.js','council.js','fronts.js','stateview.js','industry.js','economy.js','voyages.js','commerce.js','commerce.css','sites.js','sites.css','dev.js','dev.css',
+  'arsenal.js','nation.js','council.js','fronts.js','league.js','stateview.js','industry.js','economy.js','voyages.js','commerce.js','commerce.css','sites.js','sites.css','dev.js','dev.css',
   ...fs.readdirSync(path.join(__dirname,'art')).filter(k=>/^r2-(?:war|ui)-[\w-]+\.webp$/.test(k)).map(k=>'art/'+k),
   'index.html','main.css','atlas.css','village.css','trade.css','battle.css',
   'catalog.js','people.js','estate.js','desk.js','data.js','village.js','trade.js','battle.js','core.js','network.js','ui.js','atlas.js',
@@ -17,6 +17,15 @@ const allow = new Set([
 ]);
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp'};
 const inside = ip => /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+function hamachiAddresses(interfaces=os.networkInterfaces()){
+  return Object.entries(interfaces).filter(([name])=>/hamachi/i.test(name))
+    .flatMap(([,list])=>list.map(n=>n.address)).filter(ip=>/^(25\.|2620:9b:)/i.test(ip));
+}
+function peerAllowed(ip,local,vpn){
+  if(inside(local))return inside(ip);
+  return vpn.includes(local) && (local.startsWith('25.') ? ip.startsWith('25.') : ip.startsWith('2620:9b:'));
+}
+const literal=ip=>ip.includes(':')?'['+ip+']':ip;
 const err = (status,message)=>{throw Object.assign(new Error(message),{status});};
 function reject(condition,status,message){if(!condition)err(status,message);}
 function checkInput(x,d=0) {
@@ -29,7 +38,7 @@ function checkInput(x,d=0) {
   for(const [k,v] of pairs){checkInput(k,d+1);checkInput(v,d+1);}
 }
 
-function createServer({clock=Date.now,timeout=15000}={}) {
+function createServer({clock=Date.now,timeout=15000,vpn=[]}={}) {
   const rooms=new Map();
   const windows=new Map();
   function handle(p,ip) {
@@ -122,10 +131,11 @@ function createServer({clock=Date.now,timeout=15000}={}) {
     const json=(status,x)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(x));};
     try{
       const ip=req.socket.remoteAddress?.replace(/^::ffff:/,'')||'';
-      reject(inside(ip),403,'限區域網路');
+
       const host=req.headers.host||'';
       const local=req.socket.localAddress.replace(/^::ffff:/,'');
-      const allowedHosts=[local,...(local==='127.0.0.1'?['localhost']:[])];
+      reject(peerAllowed(ip,local,vpn),403,'限私人區網或 Hamachi');
+      const allowedHosts=[literal(local),...(local==='127.0.0.1'?['localhost']:[])];
       reject(allowedHosts.some(v=>host===v+':'+req.socket.localPort || (req.socket.localPort===80 && host===v)),403,'請使用主機上的連線網址');
       if(req.method==='GET'||req.method==='HEAD'){
         const url=req.url.split('?')[0];
@@ -144,20 +154,35 @@ function createServer({clock=Date.now,timeout=15000}={}) {
       let p;
       try{p=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{err(400,'指令格式有誤');}
       reject(n<=12288||p?.op==='act'&&['t.launch','t.savePlan'].includes(p.action?.type),413,'指令過長');
-      json(200,handle(p,ip));
+      const reply=handle(p,ip);
+      if(ip.startsWith('127.') && ['create','join'].includes(p.op))reply.vpn=vpn.map(literal);
+      json(200,reply);
     }catch(e){if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'本次操作未能完成'});}
   });
 }
-module.exports={createServer};
+module.exports={createServer,hamachiAddresses,peerAllowed};
 if(require.main===module){
   const lan=process.argv.includes('--lan');
   const port=37826;
-  const host=createServer();
+  const vpn=lan?hamachiAddresses():[];
+  const host=createServer({vpn});
   host.on('error',e=>{console.error('無法啟動房間。請檢查是否已開啟另一個主機程序。',e.code);process.exitCode=1;});
   host.listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
     console.log('山河策 III · 區網會盟\n主機開房請開啟 http://127.0.0.1:'+port+'/');
     if(lan)for(const nic of Object.values(os.networkInterfaces()).flat()){
       if(nic.family==='IPv4'&&!nic.internal&&inside(nic.address))console.log('盟友網址 http://'+nic.address+':'+port+'/');
+    }
+    if(lan&&!vpn.length)console.log('未偵測到 Hamachi 網卡，請先連線並確認網卡名稱含 Hamachi，再重開主機。');
+    for(const ip of [...vpn]){
+      const announce=()=>console.log('Hamachi 盟友網址 http://'+literal(ip)+':'+port+'/');
+      if(!ip.includes(':')){announce();continue;}
+      // IPv6 僅監聽 Hamachi 位址，與 IPv4 共用同一份房間狀態。
+      const listener=http.createServer({requestTimeout:10000,headersTimeout:8000,maxHeaderSize:8192},host.listeners('request')[0]);
+      listener.on('error',e=>{
+        vpn.splice(vpn.indexOf(ip),1);
+        console.error('Hamachi IPv6 啟動失敗',e.code);
+      });
+      listener.listen({host:ip,port,ipv6Only:true},announce);
     }
     console.log('僅供信任的私人區網使用。所有人都能看到完整世界，請勿開放到網際網路。');
     console.log('進度在主機記憶體，關閉主機前請先於遊戲中匯出。按 Ctrl+C 關閉。');

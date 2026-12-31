@@ -121,6 +121,12 @@ function client(origin){
    await peer.net.join(code);
    await host.poll();
    assert.match(host.net.status(),/全員在線/);
+   await host.net.send({type:'league',op:'ask',k:'wood',n:10});
+   await peer.poll();
+   assert.equal(peer.read().g.league.calls[0].by,0);
+   await peer.net.send({type:'league',op:'plan',target:'N04',from:'C06',role:'主攻',day:15});
+   await host.poll();
+   assert.equal(host.read().g.league.plans[0].by,1);
    await host.net.send({type:'manage',op:'mine',n:2.5,by:true});
    assert.equal(host.read().g.players[0].admin.ratio,2.5);
    await host.net.send({type:'manage',op:'config',n:0,reserve:1000,backup:['stone','wood']});

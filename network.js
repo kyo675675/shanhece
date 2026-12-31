@@ -13,7 +13,40 @@ function status(){
   const seats=online.map((ok,i)=>ok?'':i+1).filter(Boolean);
   return '房號 '+room+' · '+(lost?'主機斷線，重連中':seats.length?'等候第 '+seats.join('、')+' 席連線':'全員在線');
 }
+const gateway=available && location.protocol==='https:';
+const inviteCode=available && !gateway ? (location.hash||'').slice(1).toUpperCase() : '';
+function connect(){
+  const raw=$('net-address').value.trim();
+  const code=$('net-code').value.trim().toUpperCase();
+  try{
+    const ip=raw.includes(':')&&!raw.startsWith('[')?'['+raw+']':raw;
+    if(!/^(?:25(?:\.(?:0|[1-9]\d{0,2})){3}|\[2620:9b:[\da-f:]+\])$/i.test(ip))throw Error();
+    const url=new URL('http://'+ip+':37826/');
+    if(!valid(code))return UI.toast('請輸入十二碼房號');
+    url.hash=code;
+    location.assign(url.href);
+  }catch{UI.toast('請填寫房主的 Hamachi IPv4 或 IPv6 位址，不含通訊埠');}
+}
+function invitations(){
+  if(!session?.vpn)return '';
+  if(!session.vpn.length)return '<p>未偵測到 Hamachi。請查看主機視窗。</p>';
+  return session.vpn.map((ip,i)=>`<p>Hamachi · ${ip}</p>
+    <div class="row"><input readonly aria-label="邀請連結" id="invite-${i}" onclick="this.select()" value="http://${ip}:37826/#${session.room}">
+    <button onclick="Net.copyInvite(${i})">複製邀請連結</button></div>`).join('');
+}
+async function copyInvite(i){
+  const el=$('invite-'+i);
+  el.select();
+  try{await navigator.clipboard.writeText(el.value);UI.toast('已複製邀請連結');}
+  catch{UI.toast('請按 Ctrl+C 複製邀請連結');}
+}
 function lobby(){
+  if(gateway)return `<section class="box"><h3>透過 Hamachi 加入</h3>
+    <p>請先加入房主的 Hamachi 網路。確認位址後，會前往房主電腦上的遊戲頁面。</p>
+    <input id="net-address" aria-label="房主 Hamachi IP" placeholder="房主 Hamachi IPv4 或 IPv6" style="width:100%">
+    <div class="row"><input id="net-code" aria-label="房號" maxlength="12" placeholder="十二碼房號" style="max-width:60%;text-transform:uppercase" onkeydown="if(event.key==='Enter')Net.connect()">
+    <button onclick="Net.connect()">前往房間</button></div></section>
+    <p>房主請先執行「區網開房.cmd」，再從本機 127.0.0.1 網址開房。好友只需要 Hamachi 和瀏覽器。</p>`;
   if(!available)return '<p>請由主機執行「區網開房.cmd」，依視窗中的網址連線。</p>';
   const last=stored('last');
   const host=['127.0.0.1','localhost'].includes(location.hostname);
@@ -23,7 +56,7 @@ function lobby(){
     <button onclick="Net.open()">開房</button></div>
     <p>開房後，從「盟村」查看房號，連同命令視窗中的盟友網址交給同伴。各村按入席順序分配，可從「輿圖」的「村址」另選新址。</p></section>`:'';
   return make+`<section class="box"><h3>加入會盟</h3><div class="row">
-    <input id="net-code" aria-label="房號" style="max-width:60%;text-transform:uppercase" placeholder="十二碼房號" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')Net.join()">
+    <input id="net-code" aria-label="房號" value="${valid(inviteCode)?inviteCode:''}" style="max-width:60%;text-transform:uppercase" placeholder="十二碼房號" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')Net.join()">
     <button onclick="Net.join()">入席</button></div>
     ${valid(last)&&stored(last)?`<button class="ghost" onclick="Net.join('${last}')">重返房間 ${last}</button>`:''}
     <p>席位保留在原瀏覽器。全員連線後才能推進，斷線請用相同網址及瀏覽器重返。</p></section>
@@ -64,6 +97,7 @@ async function enter(create,code){
     const s={room:reply.room,key,id:reply.id,seq:0,rev:-1,online:reply.online,sending:false,polling:false,lost:false};
     save(s.room,key);save('last',s.room);
     if(create)try{localStorage.removeItem(prefix+'pending');}catch{}
+    s.vpn=reply.vpn;
     session=s;
     s.timer=setInterval(()=>poll(s),1500);
     accept(s,reply);
@@ -119,6 +153,6 @@ function leave(){
   clearInterval(s.timer);
   request({op:'leave',key:s.key,room:s.room},true).catch(()=>{});
 }
-globalThis.Net={available,get active(){return !!session;},lobby,status,send,sync,leave,
+globalThis.Net={available,invited:valid(inviteCode),invitations,copyInvite,connect,get active(){return !!session;},lobby,status,send,sync,leave,
   open:()=>enter(true),join:code=>enter(false,(code||$('net-code').value).trim().toUpperCase())};
 })();

@@ -36,10 +36,10 @@ function receive(g,v,team){
  const n=min(Industry.count(team,c.k),c.left,a.n);
  if(n){
   Industry.take(team,c.k,n);
-  if(c.k==='rice')t.grain+=n;else t.district.stock[c.k]=(t.district.stock[c.k]||0)+n;
+  if(c.k==='rice'){t.grain+=n;League.stat(g,v,'grain',n)}else t.district.stock[c.k]=(t.district.stock[c.k]||0)+n;
   c.left-=n;c.escrow-=n*c.price;v.gold+=n*c.price;
   const value=n*Data.items[c.k].basePrice;
-  credit(t,v,value,value);
+  credit(t,v,value,value);Core.earn(g,v,'contract',value);
   Core.log(g,v,t.name+'驗收 '+Data.items[c.k].name+' '+n+'，村庫收到 '+n*c.price+' 文。','good')
  }
 }
@@ -100,14 +100,14 @@ function act(g,v,a){
  case 'convert':{
   const l=s.loans.find(x=>x.id===a.id&&x.owner===v.id);
   check(l&&valid(n)&&n%500===0&&n<=l.left,'每五百文未償本金可轉一軍功');
-  l.left-=n;v.merit+=n/500;return '已核銷本金 '+n+' 文，軍功增加 '+n/500
+  check(n/500<=Core.donationRoom(g,v),'每季最多核銷 2500 文換 5 軍功');l.left-=n;Core.earn(g,v,'donation',n);return '已核銷本金 '+n+' 文，軍功增加 '+n/500
  }
  case 'right':{
   check(t?.owner===1&&Object.hasOwn(types,k)&&typeof a.permanent==='boolean','無效權利');
   const price=types[k][1]*(a.permanent?4:1);
   check(v.merit>=price,'軍功不足');
   check(!s.rights.some(x=>x.owner===v.id&&x.city===t.id&&x.kind===k&&available(g,x)),'已有同城同類權利');
-  v.merit-=price;s.rights.push({id:++s.serial,owner:v.id,city:t.id,kind:k,season:s.season,used:0,until:a.permanent?0:g.day+89});
+  v.meritSpent=(v.meritSpent||0)+price;v.merit-=price;s.rights.push({id:++s.serial,owner:v.id,city:t.id,kind:k,season:s.season,used:0,until:a.permanent?0:g.day+89});
   return '取得'+t.name+types[k][0]+'權'
  }
  case 'offer':
@@ -144,7 +144,7 @@ function act(g,v,a){
   const city=g.towns[h.city],p=city.district,q=provision(g,v,city);
   check(valid(n,q.n),'請重新核對民糧、已簽約數量及村款');
   const cost=n*q.price;
-  v.gold-=cost;p.gold+=cost;p.food-=n;city.grain+=n;
+  v.gold-=cost;p.gold+=cost;p.food-=n;city.grain+=n;League.stat(g,v,'grain',n);
   Core.log(g,v,city.name+'就地備糧 '+n+' 份，村款支出 '+cost+' 文。','event');
   return '已交付本城軍糧，支出 '+cost+' 文'
  }

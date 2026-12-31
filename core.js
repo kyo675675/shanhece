@@ -1,13 +1,37 @@
 /* 山河策　第三代 · 世界與指令。伺服器和單機共用，日期表示正要結算的日子。 */
 (()=>{
 'use strict';
-if(typeof require==='function')for(const key of ['arsenal','nation','council','fronts'])require('./'+key+'.js');
+if(typeof require==='function')for(const key of ['arsenal','nation','council','fronts','league'])require('./'+key+'.js');
 const {floor,ceil,min,max,round}=Math,vals=Object.values,keys=Object.keys;
 const clone=x=>structuredClone(x),check=(p,msg)=>{if(!p)throw Error(msg)};
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clip=(x,l,h)=>min(h,max(l,x));
 const rand=g=>{g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296};
 const int=(g,l,h)=>floor(rand(g)*(h-l+1))+l;
+// 軍功按實收累積，未滿一功的折算餘額跨季保留。
+function earn(g,v,key,value,enemy=0){
+ if(key==='grain')League.stat(g,v,'grain',value);
+ const rates={contract:500,market:250,grain:125,aid:500,donation:500};
+ const unit=rates[key]||1,season=floor((g.day-1)/30);
+ const book=v.meritBook??={carry:{},earned:{}};
+ if(book.season!==season){book.season=season;book.earned={}}
+ const total=(book.carry[key]||0)+value;
+ const whole=floor((total+1e-8)/unit),used=book.earned[key]||0;
+ const cap=({aid:10,donation:5,market:20,contract:20,grain:20})[key]??Infinity;
+ const points=min(whole,max(0,cap-used));
+ book.carry[key]=max(0,total-whole*unit);
+ book.earned[key]=used+points;
+ if(points){
+  v.merit+=points;League.stat(g,v,'points',points,enemy);
+  const label={contract:'國家採購',market:'城池供貨',grain:'軍糧',aid:'盟村淨援助',donation:'國庫核銷',road:'驛道完工'};
+  if(label[key]&&v.logs)log(g,v,label[key]+'，軍功 +'+points+'。','good')
+ }
+ return points
+}
+function donationRoom(g,v){
+ const b=v.meritBook;
+ return 5-(b?.season===floor((g.day-1)/30)?b.earned.donation||0:0)
+}
 const date=day=>({year:floor((day-1)/120)+1,season:'春夏秋冬'[floor((day-1)%120/30)],d:(day-1)%30+1});
 function log(g,v,text,kind='info'){
  for(const p of v?[v]:g.players){
@@ -177,7 +201,7 @@ function muster(v,k,tier,groups){
  if(idle>Village.idle(v))missing.push('閒人 '+(idle-Village.idle(v)));
  const barrack=barracks(v);
  if(idle+barrack.used>barrack.capacity)missing.push('營額 '+(idle+barrack.used-barrack.capacity));
- const cost=num*(gun?3:tier)*40;
+ const cost=idle*(gun?3:tier)*40;
  if(v.gold<cost)missing.push('銀錢 '+(cost-v.gold)+' 文');
  const parts={};
  for(const item in req){
@@ -188,6 +212,19 @@ function muster(v,k,tier,groups){
 }
 function manageArmy(g,v,a){
  const d=military(v),{op,k,hero}=a;
+ if(op==='demote'){
+  const {tier,n}=a;
+  check(Object.hasOwn(gear,k)&&Number.isInteger(tier)&&tier>=0&&gear[k][tier]&&Number.isSafeInteger(n)&&n>0&&n<=v.ranks[k][tier],'退編人數或兵階不符');
+  check(!tier||k!=='siege'||n%5===0,'砲組須整組退編');
+  const kit=gear[k][tier];
+  const need=vals(kit).reduce((s,q)=>s+round(q*n),0);
+  check(!need||need<=(v.inCamp?Industry.capacity(v,'camp')-Industry.sum(vals(v.stock)):Village.free(v)),'退裝倉位不足');
+  for(const [key,q] of Object.entries(kit))recoverGear(v,key,round(q*n));
+  v.ranks[k][tier]-=n;v.troops[k]-=n;
+  if(!tier)return n+' 人解役歸田';
+  v.ranks.inf[0]+=n;v.troops.inf+=n;
+  return n+' 人退為鄉勇，實物已繳回'
+ }
  if(op==='muster'){
   const p=muster(v,k,a.tier,a.groups);
   check(!p.missing.length,'不足 · '+p.missing.join('、'));
@@ -267,7 +304,7 @@ function campDay(g,v){
 function validate(g){
  check(g?.version===3&&Number.isSafeInteger(g.day)&&g.day>0&&g.players.length>=1&&g.players.length<=5&&ids.every(i=>g.towns[i]?.id===i),'存檔版本或城鎮資料不符');
  if(!g.economy)Economy.init(g);
- Estate.init(g);Nation.init(g);Nation.validate(g);People.validate(g);Economy.validate(g);
+ Estate.init(g);Nation.init(g);Nation.validate(g);League.validate(g);People.validate(g);Economy.validate(g);
  check(new Set(g.players.map(v=>v.home)).size===g.players.length,'多村共用同一鄰城，請確認存檔');
  for(const v of g.players){
   const mil=military(v);
@@ -367,7 +404,7 @@ function issue(v,k,from,n){
  const tech=k==='siege'?3:k==='gun'?max(2,from*2):from*2;
  const modern=k==='gun'?[5,7,9][from]:k==='siege'?9:[k==='cav'?2:['bow','pike'].includes(k)?1:0,1,4][from];
  check(v.tech.war>=Math.max(1,tech)||v.tech.M>=modern,'需要兵法軍制 '+modern+' 階');
- const cost=n*level*40;
+ const cost=from?n*level*40:0;
  check(v.gold>=cost,'訓練費不足');
  for(const [key,q] of Object.entries(req)){
   const need=max(0,q-(old[key]||0))*n;
@@ -381,9 +418,10 @@ function issue(v,k,from,n){
 function draft(v,k,n){
  check(Object.hasOwn(units,k)&&Number.isSafeInteger(n)&&n>=1&&n<=50000,'編制數量錯誤');
  const [,price,item]=units[k],req=gear[k][1];
- const locked=!v.tech.war&&((k==='cav'&&v.tech.M<2)||(['pike','bow'].includes(k)&&!v.tech.M));
+ const locked=k==='gun'&&v.tech.M<5&&v.tech.war<2||!v.tech.war&&((k==='cav'&&v.tech.M<2)||(['pike','bow'].includes(k)&&!v.tech.M));
  const used=k==='siege'||locked?0:min(n,...keys(req).map(key=>floor((v.stock[key]||0)/req[key])));
- return {gear:item,used,cost:n*price-used*floor(price*.55)-(k==='siege'&&v.tech.M>=3?floor(n*price*.15):0)}
+ const missing=!['inf','siege'].includes(k)&&used<n?(locked?'兵法軍制未達門檻':keys(req).filter(x=>n*req[x]>(v.stock[x]||0)).map(x=>Data.items[x].name+' 缺 '+(n*req[x]-(v.stock[x]||0))).join('、')):'';
+ return {gear:item,used,missing,cost:missing?Infinity:n*price-used*floor(price*.55)-(k==='siege'&&v.tech.M>=3?floor(n*price*.15):0)}
 }
 function pack(v,n){
  // 只攜帶實際從倉庫領出的物品。成對的鮮肉優先整件出庫。
@@ -407,7 +445,7 @@ function replenish(v,w,n){
   }
   const out=c?c.units:v.troops;
   out[k]+=q;if(c)c.count+=q;
-  if((k==='gun'||k==='cav')&&returning[k][0]){
+  if(k!=='inf'&&k!=='siege'&&returning[k][0]){
    const foot=returning[k][0];out[k]-=foot;out.inf+=foot;returning.inf[0]+=foot;returning[k][0]=0;
   }
   w.units[k]-=q;n-=q;w.n-=q;v.hurt-=q
@@ -423,12 +461,12 @@ function gaps(v,k){
 function power(v,h,def,rank,force){
  const out={},base=1+skill(h,def?'佈陣':'陷陣')+(def&&v.tech.war>=7?.1:0)+(Village.effective?.(v,'battle_ready')?.1:0);
  for(const k in units){
-  const bonus=rank[k].reduce((s,q,i)=>s+q*(k==='siege'?i*.8:[0,.08,.23,.43][i]),0)/max(1,force[k]);
+  const bonus=rank[k].reduce((s,q,i)=>s+q*(k==='siege'?(i?i*.8:-.25):[-.25,.08,.23,.43][i]),0)/max(1,force[k]);
   out[k]=base+bonus+skill(h,({inf:'盾將',gun:'火器',pike:'槍將',bow:'弓將',cav:'騎將'})[k])
  }
  return out
 }
-const postings=[["商隊護送","商會","escort",6,"貨物",2,1800,0],["糧草押運","邊境守軍","escort",7,"軍糧",3,3200,0],["重要人物護送","縣衙","escort",5,"人物",2,2000,0],["搜捕逃犯","縣衙","search",6,"追蹤",2,1500,0],["人質救援","地方村落","search",5,"人質",3,4000,0],["失蹤人口搜尋","地方村落","search",7,"搜尋",1,800,0],["村落巡防","地方村落","guard",6,"治安",2,1600,0],["據點戍守","地方官府","guard",8,"控制",3,4500,0],["馳援友軍","邊境守軍","relief",5,"友軍",3,4200,0],["軍隊斷後","戰區統帥","relief",6,"撤離",4,7500,10],["戰場偵察","邊境守軍","search",5,"情報",1,700,0],["敵軍追擊","地方官府","search",5,"追擊",3,3500,0],["圍困敵軍","地方軍事勢力","siege",8,"封鎖",4,7000,0],["糧道保護","邊境守軍","guard",8,"運輸",3,3800,0],["敵方糧道截擊","戰區統帥","siege",6,"截擊",4,8000,10],["渡口爭奪","地方官府","siege",7,"渡口",4,9000,0],["城寨攻堅","地方軍事勢力","siege",9,"工事",5,12000,0],["城池解圍","戰區統帥","relief",7,"解圍",5,11000,20],["城池守衛","國家軍事機構","guard",9,"城防",5,13000,20],["軍事威懾","地方官府","siege",5,"威懾",1,1000,0],["地方平亂","地方官府","siege",9,"據點",4,8500,0],["災區維安","縣衙","guard",7,"救災",1,900,0],["聯軍會戰","戰區統帥","relief",9,"戰役",5,15000,20]];
+const postings=[["商隊護送","商會","escort",6,"貨物",2,1800],["糧草押運","邊境守軍","escort",7,"軍糧",3,3200],["重要人物護送","縣衙","escort",5,"人物",2,2000],["搜捕逃犯","縣衙","search",6,"追蹤",2,1500],["人質救援","地方村落","search",5,"人質",3,4000],["失蹤人口搜尋","地方村落","search",7,"搜尋",1,800],["村落巡防","地方村落","guard",6,"治安",2,1600],["據點戍守","地方官府","guard",8,"控制",3,4500],["馳援友軍","邊境守軍","relief",5,"友軍",3,4200],["軍隊斷後","戰區統帥","relief",6,"撤離",4,7500],["戰場偵察","邊境守軍","search",5,"情報",1,700],["敵軍追擊","地方官府","search",5,"追擊",3,3500],["圍困敵軍","地方軍事勢力","siege",8,"封鎖",4,7000],["糧道保護","邊境守軍","guard",8,"運輸",3,3800],["敵方糧道截擊","戰區統帥","siege",6,"截擊",4,8000],["渡口爭奪","地方官府","siege",7,"渡口",4,9000],["城寨攻堅","地方軍事勢力","siege",9,"工事",5,12000],["城池解圍","戰區統帥","relief",7,"解圍",5,11000],["城池守衛","國家軍事機構","guard",9,"城防",5,13000],["軍事威懾","地方官府","siege",5,"威懾",1,1000],["地方平亂","地方官府","siege",9,"據點",4,8500],["災區維安","縣衙","guard",7,"救災",1,900],["聯軍會戰","戰區統帥","relief",9,"戰役",5,15000]];
 const armies=v=>[v.march,...(v.wings||[])].filter(Boolean);
 const armyById=(v,id)=>armies(v).find(m=>m.id===id);
 const mission=id=>/^J[0-9]+K[0-9]+$/.test(id);
@@ -437,7 +475,7 @@ function offers(g,v){
  const choices=[5,10,19,21];
  const list=[choices[week%4],base,(base+3)%23,(base+7)%23,(base+12)%23];
  return [...new Set(list)].map(i=>{
-  const [name,issuer,kind,duration,goal,star,award,merit]=postings[i],id='J'+week+'K'+i;
+  const [name,issuer,kind,duration,goal,star,award]=postings[i],merit=[0,1,2,4,8,12][star],id='J'+week+'K'+i;
   const men=choices.includes(i)?0:[0,4,7,13,24,39][star]+(week+i)%star;
   return {id,name,issuer,kind,duration,goal,star,award,merit,men,expires:(week+1)*7}
  }).filter(j=>!v.taken.includes(j.id))
@@ -545,6 +583,9 @@ function preview(g,v,a){
  const pay=wage*days*2,fee=(reward?2*n:0)+(start===v.home?0:ceil(dist(g,v.home,start)*n*(1.5-.25*g.towns[start].works)));
  const riceFeed=max(0,feed-stock('hemp')),cost=pay+fee;
  const missing=[];
+ const tools=keys(rank).reduce((s,k)=>s+rank[k][0],0);
+ const availableWood=stock('wood')+(v.inCamp?v.econ.camp.stock.wood||0:0);
+  if(tools>availableWood)missing.push('鄉勇及操作手隨身木械缺 '+(tools-availableWood));
  if(cost>v.gold+stash.gold)missing.push('銀錢 '+(cost-v.gold-stash.gold)+' 文');
  if(stock('rice')<riceFeed)missing.push('草料 '+(riceFeed-stock('rice'))+' 份（麻或稻米）');
  if(food>Village.food(v)+Village.food(stash)-riceFeed)missing.push('口糧不足');
@@ -553,7 +594,7 @@ function preview(g,v,a){
  const camp=barracks(v);
  if(camp.used+drivers+(c?0:1)>camp.capacity)missing.push('軍營容額不足');
  return {rules:3,target,hero,job,...(road?{route:road.route,progress:0,extra:road.extra}:{}),trained:!c&&v.drill===7&&Village.effective(v,'drill_troops'),units:troops,ranks:rank,count:n,...planData,
-  left:days,ammo,reserve,art,kit,hands,cart,wage,stipend,cost,pay,fee,start,back:false,commander:v.id,loot:0,missing,
+  left:days,tools,ammo,reserve,art,kit,hands,cart,wage,stipend,cost,pay,fee,start,back:false,commander:v.id,loot:0,missing,
   ...(c?{cid:c.cid,name:c.name,mode:c.mode,drill:0,powderCredit:c.powderCredit||0,mood:c.mood,fatigue:c.fatigue}:{})};
 }
 function depart(g,v,a){
@@ -571,6 +612,7 @@ function depart(g,v,a){
  };
  m.fromCamp=!!v.inCamp;m.train=bag();
  draw(m.train,'cattle',m.ox);
+  if(m.tools){const q=min(m.tools,(v.stock.wood||0)+(m.chest.stock.wood||0));if(q)draw(m.train,'wood',q);if(q<m.tools)Industry.move(v.econ.camp,m.train,'wood',m.tools-q)}
  const hemp=min(m.feed,(chest.stock.hemp||0)+(v.stock.hemp||0));
  draw(m.train,'hemp',hemp);draw(m.train,'rice',m.feed-hemp);
  const powder=bag();draw(powder,'gunpowder',m.ammo);m.powder=Industry.distribution(powder,'gunpowder');
@@ -601,8 +643,8 @@ function enemy(g,target,defense,v){
  if(bandit(target))return {name:['杜狼','方豹','丁魁'][+target[1]],banner:'寇',skill:48+8*(+target[1]),morale:70,tech:0,...Arsenal.battle(v.campArms[+target[1]])};
  const t=g.towns[target];
  const officer=g.people.npc[t.id];
- if(officer)return {name:officer.name,banner:Data.realms[t.owner][0],skill:round((People.val(officer.war)+People.val(officer.lead))/2),morale:76,tech:t.fort-1,...Arsenal.battle(t.arm,t.district.stock.gunpowder||0)};
- return {name:['賀蘭朔','阮巍','石元','蕭遠','高敬','賀泰'][t.id.charCodeAt(0)%6],banner:Data.realms[t.owner][0],skill:55+t.fort*7,morale:76,tech:t.fort-1,...Arsenal.battle(t.arm,t.district.stock.gunpowder||0)}
+ if(officer)return {name:officer.name,banner:Data.realms[t.owner][0],skill:round((People.val(officer.war)+People.val(officer.lead))/2),morale:76,tech:t.fort-1,doctrine:{...t.district.tech},...Arsenal.battle(t.arm,t.district.stock.gunpowder||0)};
+ return {name:['賀蘭朔','阮巍','石元','蕭遠','高敬','賀泰'][t.id.charCodeAt(0)%6],banner:Data.realms[t.owner][0],skill:55+t.fort*7,morale:76,tech:t.fort-1,doctrine:{...t.district.tech},...Arsenal.battle(t.arm,t.district.stock.gunpowder||0)}
 }
 function begin(g,v,target,def=false,m=null,wave=null){
  if(def&&!wave){
@@ -611,15 +653,33 @@ function begin(g,v,target,def=false,m=null,wave=null){
   m=order.shift()||null;wave={next:order.map(c=>c?.cid||0)};
  }
  const job=m?.job;
- const force=m?m.units:v.troops,n=count(force);
- if(!n){if(def)plunder(g,v);return}
+ const force={...(m?m.units:v.troops)},rank=clone(m?m.ranks:v.ranks),standby={};
+ // 守村木械就地借用，缺械者不進場也不計戰損。
+ if(def){
+  let wood=(v.econ.army?v.econ.camp:v).stock.wood||0;
+  for(const k in rank){
+   const q=min(wood,rank[k][0]),out=rank[k][0]-q;wood-=q;
+   if(out){standby[k]=out;force[k]-=out;rank[k][0]=q}
+  }
+ }
+ if(!count(force)){
+  if(def&&wave.next.length){
+   const [id,...next]=wave.next;return begin(g,v,target,true,id?onDuty(v,id):null,{...wave,next})
+  }
+  if(def){plunder(g,v);v.raid.arrival=0;delete v.raid.arm}return
+ }
  const hero=m?(v.heroes[m.hero].injury||v.heroes[m.hero].captive?-1:m.hero):v.heroes.findIndex((h,i)=>!Village.busy(v,i)&&v.march?.hero!==i);
  const h=v.heroes[hero]||{name:'鄉勇隊正',war:40,lead:45,level:1};
  const fort=job?(['guard','siege'].includes(job.kind)?min(3,max(1,job.star-2)):0):def?Village.bonus(v,'wall'):bandit(target)?+target[1]:g.towns[target].fort;
  const gate=job?[0,60,120,240][fort]:def?v.gateHP:bandit(target)?v.campGates[+target[1]]:g.towns[target].gate;
  const hostile=job?{name:'敵將',banner:'寇',skill:53+job.star*5,morale:75,tech:max(0,job.star-3),...Arsenal.battle(job.arm??=Arsenal.seed(job.men,0))}:enemy(g,target,def,v);
- const rank=m?m.ranks:v.ranks;
- const config={rules:3,formation:2,gate,name:def?v.name+'保衛戰':targetName(g,target)+'之戰',mode:def||job?.kind==='guard'?'defend':fort?'attack':'field',fort,seed:int(g,1,2147483646),own:{...force,artillery:floor(rank.siege[1]/5),reserve:m?.reserve||0,kit:!def?m?.kit||{}:{},cannonPower:1.8+skill(h,'火器'),name:h.name,banner:'漢',morale:clip((m?.mood??v.morale)-floor((m?.fatigue||0)/5)+(m?.trained?5:0)+(v.tech.war>=10?10:v.tech.M>=10?8:v.tech.M>=2?3:0),m?.cid?1:45,fort?100:120),powder:v.admin.powder||0,doctrine:{...v.tech},skill:min(115,round((People.val(h.war)+People.val(h.lead))/2)+(v.tech.war>=8||v.tech.M>=8?5:0)),tech:Village.bonus(v,'war'),power:power(v,h,def,m?m.ranks:v.ranks,force),ammo:def?(v.econ.army?v.econ.camp.stock:v.stock).gunpowder||0:m.ammo},enemy:hostile};
+ const config={rules:3,formation:2,gate,name:def?v.name+'保衛戰':targetName(g,target)+'之戰',mode:def||job?.kind==='guard'?'defend':fort?'attack':'field',fort,seed:int(g,1,2147483646),own:{...force,artillery:floor(rank.siege[1]/5),reserve:m?.reserve||0,kit:!def?m?.kit||{}:{},cannonPower:1.8+skill(h,'火器'),name:h.name,banner:'漢',morale:clip((m?.mood??v.morale)-floor((m?.fatigue||0)/5)+(m?.trained?5:0)+(v.tech.war>=10?10:v.tech.M>=10?8:v.tech.M>=2?3:0),m?.cid?1:45,fort?100:120),powder:v.admin.powder||0,doctrine:{...v.tech},skill:min(115,round((People.val(h.war)+People.val(h.lead))/2)+(v.tech.war>=8||v.tech.M>=8?5:0)),tech:Village.bonus(v,'war'),power:power(v,h,def,rank,force),ammo:def?(v.econ.army?v.econ.camp.stock:v.stock).gunpowder||0:m.ammo},enemy:hostile};
+ const issued={wood:0};
+ for(const k in rank)rank[k].forEach((n,i)=>{
+  if(!i)issued.wood+=n;
+  else if(n)for(const [key,q] of Object.entries(gear[k][i]))issued[key]=(issued[key]||0)+round(q*n)
+ });
+ config.own.issued=issued;
  if(!def&&m.rules!==3)delete config.rules;
  if(m?.cid)config.own.powder=m.powderCredit||0;
  if(g.difficulty==='hard'&&config.rules===3)config.tactics=true;
@@ -627,7 +687,7 @@ function begin(g,v,target,def=false,m=null,wave=null){
  if(wave?.enemy)config.enemy=wave.enemy;
  if(wave?.shots!=null)config.enemy.arrows=wave.shots;
  const request={hour:g.state.hour||12,id:++g.serial,player:v.id,actor:def?v.id:m.commander,armyId:m?.id??0,target,def,hero,config,
-  guard:def?m?.cid||0:0,next:wave?.next||[]};
+  standby,guard:def?m?.cid||0:0,next:wave?.next||[]};
  if(wave?.enemy)g.battles.unshift(request);else g.battles.push(request);
  log(g,v,config.name+'，請下達軍令。','event')
 }
@@ -647,7 +707,7 @@ function returnHome(g,v,m){
  if(m.spoils){m.spoils.gold=0;unload(v,m.spoils);delete m.spoils}
  if(m.job){
   if(m.success){
-   m.loot=m.job.award;v.merit+=m.job.merit;v.fame+=[0,5,10,20,40,80][m.job.star];v.jobsDone++;
+   m.loot=m.job.award;earn(g,v,"job",m.job.merit);v.fame+=[0,5,10,20,40,80][m.job.star];v.jobsDone++;
    log(g,v,m.job.name+'覆命，領賞 '+m.loot+' 文，軍功 +'+m.job.merit+'。','good')
   }else{v.fame=max(0,v.fame-2*m.job.star);log(g,v,m.job.name+'未完成，無賞金。','bad')}
  }
@@ -721,6 +781,7 @@ function battleLedger(g,v,b,r,team){
   const w={n,days:heavy?5:3,heavy,units:army(),ranks:ranks(),away:m?.id||false,cid:team?.cid||0,refit:refit?{k,lv}:null};
   w.units[k]=n;w.ranks[k][refit?0:lv]=n;v.wounded.push(w);v.hurt+=n
  };
+ for(const [k,n] of Object.entries(b.standby||{})){rank[k][0]-=n;force[k]-=n}
  check(count(force)===count(r.ownLeft)+lost,'戰報兵力不符');
  for(const k in units){
   const diff=force[k]-r.ownLeft[k];check(diff>=0,'兵種減員異常');
@@ -741,7 +802,16 @@ function battleLedger(g,v,b,r,team){
    }
    const captured=n-dead-heavy-light;
    total.dead+=dead;total.heavy+=heavy;total.light+=light;total.captured+=captured;
-   if(!lv){ward(k,lv,heavy,true);ward(k,lv,light,false);continue}
+   if(!lv){
+     if(b.def&&b.standby&&dead+captured){
+      Industry.take(v,'wood',dead+captured);
+      total.broken.wood=(total.broken.wood||0)+dead+captured
+     }
+     if(m?.tools&&dead+captured){
+      const z=min(dead+captured,m.tools,m.train.stock.wood||0);
+      if(z){Industry.take(m.train,'wood',z);m.tools-=z;total.broken.wood=(total.broken.wood||0)+z}
+     }
+     ward(k,lv,heavy,true);ward(k,lv,light,false);continue}
    if(k==='siege'){
     // 整門退回，不把傷員當作擁有五分之一門可發射的砲。
     const spare=left%5,pieces=floor((spare+n)/5);
@@ -760,13 +830,14 @@ function battleLedger(g,v,b,r,team){
     for(const [i,item] of req.entries())recoverGear(v,item,strip-misses[i]);
     if(!state){
      rank[k][lv]-=strip;
-     if(k==='gun'||k==='cav'){force[k]-=strip;force.inf+=strip;rank.inf[0]+=strip}
+     if(k!=='inf'){force[k]-=strip;force.inf+=strip;rank.inf[0]+=strip}
      else rank[k][0]+=strip;
     }
     else {ward(k,lv,q-strip,state===2);ward(k,lv,strip,state===2,true)}
    }
   }
  }
+ for(const [k,n] of Object.entries(b.standby||{})){rank[k][0]+=n;force[k]+=n}
  total.wounded=total.light+total.heavy;
  check(total.dead+total.wounded+total.captured===lost,'減員分類不符');
  v.pop-=total.dead+total.captured;
@@ -896,10 +967,12 @@ function settle(g,a){
   if(keys(ledger.broken).length)desc+='損失 '+Object.entries(ledger.broken).map(([k,q])=>Data.items[k].name+' × '+q).join('、')+'。';
   if(keys(r.damaged[0]).length)desc+='損壞 '+Object.entries(r.damaged[0]).map(([k,q])=>Battle.machines[k][0]+' × '+q).join('、')+'。';
  }
+ if(b.standby&&vals(b.standby).length)desc+='缺木械，未參戰 '+vals(b.standby).reduce((a,b)=>a+b,0)+' 人。';
  if(used)desc+='耗火藥 '+used+' 件。';
  if(b.config.fort)desc+='門耐久 '+gate+'。';
  if(m)desc+='出師預付 '+m.cost+' 文，餘餉及糧草'+(m.cid?'隨隊保留。':'返村繳回。');
  if(b.def){
+  if(v.raid.arm)Arsenal.casualties(v.raid.arm,r.enemyLeft,won?Industry.buffer(v):{stock:{}},v.raid.arm);
   if(!won&&r.outcome!=='draw'){
    if(b.next?.length&&count(r.enemyLeft)){
     const [id,...next]=b.next;
@@ -908,21 +981,21 @@ function settle(g,a){
     desc+='援軍接防。'
    }else plunder(g,v)
   }
-  delete v.raid.arm;v.raid.arrival=0
+  if(!g.battles.some(x=>x.def&&x.player===v.id))delete v.raid.arm;v.raid.arrival=0
  }
  else{
   const id=b.target;
-  if(m.job){m.success=won&&m.count>0}
+  if(m.job){m.success=won&&m.count>0;if(m.job.arm)Arsenal.casualties(m.job.arm,r.enemyLeft,won?(m.spoils??={stock:{}}):{stock:{}},m.job.arm)}
   else if(bandit(id)){
    const i=+id[1],arm=v.campArms[i];
    Arsenal.casualties(arm,r.enemyLeft,won?(m.spoils??={stock:{}}):{stock:{}},arm);
-   v.camps[i]=won?0:count(r.enemyLeft);if(won)v.campArms[i]=Arsenal.empty()
+   v.camps[i]=won?0:count(r.enemyLeft);if(won){Arsenal.deposit(m.spoils,Arsenal.bag(arm));v.campArms[i]=Arsenal.empty()}
   }
   else{
    const t=g.towns[id],lost=min(t.men,r.enemyLoss);const usedPowder=(b.config.enemy.ammo||0)-(r.ammoLeft?.[1]||0);
    if(usedPowder>0)Industry.take(t.district,'gunpowder',usedPowder);
-   Arsenal.casualties(t.arm,r.enemyLeft,won?(m.spoils??={stock:{}}):t.district,t.district);
-   t.men-=lost;Fronts.casualties(t,lost);
+   const fatal=Arsenal.casualties(t.arm,r.enemyLeft,won?(m.spoils??={stock:{}}):t.district,t.district,g.day,won);
+   League.stat(g,v,'loss',lost,t.owner);if(won)League.stat(g,v,'city',1,t.owner);League.log(g,v.name+'攻擊'+t.name+'，敵軍減員 '+lost,t.owner);t.men-=lost;Fronts.casualties(t,lost,fatal);
    if(won&&g.people.npc[id]){
      const h=g.people.npc[id];delete g.people.npc[id];v.prison.push({h,origin:id,day:g.day});People.record(g,v,h);desc+='俘獲 '+h.name+'。'
    }else if(!modern&&r.outcome==='loss'&&!m.count&&v.heroes[m.hero]){
@@ -930,7 +1003,7 @@ function settle(g,a){
     officer.captive={town:id,day:g.day,travel:m.days};
     desc+=officer.name+' 被俘，可在將領簿贖回或攻下該城救出。'
    }t.last=g.day;
-   if(won){v.merit+=10*t.fort;Fronts.transfer(g,t,1);log(g,null,v.name+'攻下'+t.name+'，商路與驛站已通。','good')}
+   if(won){Core.earn(g,v,"battle",10*t.fort,t.owner);Fronts.transfer(g,t,1);log(g,null,v.name+'攻下'+t.name+'，商路與驛站已通。','good')}
    observe(g,v,id,5)
   }
   m.back=true;m.left=m.days;
@@ -1013,7 +1086,7 @@ function villageWar(g,v){
   if(!r.cool&&rand(g)<.6){
    if(!r.first)r.first=g.day;
    const limit=[20,50,100,200][min(3,floor((g.day-r.first)/120))];
-   r.men=int(g,5,limit);r.arrival=g.day+4+(patrol?1:0)+(v.tech.war>=3||v.tech.M>=3?1:0);r.cool=16+(!v.camps[0]?7:0)+(!v.camps[1]?7:0)-(v.camps[2]?1:0);
+   r.men=int(g,5,limit);r.arm=Arsenal.seed(r.men,0);r.arrival=g.day+4+(patrol?1:0)+(v.tech.war>=3||v.tech.M>=3?1:0);r.cool=16+(!v.camps[0]?7:0)+(!v.camps[1]?7:0)-(v.camps[2]?1:0);
    log(g,v,'烽火告急！'+r.men+' 人將於第 '+r.arrival+' 日來襲，請整備留守兵力。','event')
   }
  }
@@ -1023,6 +1096,7 @@ function frontier(g){
  for(const t of vals(g.towns))if(t.owner){
   if(t.project&&g.day>=t.project.day){
    if(g.players[t.project.player])Council.credit(t,g.players[t.project.player],t.project.cost);
+   if(t.project.award&&g.players[t.project.player])earn(g,g.players[t.project.player],"road",t.project.award);
    t.project=null;t.works++;t.cap+=5;
    log(g,null,t.name+'驛道完工，守備上限增加五人，遠征接駁加快。','good')
   }
@@ -1067,10 +1141,11 @@ function finishDay(g){
   delete g.state.deliver
  }
  frontier(g);
+ if(g.day%30===0)for(const v of g.players){if(v.aidNet>0)earn(g,v,"aid",v.aidNet);delete v.aidNet}
  const holdings=vals(g.towns).filter(t=>t.owner===1).length;
  if(!g.extended){
   if(!holdings||g.players.every(v=>v.morale===0))g.ended='loss';
-  else if(g.mode==='long'?holdings===62:g.towns[g.goal].owner===1)g.ended='win';
+  else if(g.mode==='long'?holdings===62:g.towns[g.goal].owner===1){g.ended='win';if(g.mode==='long')League.log(g,'天下一統')}
  }
  for(const v of g.players){for(const k of v.pendingTech||[])v.tech[k]++;delete v.pendingTech}
  g.resolving=false;g.ready={};g.day++;Nation.open(g);
@@ -1087,7 +1162,7 @@ function advance(g,n){
   for(const a of [...g.aid])if(a.day<=g.day){
    if(a.town){
     const t=g.towns[a.town],v=g.players[a.from];
-    if(t.owner===1){t.grain+=a.n;v.merit+=2;log(g,v,t.name+'收到軍糧 '+a.n+' 份，軍功 +2。','good')}
+    if(t.owner===1){t.grain+=a.n;earn(g,v,'grain',a.n)}
     else log(g,v,t.name+'已失守，軍糧被敵軍截取。','bad');
     g.aid.splice(g.aid.indexOf(a),1);continue
    }
@@ -1106,6 +1181,7 @@ function command(g,id,a){
  if(a.type==='cancel'){delete g.ready[id];return '已取消準備'}
  check(!g.ready[id],'此村已完成本日決策，請先取消準備');
  if(a.type==='state')return Council.act(g,v,a);
+ if(a.type==='league')return League.act(g,v,a);
  if(a.type==='front')return Fronts.order(g,v,a);
  if(a.type==='person')return People.act(g,v,a);
  if(a.type==='manage')return Estate.act(g,v,a);
@@ -1131,7 +1207,7 @@ function command(g,id,a){
  case 'recruit':{
   const barrack=barracks(v);
   check(barrack.used+n<=barrack.capacity,'軍營容額不足，請擴建');
-  const {used,cost}=draft(v,k,n);check(Village.idle(v)>=n,'人手不足，請先招募流民或調回人力');
+  const {used,cost,missing}=draft(v,k,n);check(!missing,missing);check(Village.idle(v)>=n,'人手不足，請先招募流民或調回人力');
   check(k!=='cav'||v.tech.M>=2||v.tech.war>0,'騎兵需兵法軍制二階');
   check(k!=='gun'||((v.tech.war>=2||v.tech.M>=5)&&used===n),'火銃須兵法軍制五階，並備齊火銃與布甲');
   check(v.gold>=cost,'銀錢不足');v.gold-=cost;
@@ -1185,7 +1261,7 @@ function command(g,id,a){
  case 'works':{
   check(t?.owner===1&&t.works<3&&!t.project,'僅可在己方城鎮逐級修建，最高三級');
   const cost=worksCost(t);check(v.gold>=cost,'銀錢不足');
-  v.gold-=cost;t.project={player:id,cost,day:g.day+10*(t.works+1)};v.merit+=t.works+1;
+  v.gold-=cost;t.project={player:id,cost,day:g.day+10*(t.works+1),award:5*(t.works+1)};
   return '驛道動工，預計第 '+t.project.day+' 日完工'
  }
  case 'supply':{
@@ -1202,7 +1278,7 @@ function command(g,id,a){
   Fronts.authorize(g,t);
   check(!g.wars.some(w=>w.from===s.id&&!w.legacy),'已有國軍整備');
   const arm=Arsenal.take(s.arm,n);s.men-=n;s.grain-=food;v.gold-=fee;s.district.away+=n;
-  g.wars.push({id:++g.state.serial,legacy:true,arm,ammo:Arsenal.rounds(s,arm),kit:Fronts.equip(s,n),from:s.id,to:t.id,owner:1,men:n,player:id,food,arrival:g.day+d-1});
+  g.wars.push({id:++g.state.serial,legacy:true,arm,departTech:{...s.district.tech},ammo:Arsenal.rounds(s,arm),kit:Fronts.equip(s,n),from:s.id,to:t.id,owner:1,men:n,player:id,food,arrival:g.day+d-1});
   log(g,null,s.name+'奉調 '+n+' 人，將於第 '+(g.day+d-1)+' 日進攻'+t.name+'。','good');return '援軍已出發'
  }
  case 'support':check(t?.owner===1&&v.gold>=500,'需 500 文及己方城池');v.gold-=500;t.treasury+=500;{
@@ -1219,6 +1295,6 @@ function apply(g,id,a){
  const next=clone(g);if(!next.economy)Economy.init(next);Estate.init(next);Nation.init(next);for(const v of next.players)military(v);const text=command(next,id,a);next.revision++;validate(next);
  return {g:next,text}
 }
-globalThis.Core={marchNeeds,muster,campPlan,capTable,barracks,campCost,sitePoint,siteBlocked,moveBlocked,offers,armies,mission,worksCost,skill,gear,gaps,newGame,validate,rand,check,escape,log,date,dist,edges,path,count,draft,preview,units,army,apply,sight,bandit,targetName,general,observe};
+globalThis.Core={earn,donationRoom,lossTables,marchNeeds,muster,campPlan,capTable,barracks,campCost,sitePoint,siteBlocked,moveBlocked,offers,armies,mission,worksCost,skill,gear,gaps,newGame,validate,rand,check,escape,log,date,dist,edges,path,count,draft,preview,units,army,apply,sight,bandit,targetName,general,observe};
 })();
 

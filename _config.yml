@@ -1,0 +1,8 @@
+exclude:
+  - tests/
+  - server.cjs
+  - 區網開房.cmd
+  - 執行驗收.cjs
+  - 美術製作紀錄.md
+  - 遊玩指南.md
+  - README.md

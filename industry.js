@@ -131,6 +131,7 @@ function grades(g,v,k,n,source=0,npc=false,pedigree=false){
 function buffer(v){return {stock:v.buffer,lots:v.bufferLots}}
 function output(g,v,k,n,stored=0,source=0){
  if(!v.econ||!g.economy||!(n+stored))return;
+ if(Object.values(Core.gear).some(set=>Object.values(set).some(x=>x&&Object.hasOwn(x,k)))&&k!=='horse')League.stat(g,v,'arms',n+stored);
  const a=grades(g,v,k,n+stored,source);
  // 主倉的總數已由村莊模組增加，僅將本次入庫的普通品改成實際分布。
  const temp={stock:{[k]:n+stored},lots:{[k]:a}};

@@ -152,7 +152,7 @@ function modify(g,v,a){
   v.ranks.inf[0]-=q;v.troops.inf-=q;grant(v,k,tier,q);
   return '鄉勇 '+q+' 人已轉為'+(cost===5?'重砲組 '+q/5+' 隊':Core.units[k][0]+' T'+tier)
  }
- case 'raid':check(!v.raid.arrival,'已有敵襲排定');v.raid.men=num(n,1,250);v.raid.arrival=g.day;return '下次日結算有 '+n+' 名山寇來襲，駐軍為零將直接失守';
+ case 'raid':check(!v.raid.arrival,'已有敵襲排定');v.raid.men=num(n,1,250);v.raid.arm=Arsenal.seed(v.raid.men,0);v.raid.arrival=g.day;return '下次日結算有 '+n+' 名山寇來襲，駐軍為零將直接失守';
  case 'fame':v.fame=Math.max(0,v.fame+num(n,-200,200));return '聲望 '+v.fame;
  case 'merit':v.merit+=100;return '測試村軍功增加一百';
  case 'drought':case 'blocked':g.state[op]=!g.state[op];return '測試情境已切換';

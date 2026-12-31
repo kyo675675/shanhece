@@ -6,26 +6,33 @@ const named={home:'城務',district:'村落',funds:'國庫與軍需',rights:'權
 const orders={attack:'進軍',scout:'偵察',ambush:'設伏',intercept:'截擊',pursue:'追擊',cordon:'圍城',retreat:'撤回'};
 function view(g,v,t,ui,tools){
  const {row,box,btn,actbtn,opt}=tools,s=g.state,p=t.district,r=s.nations[1],page=ui.statePage||'home';
+ const names={inf:'刀盾',pike:'長槍',bow:'弓弩',cav:'騎兵',gun:'火銃',siege:'砲手'};
+ const troops=a=>Object.entries(a?.groups||{}).map(([id,n])=>names[id.slice(0,-1)]+id.slice(-1)+'階 × '+fmt(n)).join('、')||'無';
+ const stock=a=>Object.entries(a||{}).filter(([,n])=>n>0).map(([k,n])=>Data.items[k].name+' × '+fmt(n)).join('、')||'無';
  const money=fmt(v.gold),choice=(id,items)=>'<select aria-label="選擇'+id+'" id="'+id+'">'+items.map(([k,n])=>opt(k,n,null)).join('')+'</select>';
  const input=(id,n,cap=1e7)=>'<input aria-label="數量'+id+'" id="'+id+'" type="number" min="1" max="'+cap+'" value="'+n+'">';
  const state=(text,a,off=false)=>actbtn(text,{type:'state',...a},'gold',off);
  const send=(text,a,id,fields={},off=false)=>btn(text,'StateView.submit('+JSON.stringify(a)+','+JSON.stringify({n:id,...fields})+')','gold',off);
  const nav='<nav class="govtabs">'+Object.entries(named).map(([k,name])=>btn(name,"UI.set('statePage','"+k+"')",k===page?'gold':'ghost')).join('')+'</nav>';
- const town=g.towns[r.seat],bar='<div class="govbar"><b>'+E(t.name)+'</b>　'+fmt(p.pop)+' 戶籍　·　軍功 '+v.merit+'　·　我方村款 '+money+' 文</div>';
+ const town=g.towns[r.seat],bar='<div class="govbar"><b>'+E(t.name)+'</b>　'+fmt(p.pop)+' 戶籍　·　軍功餘額 '+v.merit+'　·　累計 '+(v.merit+(v.meritSpent||0))+'　·　我方村款 '+money+' 文</div>';
  const shell=html=>nav+'<div class="gov">'+bar+html+'</div>';
  if(page==='home')return nav;
  if(page==='district'){
   const parts=p.parts.map(b=>row(E(b.name)+'<small>'+b.id+'　'+(b.hours?'支線 '+b.hours+' 時辰':'本城')+'</small>',fmt(b.pop)+' 人'+(b.staff==null?'':'<small>耕作 '+b.farm+' / '+b.fields+'　工坊 '+b.shop+' / '+b.slots+(b.harvest!=null?'　上次收糧 '+fmt(b.harvest):'')+'</small>'))).join('');
   const pools=Nation.minerals.map(k=>row(Data.items[k].name,fmt(floor(p.pools[k]))+' / '+fmt(Estate.spec(p,k).cap))).join('');
   const jobs=p.project,j=p.jobs;
+  const needs=Arsenal.demand(t),incoming={};
+  for(const c of s.convoys)if(!c.back&&c.to===t.id)incoming[c.k]=(incoming[c.k]||0)+c.n;
+  for(const k in needs)needs[k]-=(p.stock[k]||0)+(incoming[k]||0);
+  const arms=box('軍械與補充',row('駐守',troops(t.arm))+row('隨軍裝備',stock(Arsenal.kit(t.arm)))+row('後備',troops(t.reserveArm))+row('在訓',troops(p.train?.arm))+row('休養中',fmt(p.hurt)+' 人')+row('累計損毀',stock(p.broken))+row('平時備裝缺額',stock(needs))+row('商隊運入中',stock(incoming))+'<small>缺額已扣庫存與在途貨物。戰時邊城可追加採購。新兵領齊軍械後受訓七日。</small>');
   const shifts=j?box('第 '+j.day+' 日分工',row('田作 / 狩獵 / 牧養',[j.farm,j.hunt,j.breed].join(' / '))+row('採集 / 工坊 / 可租工時',[j.gather,j.shop,j.lease].join(' / '))+row('餘力 / 可派工人數',j.idle+' / '+j.staff)+row('庫房餘位',fmt(max(0,Nation.space(p))))+row('秋收稻米入庫 / 農產溢倉',fmt(p.harvest||0)+' / '+fmt(p.spoiled||0))+row('產區公款 / 每人日稅',fmt(p.gold)+' 文 / '+p.rate+' 文')):'';
   return shell('<div class="cols"><div>'+box('城鄉戶籍',parts+row('主業及副業',Estate.names[p.main]+' · '+Estate.names[p.sub])+row('可住 / 民心',fmt(p.beds)+' / '+p.mood)+row('外派 / 俘虜',p.away+' / '+p.captured)+row('在訓 / 後備',(p.train?.n||0)+' / '+t.levies)+row('戰後負擔 / 補兵效率',(p.strain||0)+' / '+Math.round(100-.8*(p.strain||0))+'%')+row('村務存糧 / 備糧線',fmt(p.food)+' / '+fmt(Nation.reserve(g,t))))+
-  shifts+box('產區工程',row('田地 / 工位',p.fields+' / '+p.slots)+row('格物院',p.school+' 階')+row('在建',jobs?(jobs.building?Village.buildings[jobs.building][0]+' × '+jobs.n:jobs.beds?'擴建民居':jobs.key?Estate.research(p,jobs.key).label:'格物院')+' · 餘 '+jobs.left+(jobs.key||jobs.building?' 工點':' 日'):'無')+row('車 / 役牛 / 在外人手',p.cart+' / '+p.ox+' / '+p.busy))+'</div><div>'+box('共用資源池',pools+'<small>各分戶與異地開採共用，新增容量按日恢復。</small>')+
+  shifts+arms+box('產區工程',row('田地 / 工位',p.fields+' / '+p.slots)+row('格物院',p.school+' 階')+row('研發',p.research?Estate.research(p,p.research.key).label+' · 餘 '+p.research.left+' 工點':'無')+row('在建',jobs?(jobs.building?Village.buildings[jobs.building][0]+' × '+jobs.n:jobs.beds?'擴建民居':jobs.key?Estate.research(p,jobs.key).label:'格物院')+' · 餘 '+jobs.left+(jobs.key||jobs.building?' 工點':' 日'):'無')+row('車 / 役牛 / 在外人手',p.cart+' / '+p.ox+' / '+p.busy))+'</div><div>'+box('共用資源池',pools+'<small>各分戶與異地開採共用，新增容量按日恢復。</small>')+
   box('產區存量',Object.entries(p.stock).filter(([,n])=>n>0).map(([k,n])=>row(Data.items[k].name,fmt(n))).join('')+row('木材',fmt(p.wood)))+'</div></div>')
  }
  if(page==='funds'){
   const d=v.duty;
-  const debt=s.loans.filter(x=>x.owner===v.id&&x.left).map(x=>row('第 '+x.day+' 日起償還 · 餘 '+fmt(x.left)+' 文',state('轉 '+floor(x.left/500)+' 軍功',{op:'convert',id:x.id,n:floor(x.left/500)*500},x.left<500))).join('');
+  const roomMerit=Core.donationRoom(g,v),debt=s.loans.filter(x=>x.owner===v.id&&x.left).map(x=>row('第 '+x.day+' 日起償還 · 餘 '+fmt(x.left)+' 文',state('轉 '+Math.min(roomMerit,floor(x.left / 500))+' 軍功',{op:'convert',id:x.id,n:Math.min(roomMerit,floor(x.left / 500))*500},!roomMerit||x.left<500))).join('');
   const bids=['rice','iron_ore','stone'].map(k=>{
    const bid=Council.contract(g,t,k);
    return row(Data.items[k].name+' · 每件 '+bid.price+' 文<small>可承攬 '+fmt(bid.n)+' 件</small>',bid.n?input(k,min(50,bid.n),bid.n)+send('簽約',{op:'sign',target:t.id,k},k):'暫無缺口')
@@ -35,7 +42,7 @@ function view(g,v,t,ui,tools){
    return row(g.towns[c.city].name+' · '+Data.items[c.k].name+' × '+c.left+'<small>第 '+c.until+' 日截止，已發 '+c.sent+'，專款 '+fmt(c.escrow)+'</small>',left?input(key,min(50,left),left)+send('發車',{op:'ship',id:c.id},key):'運送中')
   }).join('');
   return shell('<div class="cols"><div>'+box('三本帳',row('中央國庫',fmt(r.gold)+' 文')+row('地方府庫',fmt(t.treasury)+' 文')+row('產區村款',fmt(p.gold)+' 文')+row('我村累計公役',fmt(d.paid)+' 文')+row('維護 / 地方 / 中央',[d.maintenance,d.local,d.central].map(fmt).join(' / '))+row('尚欠公役',fmt(d.due)+' 文'))+
-   box('借予國家',row('借款文數',input('loan',500)+send('交付',{op:'loan'},'loan'))+'<small>三十日後依國庫餘額依次償還。每五百文未償本金可轉一軍功，轉換後核銷本金。</small>'+debt)+'</div><div>'+
+   box('借予國家',row('借款文數',input('loan',500)+send('交付',{op:'loan'},'loan'))+'<small>三十日後依國庫餘額依次償還。每五百文未償本金可轉一軍功，每季最多五功，轉換後核銷本金。</small>'+debt)+'</div><div>'+
    box(t.name+' · 九十日長約',bids+'<small>簽約即預留國款。發車需空閒領隊、護衛、挑夫與旅資。按實到件數付村款，逾期、失城退回未用預算。</small>')+box('本村履約',deliveries||'尚無待交貨單。')+'</div></div>')
  }
  if(page==='rights'){
@@ -75,7 +82,7 @@ function view(g,v,t,ui,tools){
    const listed=(s.relief||[]).filter(x=>x.army===w.id).map(c=>row(c.back?'商隊折返 · '+fmt(c.goods)+' 糧':'在途 '+fmt(c.goods)+' 糧 · '+fmt(c.fund)+' 文','第 '+c.due+' 日'+(c.back?'回籍':'會合'))).join('');
    const load=!w.back&&['ambush','intercept','cordon'].includes(w.stance)?Fronts.resupply(g,w):null;
    const pay=!load?'':load.why.length?'<small>'+load.why.join('、')+'</small>':row('續送 '+fmt(load.goods)+' 糧、'+fmt(load.fund)+' 文<small>另耗 '+fmt(load.travel)+' 糧與 '+fmt(load.fee)+' 文，'+load.people+' 人、'+load.carts+' 車、'+load.ox+' 牛。第 '+load.due+' 日會合，失約折返。</small>',actbtn('派軍需商隊',{type:'front',op:'supply',id:w.id},'gold'));
-   return box(g.towns[w.from].name+' → '+g.towns[w.to].name,row(text+' · '+w.men+' 兵',w.auto?'武將託管':'親自指揮')+row('行程 '+w.progress+' / '+w.duration+' 時辰','軍糧 '+fmt(w.food)+' · '+floor(w.food/w.daily)+' 日')+row('餘餉 '+fmt(w.fund)+' 文','可支 '+floor(w.fund/w.wage)+' 日')+listed+pay+(w.back?'':Object.entries({...orders,control:w.auto?'接管':'託管'}).map(([op,label])=>actbtn(label,{type:'front',op,id:w.id},'ghost')).join('')))
+   return box(g.towns[w.from].name+' → '+g.towns[w.to].name,row(text+' · '+w.men+' 兵',w.auto?'武將託管':'親自指揮')+row('隨軍兵種',troops(w.arm))+row('砲 / 火藥',(w.battery?.stock.cannon||0)+' / '+(w.ammo||0))+row('行程 '+w.progress+' / '+w.duration+' 時辰','軍糧 '+fmt(w.food)+' · '+floor(w.food/w.daily)+' 日')+row('餘餉 '+fmt(w.fund)+' 文','可支 '+floor(w.fund/w.wage)+' 日')+listed+pay+(w.back?'':Object.entries({...orders,control:w.auto?'接管':'託管'}).map(([op,label])=>actbtn(label,{type:'front',op,id:w.id},'ghost')).join('')))
   }).join('');
   if(!dest)return shell('附近沒有可用軍令。'+report);
   const allowed=dest.owner===1||Fronts.legal(g,dest),reason=[...q.why];

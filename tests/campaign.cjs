@@ -24,7 +24,7 @@ function expedition(seed, diff='normal', trace=false){
     assert.throws(()=>cs.apply(g,0,{type:'result',battle:b.id,orders}));
    }
  };
- hire();cmd('recruit',{k:'inf',n:2});cmd('recruit',{k:'pike',n:2});
+ hire();cmd('recruit',{k:'inf',n:2});cmd('recruit',{k:'inf',n:2});
  cmd('march',{target:'B0',hero:0,units:v.troops});
  step();step();assert.equal(v.march,null);
  cmd('v.build',{key:'school'});
@@ -43,7 +43,7 @@ function expedition(seed, diff='normal', trace=false){
    if(!v.study&&v.buildings.school&&v.tech.M===0&&v.gold>2150)cmd('v.study',{key:'M',hero:1});
    if(!v.march&&g.day>=25&&v.gold>2700){
      const target=diff==='hard'?22:19;
-     for(const [k,q] of [['siege',1],['bow',5],['inf',9],['pike',6],['inf',12]]){
+     for(const [k,q] of [['siege',1],['bow',5],['inf',9],['pike',6],['inf',12],['inf',target]]){
        const n=Math.min(q-v.troops[k],Village.idle(v)-1,target-cs.count(v.troops));
        if(n>0&&cs.draft(v,k,n).cost<=v.gold-900)cmd('recruit',{k,n})
      }

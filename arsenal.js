@@ -69,16 +69,29 @@ function init(g){
   const p=t.district;
   if(p.train)p.train.arm=seed(p.train.n,t.owner)
  }
- for(const w of g.wars)w.arm=seed(w.men,w.owner);
+ for(const w of g.wars)w.arm=seed(w.men,w.legacy?0:w.owner);
+ // 舊版待結戰局可能已含不同的兵種，依當時的戰場快照接續。
+ for(const b of g.battles){
+  const load=side=>{const a=empty();for(const k of keys(Core.gear))if(side[k])add(a.groups,k+'1',side[k]);return a};
+  const w=g.wars.find(w=>w.id===b.armyId);
+  if(b.national&&w)w.arm=load(b.config.own);
+  const other=b.field&&g.wars.find(w=>w.id===b.field);
+  if(other)other.arm=load(b.config.enemy);
+  else if(g.towns[b.target]?.district)g.towns[b.target].arm=load(b.config.enemy)
+ }
  for(const v of g.players)v.campArms=v.camps.map(n=>seed(n,0));
  g.state.arsenal=1
 }
 function validate(g){
+ for(const v of g.players)for(const [i,n] of v.camps.entries())check(v.campArms[i],n);
  for(const t of Nation.cities(g)){
   check(t.arm,t.men);check(t.reserveArm,t.levies);
-  const j=t.district.train;if(j)check(j.arm,j.n)
+  const j=t.district.train;if(j)check(j.arm,j.n);
+  let hurt=0;
+  for(const w of t.district.wards||[]){check(w.arm,w.n);hurt+=w.n}
+  Core.check(hurt===t.district.hurt,'國軍傷兵名冊不符')
  }
- for(const w of g.wars)check(w.arm,w.men)
+ for(const w of g.wars){check(w.arm,w.men);if(w.battery)Core.check(w.battery.stock.cannon*5===w.battery.stock.iron_armor&&w.battery.stock.iron_armor<=units(w.arm).inf,'國軍砲組不完整')}
 }
 function deploy(t,n,reserve,commit){
  const a=commit?take:select;
@@ -86,6 +99,7 @@ function deploy(t,n,reserve,commit){
 }
 function arrive(t,w){
  if(t.owner===w.owner)join(t.arm,w.arm);else deposit(t.district,bag(w.arm));
+ if(w.battery)deposit(t.district,w.battery);
  if(w.ammo)Industry.put(t.district,'gunpowder',w.ammo);
  if(w.spoils)deposit(t.district,w.spoils);
  if(w.kit)for(const [k,n] of entries(w.kit))add(t.district.machines??={},k,n)
@@ -96,25 +110,83 @@ function deposit(h,b){
 function surrender(t){
  const p=t.district;
  for(const a of [t.arm,t.reserveArm,p.train?.arm])if(a)deposit(p,bag(a));
+ for(const w of p.wards||[])deposit(p,bag(w.arm));
+ p.captured+=p.hurt;p.hurt=0;delete p.wards;
  t.arm=empty();t.reserveArm=empty()
 }
 // 逐兵種按低階優先記損。破損與回收分記，回收品只交付一方。
-function casualties(a,left,h,ledger){
+function recover(t,day){
+ const p=t.district;if(!p.wards)return;
+ for(const w of p.wards)if(w.due<=day){
+  join(t.reserveArm,w.arm);p.hurt-=w.n;t.levies+=w.n
+ }
+ p.wards=p.wards.filter(w=>w.due>day);if(!p.wards.length)delete p.wards
+}
+function casualties(a,left,h,ledger,day,failed=false){
  const remain=units(a),lost=empty();
  for(const k in remain)remain[k]-=left[k]||0;
  for(const id of keys(a.groups).sort((a,b)=>level(a)-level(b))){
   const k=kind(id),q=min(remain[k],a.groups[id]);Core.check(q>=0,'戰場兵種不符');remain[k]-=q;add(lost.groups,id,q)
  }
- const out=bag(remove(a,lost));
+ const removed=remove(a,lost);
+ let fatal=total(removed);
+ // 國軍沿用玩家護甲與勝負表。按批次取整，保留原裝供輕重傷員歸隊。
+ if(day!=null&&fatal){
+  const light=empty(),heavy=empty();
+  for(const [id,n] of entries(removed.groups)){
+   const lv=kind(id)==='cav'?max(2,level(id)):level(id);
+   const [d,x,y]=Core.lossTables[Number(failed)][lv];
+   const dead=round(n*d/100),injured=round(n*(d+x+y)/100)-dead,severe=round(n*(d+x)/100)-dead;
+   ledger.captured+=n-dead-injured;fatal-=n-dead;
+   add(light.groups,id,injured-severe);add(heavy.groups,id,severe)
+  }
+  for(const [arm,days] of [[light,3],[heavy,8]]){
+   const n=total(arm);if(!n)continue;
+   ledger.hurt+=n;(ledger.wards??=[]).push({arm:remove(removed,arm),n,due:day+days})
+  }
+ }
+ const out=bag(removed);
  for(const [k,n] of entries(out.stock)){
   const used=(ledger.wear??={})[k]||0,amount=used+n*(k==='horse'?6:4),scrap=floor(amount/10);
   ledger.wear[k]=amount%10;
   if(scrap){Industry.take(out,k,scrap);add(ledger.broken??={},k,scrap)}
   if(n>scrap)Industry.move(out,h,k,n-scrap)
  }
+ return fatal
 }
-function rounds(t,a){
- const n=min((units(a).gun||0)*6,t.district.stock.gunpowder||0);
+// 野戰抽調刀盾兵擔任砲手。另領全套砲甲，未滿五人的餘員戰後回原伍。
+function artillery(t,a){
+ const p=t.district;
+ return p.tech.M<9?0:min(floor(units(a).inf/5),floor((p.stock.iron_armor||0)/5),p.stock.cannon||0,floor((p.stock.gunpowder||0)/5))
+}
+function battery(t,w){
+ const n=artillery(t,w.arm);if(!n)return;
+ const b=w.battery={stock:{}};
+ Industry.move(t.district,b,'cannon',n);Industry.move(t.district,b,'iron_armor',n*5)
+}
+function field(w){
+ const s=battle(w.arm,w.ammo);
+ if(w.battery){
+  const n=min(w.battery.stock.cannon,floor(s.inf/5));
+  s.inf-=n*5;s.siege+=n*5;s.artillery=n;s.reserve=1;
+  Object.assign(s.issued,{cannon:w.battery.stock.cannon,iron_armor:(s.issued.iron_armor||0)+w.battery.stock.iron_armor})
+ }
+ return s
+}
+function fieldLoss(w,left,h,p,day,failed){
+ if(w.battery){
+  const b=w.battery,unused=b.stock.cannon-floor(left.siege/5);
+  if(unused>0){
+   Industry.move(b,h,'cannon',unused);
+   Industry.move(b,h,'iron_armor',unused*5)
+  }
+  left={...left,inf:left.inf+left.siege,siege:0}
+ }
+ return casualties(w.arm,left,h,p,day,failed)
+}
+function load(t,a,extra=0){return min(extra*25+(units(a).gun||0)*5,t.district.stock.gunpowder||0)}
+function rounds(t,a,extra=0){
+ const n=load(t,a,extra);
  if(n)Industry.take(t.district,'gunpowder',n);return n
 }
 function line(t,n){
@@ -133,6 +205,7 @@ function demand(t){
   for(const [item,c] of entries(Core.gear[k][1]))add(out,item,count*c);
   if(lv>1)for(const [item,c] of entries(Core.gear[k][lv]))add(out,item,max(1,floor(count*c/3)));
  }
+ if(p.tech.M>=9){out.cannon=max(1,floor(n/50));add(out,'iron_armor',5*out.cannon)}
  if(p.tech.M>=5)out.gunpowder=max(n,units(t.arm).gun*6);
  return out
 }
@@ -150,5 +223,5 @@ function train(g,t,n){
  const made=total(a);
  if(made){t.treasury-=95*made;p.train={n:made,day:g.day+7,arm:a}}
 }
-globalThis.Arsenal={init,validate,seed,kit,units,battle,join,take,deploy,arrive,surrender,casualties,rounds,train,demand,salary,empty,deposit};
+globalThis.Arsenal={load,recover,field,fieldLoss,artillery,battery,bag,init,validate,seed,kit,units,battle,join,take,deploy,arrive,surrender,casualties,rounds,train,demand,salary,empty,deposit};
 })();

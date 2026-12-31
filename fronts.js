@@ -28,8 +28,8 @@ const policies=[null,
 const heritage=(i,k)=>policies[i].preferred.has(k)?2:Data.items[k]?.cat===policies[i].cat?1:0;
 function development(i,tech){
  const focus=policies[i].study;
- const rank=k=>tech[k]-(focus.includes(k)?[2.5,2,1.5][focus.indexOf(k)]:0);
- return [...'CEFBADGIM'].sort((a,b)=>rank(a)-rank(b))
+ const rank=k=>(tech[k]||0)+('NOPQRS'.includes(k)?(k===(i===3?'Q':policies[i].bow>=32?'P':policies[i].pike>=30?'O':'N')?2:4):0)-(focus.includes(k)?[2.5,2,1.5][focus.indexOf(k)]:0);
+ return [...'CEFBADGIMNOPQRS'].sort((a,b)=>rank(a)-rank(b))
 }
 function intent(g,src,dst){
  const i=src.owner,p=policies[i],r=traits[i];
@@ -113,12 +113,25 @@ function transfer(g,t,next,peace=false){
   const r=rel(g,old,next);if(r){r.last=g.day;r.objective=t.id===r.target}
  }
  t.last=g.day;t.owner=next;t.seat=false;p.loyalty=0;p.bid=null;p.changed=g.day;
+ if(next===1&&old>1)League.capture(g,t,old,peace);
  notice(g,t.name+(peace?'和平歸附':'轉歸')+Data.realms[next]+'。',old===1||next===1)
 }
 function sale(g,v,id,k,n){
  const t=g.towns[id],p=t?.district;if(!p||!n)return;
  const row=(p.orders??={})[k]??={};
  row[v.id]=(row[v.id]||0)+n
+}
+// 日常採買先沖銷各村未結供貨，季末只分攤剩下的貨。
+function purchase(g,t,k,n){
+ const row=t.district.orders?.[k];if(!row)return;
+ const sum=total(row),used=min(n,sum);if(!used)return;
+ for(const [id,x] of Object.entries(row)){
+  const qty=used*x/sum,value=qty*Data.items[k].basePrice;
+  Council.credit(t,g.players[id],value,value);
+  if(t.owner===1)Core.earn(g,g.players[id],'market',value);
+  row[id]=max(0,x-qty)
+ }
+ if(used===sum)delete t.district.orders[k]
 }
 function consume(g,t){
  const p=t.district,m=g.markets[t.id];
@@ -130,7 +143,7 @@ function consume(g,t){
   const receiver={stock:{}};Economy.cityMove(g,t.id,receiver,k,n,0,true,true);
   if(k==='rice')p.food+=n;else if(k==='wood')p.wood+=n;else Industry.move(receiver,p,k,n);
   for(const [i,x] of Object.entries(row)){
-   const amount=n*Data.items[k].basePrice*x/total(row);Council.credit(t,g.players[i],amount,amount)
+   const amount=n*Data.items[k].basePrice*x/total(row);Council.credit(t,g.players[i],amount,amount);if(t.owner===1)Core.earn(g,g.players[i],'market',amount)
   }
  }
  p.orders={}
@@ -229,12 +242,12 @@ function guard(g,t){
 function plan(g,s,t,n){
  const p=s.district,d=Core.dist(g,s.id,t.id),days=d*2+7;
  const save=guard(g,s),reserve=max(0,n-(s.men-save)),arm=reserve<=s.levies?Arsenal.deploy(s,n,reserve,false):null;
- const units=arm?Arsenal.units(arm):force(n,s.owner),spend=Core.marchNeeds({tech:p.tech},units,0,0,0);
- const load=(spend.daily+spend.fodder)*days;
+ const units=arm?Arsenal.units(arm):force(n,s.owner),pieces=arm&&s.owner!==t.owner?Arsenal.artillery(s,arm):0,spend=Core.marchNeeds({tech:p.tech},units,pieces,0,0);
+ const load=(spend.daily+spend.fodder)*days,ammo=arm?Arsenal.load(s,arm,pieces):0;
  const train=Voyages.road(g,s.id,t.id)?3:2;
  let carts,ox;
  for(let size=train;size;size--){
-  carts=max(0,ceil((load-min(1000,40*(n+1)))/max(1,300*size-(1+size)*days)));
+  carts=max(0,ceil((load+ammo-min(1000,40*(n+1)))/max(1,300*size-(1+size)*days)));
   ox=carts*size;if(ox<=p.ox&&carts<=p.cart)break
  }
  const food=load+(carts+ox)*days,cost=days*(ceil(1.5*(arm?Arsenal.salary(arm):n))+carts*2+35);
@@ -246,8 +259,8 @@ function plan(g,s,t,n){
  if(r.gold<cost)why.push('軍費不足');
  if(s.grain<food+max(save,s.men-n)*7)why.push('城糧不足');
  if(p.cart<carts||p.ox<ox)why.push('車牛不足');
- if(p.busy+carts+reserve+(p.train?.n||0)>p.pop-p.away-p.captured-s.men)why.push('車夫不足');
- return {d,save,reserve,cost,food,carts,ox,daily:spend.daily+spend.fodder+carts+ox,why}
+ if(p.busy+carts+reserve+(p.train?.n||0)>p.pop-p.away-p.captured-p.hurt-s.men)why.push('車夫不足');
+ return {d,save,reserve,cost,food,carts,ox,pieces,daily:spend.daily+spend.fodder+carts+ox,why}
 }
 // 軍需商隊在指定路段與駐軍會合。每百車一隊，領隊、護衛、車夫和役牛均計往返。
 function carriers(g,s,t,d,goods,free){
@@ -269,7 +282,7 @@ function carriers(g,s,t,d,goods,free){
 function logistics(g,s,t,d,daily,wage,days,initial){
  const p=s.district,cycle=d*2+2,r=g.state.nations[s.owner];
  const free={cart:p.cart-(initial?.carts||0),ox:p.ox-(initial?.ox||0),
-  hands:p.pop-p.away-p.captured-p.busy-(p.train?.n||0)-s.men-(initial?.carts||0)-(initial?.reserve||0)};
+  hands:p.pop-p.away-p.captured-p.hurt-p.busy-(p.train?.n||0)-s.men-(initial?.carts||0)-(initial?.reserve||0)};
  const keep=initial?max(initial.save,s.men-initial.n):s.men;
  const why=new Set();
  let food=0,cost=0,batch;
@@ -356,10 +369,11 @@ function mobilize(g,v,s,t,n,auto=true,delay=0){
  r.gold-=q.cost;r.spent+=q.cost;s.grain-=q.food;s.men-=n-q.reserve;s.levies-=q.reserve;p.away+=n;p.busy+=q.carts;p.ox-=q.ox;p.cart-=q.carts;
  const start=g.day+(v&&!q.reserve?1:7)+delay;
  const arm=Arsenal.deploy(s,n,q.reserve,true);
- const w={arm,ammo:Arsenal.rounds(s,arm),kit:reinforce?{}:equip(s,n),id:++g.state.serial,owner:s.owner,from:s.id,to:t.id,men:n,food:q.food,daily:q.daily,
-  departTech:{M:p.tech.M||0},fund:q.cost,wage:q.cost/(q.d*2+7),reserve:q.reserve,ox:q.ox,carts:q.carts,start,arrival:start+q.d-1,progress:0,duration:q.d*12,player:v?.id??-1,auto,reinforce,
+ const w={arm,ammo:0,kit:reinforce?{}:equip(s,n),id:++g.state.serial,owner:s.owner,from:s.id,to:t.id,men:n,food:q.food,daily:q.daily,
+  departTech:{...p.tech},fund:q.cost,wage:q.cost/(q.d*2+7),reserve:q.reserve,ox:q.ox,carts:q.carts,start,arrival:start+q.d-1,progress:0,duration:q.d*12,player:v?.id??-1,auto,reinforce,
   stance:reinforce?'support':'attack',x:s.x,y:s.y};
- g.wars.push(w);
+ if(q.pieces)Arsenal.battery(s,w);
+ w.ammo=Arsenal.rounds(s,arm,q.pieces);g.wars.push(w);
  const pair=rel(g,s.owner,t.owner);if(pair)pair.sent+=n;
  const text=s.name+'整備 '+n+' 人，第 '+w.start+' 日啟程，預計第 '+w.arrival+' 日抵達'+t.name+'。';
  notice(g,text,s.owner===1||t.owner===1);return text
@@ -415,6 +429,7 @@ function strategy(g){
   const score=Math.max(...parts.map(x=>x.score-.3*x.B))+.3*min(100,50*men/max(1,dst.men));
   if(score>=(war(g,i,j)?35:55))candidates.push({...lead,parts,score:score+.01})
  }
+ for(const c of candidates)if(c.i===1)c.score+=12*League.priority(g,'war',c.dst);
  const assigned=new Set();
  for(const c of candidates.sort((a,b)=>b.score-a.score||a.q.d-b.q.d||a.src.id.localeCompare(b.src.id))){
   if(assigned.has(c.i)||assigned.has(c.j)||plan(g,c.src,c.dst,c.n).why.length)continue;
@@ -450,16 +465,16 @@ function force(n,i){
  const pike=floor((policy?.pike??28)*n/100),bow=floor((policy?.bow??25)*n/100);
  return {inf:n-pike-bow,pike,bow,cav:0,gun:0,siege:0}
 }
-function casualties(t,n){
+function casualties(t,n,fatal=n){
  const p=t.district;
  if(n>0)p.strain=min(100,(p.strain||0)+ceil(140*n/max(10,t.men+p.away+t.levies)));
- p.pop=max(0,p.pop-n);p.deaths+=n;Nation.split(p)
+ p.pop=max(0,p.pop-fatal);p.deaths+=fatal;Nation.split(p)
 }
-function loss(g,w,n){
+function loss(g,w,n,fatal=n){
  n=min(w.men,n);w.men-=n;
- const t=g.towns[w.from];t.district.away=max(0,t.district.away-n);casualties(t,n);
+ const t=g.towns[w.from];t.district.away=max(0,t.district.away-n);casualties(t,n,fatal);
  if(n&&w.men&&!w.legacy){
-  const cost=Core.marchNeeds({tech:w.departTech||t.district.tech},Arsenal.units(w.arm),0,w.carts,w.ox??w.carts);
+  const cost=Core.marchNeeds({tech:w.departTech||t.district.tech},Arsenal.units(w.arm),w.battery?.stock.cannon||0,w.carts,w.ox??w.carts);
   w.daily=cost.daily+cost.fodder;w.wage=ceil(1.5*Arsenal.salary(w.arm))+w.carts*2+35
  }
  const r=rel(g,w.owner,g.towns[w.to].owner);if(r)r.loss+=n
@@ -472,6 +487,7 @@ function release(g,w,t){
  t.district.cart+=c;t.district.ox+=w.ox??c;t.grain+=max(0,w.food||0);
  Arsenal.arrive(t,w);
  if(t.owner===w.owner)t.men+=w.men;else t.district.captured+=w.men;
+ if(w.request&&t.id===w.to&&t.owner===1)League.delivered(g,g.players[w.player],w.request,w.men);
  g.wars.splice(g.wars.indexOf(w),1)
 }
 function siege(g,w){
@@ -481,8 +497,8 @@ function siege(g,w){
  if(!w.legacy&&(!war(g,w.owner,t.owner)||w.reinforce)){retreat(g,w);return}
  const cfg={rules:3,mode:'attack',name:t.name+'接戰',fort:t.fort,gate:t.gate,flanks:t.flanks?.slice(),
   seed:[...w.from,...w.to].reduce((seed,k)=>(Math.imul(seed,31)+k.charCodeAt(0))>>>0,g.initialSeed^g.day)||1,formation:2,
-  own:{...Arsenal.battle(w.arm,w.ammo),kit:w.kit||{},name:s.name+'軍',banner:Data.realms[w.owner][0],skill:78,morale:88,tech:s.fort},
-  enemy:{...Arsenal.battle(t.arm,t.district.stock.gunpowder||0),name:t.name+'守備',banner:Data.realms[t.owner][0],skill:65,tech:t.fort-1,morale:t.grain?75:55}};
+  own:{...Arsenal.field(w),doctrine:w.departTech,kit:w.kit||{},name:s.name+'軍',banner:Data.realms[w.owner][0],skill:78,morale:88,tech:s.fort},
+  enemy:{...Arsenal.battle(t.arm,t.district.stock.gunpowder||0),doctrine:{...t.district.tech},name:t.name+'守備',banner:Data.realms[t.owner][0],skill:65,tech:t.fort-1,morale:t.grain?75:55}};
  if(!t.men){transfer(g,t,w.owner);release(g,w,t);return}
  if(w.player>=0&&!w.auto&&!w.legacy){
   w.lock=true;
@@ -500,17 +516,18 @@ function resolve(g,w,cfg,orders){
  if(v)g.state.reports[v.id]={day:g.day,start:g.state.hour,rounds:r.rounds,hours:ceil(r.rounds/20),target:t.id};
  const win=r.outcome==='win'&&(r.entered||!Core.count(r.enemyLeft));
  const spoils=w.spoils??={stock:{}};
- Arsenal.casualties(w.arm,r.ownLeft,win?spoils:t.district,g.towns[w.from].district);
- Arsenal.casualties(t.arm,r.enemyLeft,win?spoils:t.district,t.district);
+ const fatal=Arsenal.fieldLoss(w,r.ownLeft,win?spoils:t.district,g.towns[w.from].district,g.day,r.outcome==='loss');
+ const killed=Arsenal.casualties(t.arm,r.enemyLeft,win?spoils:t.district,t.district,g.day,win);
  w.ammo=r.ammoLeft[0];
  const used=(cfg.enemy.ammo||0)-r.ammoLeft[1];if(used>0)Industry.take(t.district,'gunpowder',used);
  for(const [k,n] of Object.entries(r.damaged[0]))w.kit[k]=max(0,(w.kit[k]||0)-n);
- loss(g,w,r.ownLoss);
- const dead=min(t.men,r.enemyLoss);casualties(t,dead);t.men-=dead;t.gate=r.gateLeft;t.last=g.day;
+ loss(g,w,r.ownLoss,fatal);
+ const dead=min(t.men,r.enemyLoss);casualties(t,dead,killed);t.men-=dead;t.gate=r.gateLeft;t.last=g.day;
  if(r.flanks)t.flanks=r.flanks;
  const text=cfg.name+'，'+(win?'攻克':'未克')+'，我方減員 '+r.ownLoss+'，敵方減員 '+dead+'。';
  if(v){
-  if(win){v.merit+=10*t.fort;v.fame+=15}
+  League.stat(g,v,'loss',dead,t.owner);if(win&&w.men)League.stat(g,v,'city',1,t.owner);League.log(g,v.name+' · '+text,t.owner);
+  if(win){Core.earn(g,v,"battle",10*t.fort,t.owner);v.fame+=15}
   v.replays.unshift({day:g.day,battle:w.id,config:cfg,orders:structuredClone(orders),desc:text});
   v.replays.length=min(8,v.replays.length);Core.log(g,v,text,'event')
  }
@@ -539,7 +556,7 @@ function contact(g,a,b){
  if(manual(b))[a,b]=[b,a];
  const ready=(x,y)=>x.stance==='ambush'&&x.ready>=2&&y.stance!=='scout';
  const ambush=ready(a,b)?1:ready(b,a)?2:0;
- const side=w=>({...Arsenal.battle(w.arm,w.ammo),name:g.towns[w.from].name+'軍',banner:Data.realms[w.owner][0],skill:72,morale:80,kit:w.kit||{}});
+ const side=w=>({...Arsenal.field(w),doctrine:w.departTech,name:g.towns[w.from].name+'軍',banner:Data.realms[w.owner][0],skill:72,morale:80,kit:w.kit||{}});
  const cfg={rules:3,formation:2,mode:'field',name:ambush?'伏擊戰':'道路截擊',seed:((a.id*41+b.id*79+g.day)>>>0)||1,
   own:side(a),enemy:side(b),ambush};
  if(manual(a)){
@@ -554,19 +571,22 @@ function field(g,a,id,cfg,orders){
  a.lock=b.lock=false;
  for(const [i,w] of [a,b].entries()){
   const to=r.outcome==='draw'?w:r.outcome==='win'?a:b;
-  Arsenal.casualties(w.arm,i?r.enemyLeft:r.ownLeft,to.spoils??={stock:{}},g.towns[w.from].district);
+  const n=Arsenal.fieldLoss(w,i?r.enemyLeft:r.ownLeft,to.spoils??={stock:{}},g.towns[w.from].district,g.day,to!==w);
+  loss(g,w,i?r.enemyLoss:r.ownLoss,n);
+  if(w.player>=0)League.stat(g,g.players[w.player],'loss',i?r.ownLoss:r.enemyLoss,i?a.owner:b.owner);
   w.ammo=r.ammoLeft[i]
  }
- loss(g,a,r.ownLoss);loss(g,b,r.enemyLoss);
+
  const desc=cfg.name+'，'+Data.realms[a.owner]+'減員 '+r.ownLoss+'、'+Data.realms[b.owner]+'減員 '+r.enemyLoss+'。';
  const v=g.players[a.player];
  if(v){
+  League.log(g,v.name+' · '+desc,b.owner);
   v.replays.unshift({day:g.day,battle:a.id,config:cfg,orders:structuredClone(orders),desc});v.replays.length=min(8,v.replays.length);
   g.state.reports[v.id]={day:g.day,start:g.state.hour,rounds:r.rounds,hours:ceil(r.rounds/20),target:a.to}
  }
  for(const [i,w] of [a,b].entries()){
-  if(!w.men){release(g,w,g.towns[w.from]);continue}
   for(const [k,n] of Object.entries(r.damaged[i]))w.kit[k]=max(0,(w.kit[k]||0)-n);
+  if(!w.men){release(g,w,g.towns[w.from]);continue}
   if(r.outcome==='draw'||(i===0?r.outcome!=='win':r.outcome==='win')||w.back||w.defensive)retreat(g,w);
   else{
    w.ready=0;w.stance=w.stance==='pursue'?'pursue':'attack';w.rest=max(1,ceil(r.rounds/20));
@@ -613,8 +633,9 @@ function hour(g,h){
 
 // 每批商隊在原籍鎖定領隊、護衛、車夫與車牛。回程才釋放。
 function defend(g){
- // 敵軍出發後可由鄰城調援。守備及回程預算仍須逐營核對。
- for(const w of [...g.wars]){
+ // 優先支援議定的防守城池。
+ const need=w=>g.towns[w.to]?.owner===1?League.priority(g,'war',g.towns[w.to]):0;
+ for(const w of [...g.wars].sort((a,b)=>need(b)-need(a))){
   const t=g.towns[w.to];
   if(w.back||w.reinforce||w.legacy||w.owner===t.owner||w.arrival<=g.day||w.men<t.men||w.defensive)continue;
   if(w.player>=0&&!used(g,t.id)&&g.day>120&&war(g,t.owner,w.owner)){
@@ -715,12 +736,14 @@ function matchFreight(g){
     if(!order)continue;
     const fleet=Nation.freight(g,t,b.id,days,order*weight);
     if(!fleet)continue;
-    const q=min(order,floor(fleet.cap/weight));if(!q)continue;
+    const q=min(order,floor(fleet.cap/weight),k==='rice'?n-fleet.food:Infinity);if(q<=0)continue;
     const price=max(1,round(base*(1-.06*heritage(t.owner,k)+.1*missing/target))+ceil(fleet.fee/q));
     if(price*q>budget||price>base*(urgent?3:1.6))continue;
     // 以欠量、到岸單價與到貨時間排序；同價優先較近供應地。
     const score=(urgent?4:1)*(missing/target)*base/price/(1+days*.06)*(1+.05*heritage(t.owner,k));
-    bids.push({t,b,k,n:q,price,days,fleet,score})
+    const bonus=(t.owner===1?League.priority(g,'trade',b,k,t.id):0)
+      +(b.owner===1?League.priority(g,'trade',t,k,b.id)+League.priority(g,'make',b,k):0);
+    bids.push({t,b,k,n:q,price,days,fleet,score:score*(1+bonus)})
    }
   }
  }
@@ -731,7 +754,7 @@ function matchFreight(g){
      (space[b.id]??=Nation.space(b.district))<n||p.gold-(reserved[t.id]||0)<fleet.fee)continue;
   if(k==='rice'&&p.food-fleet.food-n<Nation.reserve(g,t))continue;
   const lots=k==='rice'||k==='wood'?null:Industry.take(p,k,n);
-  if(!lots)Nation.draw(p,k,n);
+  if(k==='rice')p.food-=n;else if(k==='wood')Nation.draw(p,k,n);
   Nation.depart(p,fleet);reserved[b.id]=(reserved[b.id]||0)+price*n;space[b.id]-=n;
   picked.add(t.id);filled.add(id);
   s.convoys.push({fleet,lots,from:t.id,to:b.id,owner:t.owner,buyer:b.owner,k,n,price,days,due:g.day+days})
@@ -746,6 +769,7 @@ function close(g){
  const s=g.state;
  unload(g);routes(g);seats(g);
  if(g.day%30===0){
+  League.resolve(g);
   for(const t of Nation.cities(g))influence(g,t);
   for(const t of Nation.cities(g))peaceful(g,t);
   seats(g)
@@ -755,5 +779,5 @@ function close(g){
  defend(g);Council.close(g);s.day=g.day;s.hour=0
 }
 globalThis.Fronts={targets,policies,heritage,development,force,intent,condition,capacity,logistics,resupply,field,equip,traits,rel,war,legal,authorize,open,closed,declare,seats,transfer,casualties,sieged,guard,plan,mobilize,
- order,resolve,hour,close,sale,shares,links};
+ order,resolve,hour,close,sale,purchase,shares,links};
 })();

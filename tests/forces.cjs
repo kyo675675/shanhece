@@ -31,7 +31,8 @@ function campaign(){
  assert.equal(c.v.camps[0],4);
 }
 {
- const c=campaign();c.act('v.hire',{n:4});c.act('recruit',{k:'pike',n:4});
+ const c=campaign();c.act('v.hire',{n:4});assert.throws(()=>c.act('recruit',{k:'pike',n:4}));
+ c.v.tech.M=1;Industry.put(c.v,'spear_t1',1);Industry.put(c.v,'cloth_armor',2);c.act('recruit',{k:'pike',n:4});
  assert.equal(Village.idle(c.v),0);
  const j=Core.offers(c.g,c.v).find(j=>j.men===0);
  c.act('march',{target:'B0',hero:0,units:{pike:2}});
@@ -69,9 +70,20 @@ function campaign(){
  assert.throws(()=>c.act('levy',{from:'C06',target:'N04',n:15}));
  c.act('v.hire',{n:4});c.act('v.tax',{n:20});c.until(10);c.act('v.tax',{n:15});c.act('works',{target:'C06'});c.until(21);
  assert.equal(c.g.towns.C06.works,1);
- c.act('supply',{target:'C06'});c.until(50);assert.equal(c.v.merit,3);
+ c.act('supply',{target:'C06'});c.until(50);assert.equal(c.v.merit,9);
  c.until(100);assert.ok(c.v.fame>=100);
  const home=c.g.towns.C06;
+ // 原守軍也要驗證確實抵達。不預設十八人必能破城。
+ let actual=Core.apply(c.g,0,{type:'levy',from:'C06',target:'N04',n:18}).g;
+ const id=actual.wars.find(x=>x.legacy&&x.from==='C06').id;
+ while(actual.day<107||actual.battles.length){
+  const b=actual.battles[0];
+  actual=Core.apply(actual,0,b?{type:'result',battle:b.id,orders:[]}:{type:'next',n:1}).g;
+  if(actual.day<=106)assert.ok(actual.wars.some(x=>x.id===id))
+ }
+ assert.ok(!actual.wars.some(x=>x.id===id));Core.validate(actual);
+ // 固定守軍數，隔離經濟成長對此抵達日測試的影響。
+ const guard=c.g.towns.N04;guard.men=3;guard.arm=Arsenal.seed(3,guard.owner);guard.last=100;
  c.act('levy',{from:'C06',target:'N04',n:18});
  assert.equal(c.g.towns.C06.men,home.men-18);
  assert.equal(c.g.towns.C06.grain,home.grain-126);

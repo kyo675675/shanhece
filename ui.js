@@ -218,7 +218,7 @@ function manual(){
  ['立村與遷村','開局點「輿圖選址」，從十八處村址挑一處。城外的村莊沿支路接入鄰城，一城只接一村。之後可在「輿圖」點「村址」遷往其他可用地點，保留人口、建築與物資。'],
  ['初到清溪','點「農牧」安置村口流民，保留五人獵隊供糧，人口增加可再湊滿五人。春季至秋季要持續派人下田。秋收前建第二座穀倉，入冬保留木柴。村中每六天有機會迎來流民。'],
  ['軍府與將領','兵馬司的懸榜每七日換一次，接下委託前要留好往返軍糧。可派三支臨時遠征隊，另在兵部每營編一支常備隊，每隊需要不同將領。主官須先撤職才能出征，正在合研或帶商隊的將領須先結束任務。'],
- ['換裝與復員','選兵馬、換裝可檢查缺裝和傷兵。鄉勇使用輕裝，穿齊全套武備即可升階。傷兵回村後休養八日就能攜裝歸隊，止血散能幫助提前復原。'],
+ ['換裝與復員','選兵馬、換裝可檢查缺裝和傷兵。鄉勇及操作手出征各帶一份木械，基礎攻擊減少 25%。輕傷休養三日，重傷五日後轉輕傷。回村後可用庫存補裝。'],
  ['行商養軍','入商行查盛產、緊缺與市況。親自帶隊可在各城改買、改道，亦可直接委任多城商路。村口掛單使用商棧，請先調撥錢貨，或等城商抵村當面交易。'],
  ['親自帶隊','商行內可混裝出村。到站後開啟商行，看當地行情、保留回程糧，手動掛單再推進一日。補足旅費、口糧及牛馬草料後，能再去別城。旅資不足時會自動返村。'],
  ['出征與軍令','先招募四人，再到兵馬編入長槍、刀盾。攻打松林盜寨只需行軍一日。選好陣勢，在箭程內可齊射，接戰可突擊。安排弓兵支援前排，對付高牆帶攻城兵，保留人手守村。'],
@@ -234,7 +234,7 @@ function journal(v){
 function court(v){return Desk.court(g,v,mug,g.testing||Net.active?[]:JSON.parse(localStorage.getItem(local+'album-'+seat)||'[]'))}
 function coop(v){
  const n=g.players.filter(p=>p.id!==seat);
- return (Net.active?box('區網會盟',E(Net.status())+btn('離開會盟','UI.home()','ghost')):'')+box('各村動向',g.players.map(p=>row(E(p.name)+' · '+p.pop+' 人',g.ready[p.id]?'已準備':p.id===seat?'本村':Net.active?'議事中':btn('接手','UI.seat('+p.id+')'))).join(''))+
+ return League.view(g,v,box)+(Net.active?box('區網會盟',E(Net.status())+Net.invitations()+btn('離開會盟','UI.home()','ghost')):'')+box('各村動向',g.players.map(p=>row(E(p.name)+' · '+p.pop+' 人',g.ready[p.id]?'已準備':p.id===seat?'本村':Net.active?'議事中':btn('接手','UI.seat('+p.id+')'))).join(''))+
  (n.length?box('運送援助','<small>派一名閒將、一名挑夫及一名護衛，按載重備牛，封存往返旅資與補給。遇劫按實交付，滿倉餘貨返村。</small>'+ `<div class="line"><select id="to">${n.map(p=>opt(p.id,p.name+' · '+Core.dist(g,v.home,p.home)+' 日')).join('')}</select><select id="goods">${opt('gold','銅錢')+kb(v.stock).filter(k=>v.stock[k]>0).map(k=>opt(k,Data.items[k].name)).join('')}</select><input type="number" min="1" id="amt" value="50" style="width:80px">${btn('送出',"UI.aid()")}</div>`+g.aid.filter(a=>a.to!=null).map(a=>'<p>第 '+a.day+' 日送達'+E(g.players[a.to].name)+'</p>').join(''))+Core.armies(v).map(m=>box('委任指揮 · '+E(Core.targetName(g,m.target)),g.players.map(p=>actbtn(E(p.name),{type:'delegate',n:p.id,armyId:m.id},m.commander===p.id?'gold':'ghost')).join(''))).join(''):'')
 }
 
@@ -248,19 +248,20 @@ function ranksView(v){
   return box(Core.units[k][0]+'　·　在營 '+v.troops[k]+' 人',v.ranks[k].map((q,i)=>{
    if(!q)return '';
    const next=gear[i+1],old=gear[i];
-   if(!next)return row(level(i)+' ×'+q,'滿階');
-   const ask=kb(next).filter(x=>next[x]>(old[x]||0)),price=40*(i+1)*n;
+   const qty=Math.min(q,k==='siege'&&i?n:current),retire=actbtn((i?'退為鄉勇 ':'歸田 ')+qty,{type:'army',op:'demote',k,tier:i,n:qty},'ghost');
+   if(!next)return row(level(i)+' ×'+q,retire);
+   const ask=kb(next).filter(x=>next[x]>(old[x]||0)),price=i?40*(i+1)*n:0;
    const gearText=ask.map(x=>Data.items[x].name+' '+(v.stock[x]||0)+' / '+n*(next[x]-(old[x]||0))).join('、');
    const can=q>=n&&v.gold>=price&&ask.every(x=>(v.stock[x]||0)>=n*(next[x]-(old[x]||0)));
    const tech=k==='gun'?[5,7,9][i]:k==='siege'?9:[k==='cav'?2:['bow','pike'].includes(k)?1:0,1,4][i],legacy=k==='siege'?3:k==='gun'?Math.max(2,i*2):Math.max(1,i*2);
-   return row(level(i)+' ×'+q+' → '+level(i+1)+'<small>'+gearText+'</small><small>兵法軍制 '+tech+' 級 · '+price+' 文</small>',actbtn('換裝 '+n,{type:'equip',k,from:i,n},'gold',!can||v.tech.M<tech&&v.tech.war<legacy))
+   return row(level(i)+' ×'+q+' → '+level(i+1)+'<small>'+gearText+'</small><small>兵法軍制 '+tech+' 級 · '+price+' 文</small>',actbtn('換裝 '+n,{type:'equip',k,from:i,n},'gold',!can||v.tech.M<tech&&v.tech.war<legacy)+retire)
   }).join('')||'<small>尚無此兵種</small>')
  }).join('');
  const recovery=kb(Core.units).filter(k=>v.muster[k]).map(k=>{
   const a=Core.gaps(v,k);return row(Core.units[k][0]+' · 原 '+a.goal+'<small>健兵 '+a.now+'　行軍 '+a.away+'　負傷 '+a.recover+'</small>','即缺 '+a.short+'<small>歸隊後缺 '+a.lost+'</small>')
  }).join('');
  return box('軍備整編',row('每批人數',[1,3,5,10,...(v.pop>=200?[100,500]:[]),...(v.pop>=2000?[1000,5000]:[])].map(n=>btn(n+' 人','UI.set("n",'+n+')',current===n?'':'ghost')).join('')+go('返回兵馬','army','gold'))+
- '<small>材料顯示庫存 / 所需。升階繳回舊裝，相同部件沿用。出征優先選高階兵。重砲每五人一組，五副鐵甲與一門砲，完整砲組解甲一次五人。鄉勇換裝一至三階可提高攻擊 8%、23%、43%。</small>')+
+ '<small>材料顯示庫存 / 所需。升階繳回舊裝，相同部件沿用。出征優先選高階兵。重砲每五人一組，五副鐵甲與一門砲，完整砲組解甲一次五人。鄉勇及操作手出征每人需一木材，攻擊修正 −25%。一至三階正規兵的攻擊加成為 8%、23%、43%。</small>')+
  `<div class="cols"><div>${slots}</div><div>${box('重整上次出征編制',recovery||'尚無出征戰報。')+box('傷兵營',v.wounded.map(w=>row(kb(w.units).filter(k=>w.units[k]).map(k=>Core.units[k][0]+' '+w.units[k]).join('、'),w.away?'返村後休養':w.days+(w.heavy?' 日轉輕傷':' 日內歸隊'))).join('')||'無人負傷。')+box('兵械來源',go('工坊鍛造','build')+' '+go('採購物資','trade')+'<p>火銃每次射擊耗一份火藥，每人預配五份，砲每門預配二十五份。倉內火藥 '+(v.stock.gunpowder||0)+' 份。</p>')}</div></div>`
 }
 function nation(v){
@@ -361,7 +362,7 @@ function army(v){
  const intro=`<div class="milhead">${mug(v.heroes[m?.hero||0]?.art||0)}<div><h3>兵馬司</h3>後備 ${Core.count(v.troops)}　駐隊 ${v.corps.reduce((n,c)=>n+c.count,0)}　出征 ${groups.reduce((s,x)=>s+x.count,0)}　負傷 ${v.hurt}　閒置 ${idle}<br>${v.raid.arrival?'來襲 '+v.raid.men+' 人，抵村日 '+v.raid.arrival:'城防 '+v.buildings.wall+' 階　·　兵法軍制 '+v.tech.M+' 級　門耐久 '+v.gateHP}</div><div class="milnav">${go('兵部與軍工','marshal','gold')+go('懸榜','tasks')+go('換裝','ranks')+go('國戰','nation')+go('戰報','journal')}</div></div>`;
  const train=box('軍需庫房',row((v.econ.army?'軍營專庫':'村庫')+'　'+fmt(v.gold)+' 文 · '+Village.food(v)+' 糧',actbtn(v.econ.army?'切回村庫':'啟用軍營專庫',{type:'t.armyBank'},'ghost')+btn('調撥','UI.desk("banks")')))+box('募兵整編',row('可招流民 '+canHire+' 人',canHire?actbtn('安置 '+canHire+' 人',{type:'v.hire',n:canHire},'gold'):go('調派人手','farm'))+row('每次編入',[1,3,5,10,...(v.pop>=200?[100,500]:[]),...(v.pop>=2000?[1000,5000]:[])].map(x=>btn(x+' 人','UI.set("n",'+x+')',amt===x?'':'ghost')).join(''))+
  kb(Core.units).map(k=>{const [name,price,key,w,note]=Core.units[k],q=Core.draft(v,k,amt);
- return row(`<b>${name}　${v.troops[k]}</b><small>${note}</small><small>${k==='siege'?'操作手，器械另製':('本批正規 '+q.used+' · 鄉勇 '+(amt-q.used))}</small>`,actbtn(k==='siege'&&!v.ranks.siege[0]&&v.ranks.siege[1]>=5?'−5':'−',{type:'disband',k},'ghost',!v.troops[k])+actbtn('＋'+amt+' · '+q.cost+' 文',{type:'recruit',k,n:amt},'',idle<amt||v.gold<q.cost||(k==='cav'&&v.tech.M<2&&!v.tech.war)||(k==='gun'&&(q.used!==amt||(v.tech.M<5&&v.tech.war<2)))))}).join('')+'<small>兵法軍制一階開放槍弓正規軍，二階開放騎兵，三階輕器械募費減 15%。缺裝者以鄉勇受募。火銃必須備齊。駐軍每組日餉一、二、三階各 1、2、4 文。重砲五人計一組。</small>');
+ return row(`<b>${name}　${v.troops[k]}</b><small>${note}</small><small>${q.missing||(k==='siege'?'操作手，器械另製':('本批正規 '+q.used+' · 鄉勇 '+(amt-q.used)))}</small>`,actbtn(k==='siege'&&!v.ranks.siege[0]&&v.ranks.siege[1]>=5?'−5':'−',{type:'disband',k},'ghost',!v.troops[k])+actbtn(q.missing?'缺裝或軍制不足':'＋'+amt+' · '+q.cost+' 文',{type:'recruit',k,n:amt},'',idle<amt||v.gold<q.cost||(k==='cav'&&v.tech.M<2&&!v.tech.war)||(k==='gun'&&(q.used!==amt||(v.tech.M<5&&v.tech.war<2)))))}).join('')+'<small>兵法軍制一階開放槍弓正規軍，二階開放騎兵，三階輕器械募費減 15%。刀盾缺裝時招為鄉勇，出行每人攜木械一件。槍、弓、騎、銃須全套配備。駐軍每組日餉一、二、三階各 1、2、4 文。重砲五人計一組。</small>');
  const stance=box('醫療與巡防',row('止血散 '+(v.stock.hemostatic||0)+' 份',actbtn('治一人',{type:'heal'},'ghost',!v.wounded.some(w=>!w.away)||!v.stock.hemostatic))+
  v.wounded.map(w=>'<small>'+(w.heavy?'重傷轉輕傷 · ':'輕傷 · ')+w.n+' 人 · '+(w.away?'隨軍返程中':'休養 '+w.days+' 日')+'</small>').join('')+
  row('每五日 45 文，查探近境',actbtn(v.patrol?'停止巡防':'開啟巡防',{type:'patrol'})));
@@ -425,7 +426,7 @@ function shell(v){
  <header class="bar"><button type="button" id="dev-seal" title="山河策" aria-label="山河策"></button>
  <div class="vname">${mug(0,'small')}<div><b title="${E(v.name)}">${E(v.name)}</b><small>${cal(g.day)}<span>　總第 ${g.day} 日</span></small></div></div>
  <div class="reslist">${res('farm','people','人口',v.pop+' / '+Village.housing(v),'閒置 '+Village.idle(v)+' 人')+res('stock','gold','銅錢',fmt(v.gold),'打開戶計收支')+res('farm','farm','口糧',fmt(Village.food(v))+'<em>'+Village.days(v)+'日</em>','未計新增產量')+res('policy','morale','民心',v.morale,'調整稅率與政令')+res('army','army','駐軍',Core.count(v.troops)+v.corps.reduce((s,c)=>s+c.count,0),'出征 '+Core.armies(v).reduce((s,x)=>s+x.count,0)+' 人')+res('journal','fame','聲望',v.fame,'百點開啟首收後賊襲')}</div>
- <div class="barbuttons">${g.players.length>1?go('盟村','coop'):''}${g.testing&&!Net.active?btn('測試中','UI.dev()'):''}<button title="存讀進度" aria-label="存讀進度" onclick="UI.show('save')">${icon('save',21)}</button><button title="遊戲選單" aria-label="遊戲選單" onclick="UI.show('menu')">${glyph('menu')}</button></div></header>
+ <div class="barbuttons">${go('會盟','coop')}${g.testing&&!Net.active?btn('測試中','UI.dev()'):''}<button title="存讀進度" aria-label="存讀進度" onclick="UI.show('save')">${icon('save',21)}</button><button title="遊戲選單" aria-label="遊戲選單" onclick="UI.show('menu')">${glyph('menu')}</button></div></header>
  <div id="view">${map?'':`<div class="land"></div><div class="wisps"></div><div class="birds"><i></i><i></i><i></i></div>
  <div class="quest ink"><div class="eyebrow">戰 役　／　${E(goals)}</div><h3>${task}</h3><p>${txt}</p>${action}</div>
  ${point('policy',44,24,'政事堂')+point('build',62,43,'工坊')+point('trade',76,71,'商棧')+point('farm',24,63,'田莊')+point('army',82,23,'校場')}
@@ -473,7 +474,7 @@ function refresh(reset=false){
  }
  if(g?.ended){
   const win=g.ended==='win';$('app').insertAdjacentHTML('beforeend',`<div class="veil"><div class="paper compact ending"><div class="artstrip" style="background-image:url(art/cover.webp)"><b>${win?'功 成 凱 旋':'山 河 遠 去'}</b></div><h2>${win?(g.mode==='short'?E(g.towns[g.goal].name)+'歸入版圖':'平定天下，共掌六十二城'):'山河失守，來日再起'}</h2>
-  <p>歷時 ${g.day-1} 日　·　勝戰 ${v.victories} 場　·　行商 ${v.trade.trips} 趟</p>${win?actbtn('繼續經營',{type:'continue'},'gold'):''} ${g.testing?btn('開發者測試','UI.dev()'):''} ${btn('返回標題','UI.home()','ghost')}</div></div>`);return
+  ${win&&g.mode==="long"?'<details style="max-height:40vh;overflow:auto;text-align:left"><summary>五村共同年表</summary>'+League.history(g)+'</details>':""}<p>歷時 ${g.day-1} 日　·　勝戰 ${v.victories} 場　·　行商 ${v.trade.trips} 趟</p>${win?actbtn('繼續經營',{type:'continue'},'gold'):''} ${g.testing?btn('開發者測試','UI.dev()'):''} ${btn('返回標題','UI.home()','ghost')}</div></div>`);return
  }
  if(panel){
  const compact=['menu','setup','save','drill','guide','coop','network'].includes(panel);
@@ -500,6 +501,7 @@ document.addEventListener('click',e=>{
  const now=performance.now();sealCount=now-sealTime<=900?sealCount+1:1;sealTime=now;
  if(sealCount===3){sealCount=0;dev()}
 },true);
+if(Net.invited)panel='network';
 refresh();
 })();
 

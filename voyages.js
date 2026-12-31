@@ -219,11 +219,12 @@ function deliver(g,v,c){
  }
  if(h){
   n=c.cash;h.gold+=n;c.cash=0;
-  for(const [k,x] of entries(c.cargo)){const q=min(x,I.free(h,'home'));move(c,h,k,q);n+=q}
+  for(const [k,x] of entries(c.cargo)){const q=min(x,I.free(h,'home'));move(c,h,k,q);n+=q;if(q){const value=q*Data.items[k].basePrice;v.aidNet=(v.aidNet||0)+value;h.aidNet=(h.aidNet||0)-value}}
+  if(c.aid.request)League.delivered(g,v,c.aid.request,n);else if(n){League.stat(g,v,'help',1);League.log(g,v.name+'支援'+h.name+' · '+n)}
   Core.log(g,h,v.name+'商隊送抵 '+n+(c.aid.k==='gold'?' 文':' 件'),'event')
  }else if(t?.owner===1){
   for(const [k,x] of entries(c.cargo)){n+=x*(k==='fresh_meat'?2:1);take(c,k,x)}
-  t.grain+=n;v.merit+=floor(2*n/c.aid.n)
+  t.grain+=n;Core.earn(g,v,'grain',n)
  }
  E.notify(g,v,c.title+'實交 '+n+'，未交貨物隨隊返村。','event');
  delete c.aid;Trade.travel(g,v,c,v.home,true)
