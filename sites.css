@@ -1,0 +1,90 @@
+.sp {
+  padding:0;width:min(1100px,96vw);height:min(670px,94dvh);max-width:96vw;max-height:94dvh;
+  color:#302d23;background:#102d2b;border:2px solid #b7955b;outline:1px solid #f8db9a;
+  outline-offset:2px;border-radius:4px;box-shadow:0 20px 80px #051513cc;overflow:hidden;
+}
+.sp[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.sp::backdrop{background:#061817ab;backdrop-filter:blur(3px)}
+.sp header,.sp footer {display:flex;align-items:center;gap:12px;color:var(--silk);padding:12px 18px}
+.sp header{border-bottom:1px solid #c8ab72}
+.sp header h2{font:700 22px/1.2 var(--serif);letter-spacing:.08em;color:#ffedbb;margin-right:auto}
+.sp header button{padding:0;width:31px;height:31px;font:21px/1 sans-serif}
+.sp-key{font-size:13px;color:#f1e6ce;white-space:nowrap}
+.sp-key span{padding:0 5px 0 12px;font-size:15px;font-weight:bold;vertical-align:middle}
+.sp-fort{color:#dc8363}.sp-land{color:#8ee0c5}.sp-here{color:#ffcf66}
+.sp-content {display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:0}
+.sp-map,.sp-scroll,.sp-scene{min-height:0;min-width:0;position:relative;overflow:hidden}
+.sp-scroll,.sp-scene{width:100%;height:100%}
+.sp-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a99264 #25413e;isolation:isolate}
+.sp-zoom{width:max(165%,760px);height:max(165%,480px)}
+.sp-relief{position:absolute;display:flex;filter:sepia(.32) saturate(.66) brightness(1.03);pointer-events:none}
+.sp-relief img{width:50%;height:100%;min-width:0}
+.sp-lines,.sp-pins,.sp-scene:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sp-scene:after{content:'';box-shadow:inset 0 0 80px #122d2b78}
+.sp-lines line{stroke-linecap:round;filter:drop-shadow(0px 1px 2px #381906aa)}
+.sp-road{stroke:#f5d99fcc;stroke-width:1.7;stroke-dasharray:5 5}
+.sp-lane{stroke:#d7ffe8aa;stroke-width:1.5;stroke-dasharray:2 3}
+.sp-live{stroke:#fff0a8;stroke-width:3}
+.sp-pin,.sp button.sp-pin,.sp button.sp-pin:hover:not(:disabled){
+  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);
+  padding:0;background:none;border:0;box-shadow:none;height:20px;width:20px;
+  border-radius:50%;font:600 13px/1 var(--serif);letter-spacing:0;white-space:nowrap
+}
+.sp button.sp-pin{pointer-events:auto;color:#fff2d5;z-index:1}
+.sp-pin i{display:grid;place-items:center;width:18px;height:18px;font:700 13px/1 sans-serif;
+  border-radius:50%;border:1px solid #b4f4d6;background:#19584e;box-shadow:0 0 0 1px #10231e,0 2px 5px #2f2319b8}
+.sp-pin span{position:absolute;padding:0;border-radius:3px;color:#fff1ce;background:#163d37e8;
+  border:1px solid #b9c9a0;box-shadow:0 2px 5px #1e221e6e;text-align:center}
+.sp .sp-town i{width:13px;height:13px;border-radius:1px;transform:rotate(45deg);background:#8b3c29;border-color:#ffe5a6}
+.sp .sp-town span{background:#572d20eb;border-color:#e8be79}
+.sp .sp-town.sp-near i{box-shadow:0 0 0 2px #612718,0 0 0 4px #f4dc8c80}
+.sp button.sp-pin:disabled{opacity:1}
+.sp button.sp-pin:disabled :is(i,span){background:#49473e;color:#cfcdc1;border-color:#bbb29f}
+.sp button.sp-pin[aria-pressed=true]{z-index:2}
+.sp button.sp-pin[aria-pressed=true] :is(i,span),.sp button.sp-pin:hover:not(:disabled) :is(i,span){background:#ffde87;border-color:#fff3c1;color:#3d2817}
+.sp button.sp-pin[aria-pressed=true] i{box-shadow:0 0 0 2px #704414,0 0 0 5px #fff1b25e,0 0 15px #ffed9f}
+.sp-small .sp-pin,.sp .sp-small button.sp-pin,.sp .sp-small button.sp-pin:hover:not(:disabled){width:14px;height:14px;font-size:11px}
+.sp-small .sp-pin i{width:13px;height:13px;font-size:10px}
+.sp-small .sp-town i{width:8px;height:8px}
+.sp [data-zoom]{position:absolute;bottom:9px;left:9px;font-size:13px;padding:5px 12px;border-color:#ecd79e}
+.sp aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid #c6a569;
+  background:linear-gradient(103deg,#faf5e5f8,#f1e2c4ef),url(art/ink.webp);padding:12px 14px}
+.sp aside h3{font:600 15px var(--serif);color:#244c43;padding:0 4px 10px;display:flex;justify-content:space-between;border-bottom:1px solid #b19459}
+.sp aside h3 span{margin-right:44px}
+.sp aside p{color:#745830;font-size:12px;margin-top:auto;padding-top:9px}
+.sp-list{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ab895b #f1e4c7}
+.sp-entry{display:grid;grid-template-columns:1.35fr 1fr 1fr;align-items:center;gap:5px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.sp-entry b{font:600 14px var(--serif);color:#4c3925}
+.sp-entry small,.sp-choice small{color:#943d30;font-size:12px;grid-column:1/-1}
+.sp-entry button{padding:6px 4px;background:#fefbf1aa;color:#214f44;border:1px solid #ab9c77;font-size:14px;transition:filter .18s}
+.sp-entry button[aria-pressed=true]{color:#ffdfa2;background:#1b4840;opacity:1;border-color:#183832;box-shadow:inset 0 0 0 2px #61785a}
+.sp footer{border-top:1px solid #c8ab72;gap:10px}
+.sp-choice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-right:auto;font-size:14px}
+.sp-choice strong{font:700 24px/1.1 var(--serif);letter-spacing:.09em;color:#ffe19c}
+.sp-choice small{color:#f9c789}
+.sp-key,.sp header h2,.sp-choice strong{white-space:nowrap}
+.sp-list button:not(:disabled):hover{border-color:#235e51}
+.sp footer button{flex-shrink:0}
+.sp footer [data-ok]{min-width:135px}
+@media(max-width:940px){
+ .sp-content{grid-template-columns:minmax(0,1fr) 245px}
+ .sp aside{padding:9px}
+ .sp aside h3 span{margin-right:30px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .sp{height:95dvh}
+ .sp-content{grid-template-columns:1fr;grid-template-rows:min(44dvh,65vw) minmax(0,1fr)}
+ .sp aside{border-left:none;border-top:1px solid #c6a569;padding:9px 14px}
+ .sp aside h3 span{margin-right:18%}
+ .sp-choice{flex-direction:column;align-items:start;gap:2px;font-size:12px}
+ .sp-choice strong{font-size:19px}
+ .sp-key{display:none}
+}
+@media(max-width:720px),(max-height:550px){
+ .sp header,.sp footer{padding:7px 10px;gap:6px}
+ .sp header h2{font-size:18px}
+ .sp footer button{padding:6px 9px;font-size:14px}
+ .sp footer [data-ok]{min-width:0}
+ .sp-entry{padding:4px 1px}
+ .sp-entry button{padding:4px}
+}

@@ -1,1 +1,0 @@
-UI02-02：原始 CSS 完整外移至 legacy.css，theme.css 與 components.css 依序覆寫。HTML 僅替換 style 區塊為三個 link。原始 JS、存檔及版本號未變更。解析度與正式素材留待後續階段。請解壓整包後開啟 HTML。未進行瀏覽器實測。

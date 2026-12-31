@@ -1,0 +1,94 @@
+.tr {
+  --tr-ink:#133f3c; --tr-gold:#996531; --tr-line:#93723d4a; --tr-paper:#fff8e994;
+  font-size:14px; color:#30291f; line-height:1.5; font-variant-numeric:tabular-nums;
+}
+.tr * {box-sizing:border-box}
+.tr small,.tr-note {font-size:12.5px; color:#625441}
+.tr button {font-size:14px; padding:7px 13px; line-height:1.45}
+.tr-cover {background:linear-gradient(90deg,#0a2629ed 1%,#14352fc4 26%,#3c2d1300 76%), url("art/trade.webp") 52% 57% /cover #173c38;color:#fff5d7;padding:17px 24px;border:1px solid #a38142;outline:1px solid #ebd4a278;outline-offset:-6px;border-radius:5px;text-shadow:0 1px 3px #10221f;overflow:hidden}
+.tr-cover h3 {font:700 29px/1.4 var(--serif);letter-spacing:.17em;color:#ffeac2;margin:1px 0 4px}
+.tr-cover p {margin:0;font-size:13px;color:#fffbef}
+.tr-cover small {color:#ffdc9b;letter-spacing:.12em}
+.tr-nav,.tr-mode {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tr-nav {margin:14px 0 10px}
+.tr-nav button {flex:1;font:600 16px/1.4 var(--serif);letter-spacing:.055em;white-space:nowrap}
+.tr-mode {margin:13px 0 7px;gap:0}
+.tr-mode button {font-size:13px;padding:5px 15px;border-radius:0}
+.tr-mode button:first-child {border-radius:4px 0 0 4px}
+.tr-mode button:last-child {border-radius:0 4px 4px 0}
+.tr-mode button:not(.ghost) {background:#80562f;border-color:#80562f;color:#fff3d9}
+.tr-sheet {background:var(--tr-paper);border:1px solid var(--tr-line);border-radius:5px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px #3b230911}
+.tr label {display:flex;flex-direction:column;min-width:0;font-size:13px;color:#644a29;gap:5px;font-weight:600}
+.tr input,.tr select {color:#30291f; font:14px/1.5 inherit; border:1px solid #ae956d; border-radius:4px; height:36px; padding:4px 6px; width:100%; min-width:0; background:#fffbef}
+.tr-grid {display:grid;gap:10px;grid-template-columns:1fr 1.22fr 1.16fr .86fr;align-items:end}
+.tr-three {grid-template-columns:1fr 1.35fr .66fr}
+.tr-qty {display:flex;align-items:end;gap:3px}
+.tr-qty button {flex-shrink:0;padding:5px; font-size:12px;min-height:36px}
+.tr-road {display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:auto; margin:16px 0 12px; color:var(--tr-ink);font-weight:600;font-size:13px;white-space:nowrap;scrollbar-width:thin}
+.tr-road i {display:inline-grid;place-items:center;background:var(--tr-ink);color:#ffe8ba;width:22px;height:22px;border-radius:50%;font:600 13px var(--serif)}
+.tr-road span {flex:1;min-width:42px;position:relative;text-align:center;font:12px/1.8 sans-serif;color:#705636;border-bottom:1px dashed #a18a60;margin-bottom:17px}
+.tr-road span:after {content:'';border:solid transparent;border-left:6px solid #967d50;position:absolute;right:-4px;bottom:-3px}
+.tr-quote,.tr-submit,.tr-entry,.tr-market,.tr-line,.tr-tags,.tr-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tr-quote {padding:9px 14px;background:#e4d2a855;border-left:3px solid var(--tr-gold);border-radius:1px}
+.tr-net {text-align:right}
+.tr-net strong {display:block;font:700 21px/1.35 var(--serif);color:var(--tr-ink)}
+.tr-red {color:#932f22!important}
+.tr-adv {padding:9px 0;border-bottom:1px solid var(--tr-line);font-size:13px;color:#4b3925}
+.tr-adv summary {cursor:pointer;color:var(--tr-ink);font-weight:600}
+.tr-adv .tr-grid {margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tr-note {margin:8px 0}
+.tr-submit>button:not(.ghost) {padding:10px 24px;font-size:16px;letter-spacing:.06em}
+.tr-head {margin:13px 0 7px;font:700 18px/1.5 var(--serif);color:var(--tr-ink)}
+.tr-head small {font-weight:400}
+.tr-deals {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tr .tr-deals button {text-align:left;line-height:1.75;white-space:normal;padding:10px;font-size:13px}
+.tr-deals strong {font:700 16px var(--serif);color:var(--tr-ink)}
+.tr .tr-deals button:hover {background:#e4d0a799;color:var(--tr-ink)}
+.tr-progress {border-radius:4px;height:6px;background:#d8c9af;overflow:hidden;margin:10px 0}
+.tr-progress b {display:block;height:100%;background:#346858}
+.tr-market {justify-content:flex-start;gap:22px;align-items:end}
+.tr-market label {min-width:min(100%,225px)}
+.tr-tags {justify-content:flex-start;margin:12px 0;gap:5px}
+.tr-tags b {font-size:13px;color:#7d542d}
+.tr-tags button:not(.ghost) b {color:#ffdeab}
+.tr-tags button {font-size:13px;padding:5px 8px}
+.tr-columns {display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.tr-columns h4 {margin:12px 0 0;color:var(--tr-ink);font:700 17px var(--serif)}
+.tr-entry,.tr-line {border-top:1px solid var(--tr-line);padding:8px 0}
+.tr-entry:first-child,.tr-line:first-child {border-top:none}
+.tr-entry {justify-content:flex-start;align-items:baseline;flex-wrap:nowrap}
+.tr-entry span {flex:0 0 84px;color:#865d33;font-size:13px}
+@media(max-width:790px){
+ .tr-grid,.tr-adv .tr-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tr-three>div {grid-column:1/-1}
+ .tr-nav button {font-size:14px;padding:8px}
+ .tr-sheet {padding:12px}
+ .tr-cover {padding:12px 16px}
+}
+@media(max-width:580px){
+ .tr-deals,.tr-columns {grid-template-columns:1fr;gap:8px}
+ .tr-quote {padding:9px}
+ .tr-net {text-align:left}
+ .tr-market {gap:10px}
+ .tr-nav button,.tr-mode button {font-size:12px;letter-spacing:0;padding:6px}
+ .tr-adv summary {font-size:12px}
+}
+
+.tr-manifest {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:13px 0;padding:14px 0;border-top:1px solid var(--tr-line);border-bottom:1px solid var(--tr-line)}
+.tr-manifest .tr-bag {display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,.46fr);gap:7px}
+.tr-manifest .tr-qty {margin-top:6px;gap:6px}
+.tr-manifest .tr-qty label {flex:1}
+.tr .tr-manifest .tr-qty button {padding:6px 9px;font-size:13px}
+.tr .tr-wallet {background:#204943;color:#f4ead4;border-radius:3px;padding:9px 12px}
+.tr-wallet b {color:#f6d994}
+.tr-tags span {font-size:13px;padding:3px 7px;background:#c3a66c24}
+.tr-next {border-top:1px solid var(--tr-line);padding:10px 0 3px;align-items:end}
+.tr-order {padding:6px 13px;background:#b3914b14;margin-bottom:8px}
+.tr-order .tr-submit {margin:6px 0}
+.tr .tr-submit label {max-width:100%}
+.tr .tr-submit input {max-width:92px}
+@media(max-width:610px){
+ .tr-manifest{grid-template-columns:minmax(0,1fr)}
+ .tr-nav button{flex:1 1 40%}
+ .tr .tr-submit>button:not(.ghost) {padding:8px 14px}
+}

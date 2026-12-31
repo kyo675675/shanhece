@@ -1,0 +1,82 @@
+/* 開局與測試面板。版面獨立於村莊的上下工具列。 */
+.dv-new{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap;color:#705635}
+.dv{width:min(944px,96vw);height:min(658px,94dvh);max-width:none;max-height:none;padding:5px;background:#102724;color:#27342b;border:1px solid #d5b475;border-radius:7px;box-shadow:0 22px 60px #030c0da6;font-size:15px;line-height:1.55}
+.dv::backdrop{background:#091414a6;backdrop-filter:blur(3px)}
+.dv-layout{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#ede5ce;border:1px solid #a98d51;overflow:hidden}
+.dv-header,.dv-strip,.dv-footer,.dv-row{display:flex;align-items:center;gap:10px}
+.dv-header{background:linear-gradient(120deg,#204941,#142c29 75%);padding:9px 18px;color:#ffe7b4;border-bottom:1px solid #a48750}
+.dv-header h2{font:700 24px/1.45 var(--serif);letter-spacing:.1em}
+.dv .dv-header button{margin-left:auto;border:0;background:none;padding:0;width:36px;color:#e6ce9a;font:28px/34px serif}
+.dv-badge{color:#f5ddab;border:1px solid #c0a06a99;padding:2px 10px;border-radius:3px;font-size:13px}
+.dv-strip{padding:8px 18px;background:#e1d6b9;color:#5b4e3b;gap:20px;white-space:nowrap;overflow:auto;font-size:14px;border-bottom:1px solid #b2965d80}
+.dv-strip b{color:#20463b}
+.dv-center{min-height:0;display:grid;grid-template-columns:156px minmax(0,1fr)}
+.dv nav{background:#213a34;overflow:auto;display:flex;flex-direction:column;padding:10px 6px;gap:2px}
+.dv nav button{flex:none;display:block;width:100%;min-height:41px;text-align:left;background:transparent;border-color:transparent;letter-spacing:.08em;font-weight:500;color:#e2d8bd}
+.dv nav button:before{content:"◇";margin-right:9px;color:#bf9c63;font-size:14px}
+.dv nav button:hover{background:#ffffff0a}
+.dv nav [aria-current=true]{border-color:#bd9b5f99;background:linear-gradient(100deg,#8c713f91,#644a1c35);color:#ffebbe;font-weight:700}
+.dv nav [aria-current=true]:before{content:"◆";color:#ffd68f}
+.dv article{overflow:auto;padding:16px;scrollbar-color:#a99064 transparent;background:linear-gradient(120deg,#f1ebda,#e3d8b9)}
+.dv section{padding:14px 16px;border:1px solid #b49a6680;background:#fffaf0aa;box-shadow:0 1px 3px #3421000a;border-radius:4px}
+.dv article>*+*{margin-top:12px}
+.dv h3{margin:0 0 10px;color:#6c4925;font:700 19px/1.2 var(--serif);letter-spacing:.04em}
+.dv .dv-row{flex-wrap:wrap;align-items:flex-end}
+.dv p,.dv li{font-size:14px;color:#635d4e;line-height:1.6;margin:8px 0 0}
+.dv ol{padding:0;margin:0;list-style:none}
+.dv li{padding:4px 0;border-bottom:1px dotted #ad915c80;margin:0}
+.dv label{display:grid;gap:3px;font:500 13px/1.4 "Microsoft JhengHei",sans-serif;color:#5b4c37}
+.dv button,.dv input,.dv select{font:600 14px/20px "Microsoft JhengHei",sans-serif;min-height:36px;padding:7px 12px}
+.dv input,.dv select{background:#fffdf5;color:#1e382d;padding:6px 7px;font-weight:500}
+.dv input{width:104px}.dv input[name=seed],.dv input[name=search]{width:138px}
+.dv button:focus-visible,.dv input:focus,.dv select:focus{outline:2px solid #ba802f;outline-offset:1px}
+.dv .light{background:linear-gradient(#fbf6e8,#e6dbbd);border-color:#ab925e;color:#594725}
+.dv .accent{background:linear-gradient(#ac5837,#883d27);border-color:#71331f}
+.dv-footer{padding:10px 16px;border-top:1px solid #b2965d80;background:#f9f3e3;flex-wrap:wrap;gap:8px}
+.dv output{flex:1 1 220px;font-size:14px;font-weight:600;color:#225346}
+.dv .dv-error{color:#9b3428}
+.dv pre{margin:0;flex-basis:100%;overflow:auto;user-select:text;font:14px/1.6 monospace}
+.dv-army{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;gap:6px}
+.dv .dv-army input{width:100%;padding:5px}
+.dv #dv-results{width:100%}.dv #dv-results:empty{display:none}
+.dv #dv-results p{border-left:3px solid #a38544;padding-left:12px}
+@media(max-width:820px),(max-height:520px){
+ .dv-center{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .dv nav{flex-direction:row;padding:3px}
+ .dv nav button{min-height:36px;width:auto;padding:4px 9px}
+ .dv nav button:before,.dv nav [aria-current=true]:before{display:none}
+ .dv-header{padding:4px 10px}.dv-header h2{font-size:21px}
+ .dv-strip{padding:5px 10px;gap:12px}
+ .dv article{padding:10px}.dv section{padding:11px}
+ .dv-footer{padding:7px 10px;gap:5px}
+ .dv button{padding:6px 9px}.dv .dv-row{gap:7px}
+}
+@media(max-width:640px){
+ .dv-strip{flex-wrap:wrap;gap:1px 10px;font-size:12px}
+ .dv{width:99vw;height:98dvh;padding:2px}
+ .dv-army{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .dv article>*+*{margin-top:9px}.dv label{max-width:100%}
+ .dv output{flex-basis:100%}.dv-footer{justify-content:flex-end}
+}
+@media(max-height:460px){
+ .dv{height:99dvh;padding:2px}.dv-strip{display:none}
+ .dv-layout{grid-template-rows:auto minmax(0,1fr) auto}
+ .dv-header{padding-block:0}.dv-footer{padding:3px 8px}.dv output{flex:1 1 170px;font-size:13px}
+}
+
+#dev-seal,#dev-seal:hover{cursor:default!important;filter:none!important;transform:none!important}
+
+.sc{margin:8px 0 14px;font-size:14px;line-height:1.65}
+.sc-card{border:1px solid #ab875964;background:#271e181a;margin:6px 0;border-radius:5px}
+.sc-card>summary,.sc-site summary{cursor:pointer;padding:8px 12px;font-weight:700;color:#f5d495;background:#382d24;border-radius:4px}
+.sc-card>div{padding:8px;overflow-wrap:anywhere}
+.sc-row,.sc-id,.sc-form,.sc-form label,.sc-stat{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sc-row,.sc-person{padding:8px 0;border-bottom:1px solid #ab875955}
+.sc-row{justify-content:space-between}.sc-person h3{margin:2px 0}
+.sc-id>div{flex:1;min-width:135px}.sc-stat{padding:7px 0;gap:6px 13px;font-size:15px}
+.sc-form{margin:6px 0}.sc-form label{max-width:100%;font-size:13px}
+.sc-form input,.sc-form select{max-width:100%;min-width:0;width:auto;margin:0;padding:5px 7px}
+.sc-form input[type=number]{width:85px}.sc-form input[type=checkbox]{width:18px;height:18px;accent-color:#905031}
+.sc button{font-size:13px;min-height:29px;margin:2px;padding:5px 10px}.sc-land{font-size:13px;max-width:100%;overflow-x:auto}
+.sc-land table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}.sc-land td,.sc-land th{padding:3px 6px;border-bottom:1px solid #ab875955}
+.sc-site{position:relative;z-index:5}.sc-site>div{position:absolute;bottom:100%;right:0;width:min(84vw,495px);background:#f5e6c6;color:#31251b;padding:10px;max-height:55vh;overflow:auto;box-shadow:0 4px 18px #0005}

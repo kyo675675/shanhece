@@ -1,0 +1,211 @@
+/* 山河策 · 戰場。控制列不遮擋前線。 */
+.sc-army {
+  --ivory:#f7eacf;--bronze:#cfab68;--edge:#ad915965;
+  --seal:var(--serif,"DFKai-SB","Noto Serif TC","PMingLiU",serif);
+  position:fixed;inset:0;z-index:9999;isolation:isolate;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:#101d1e;color:var(--ivory);font:15px/1.45 "Microsoft JhengHei",sans-serif;
+  text-align:left;font-variant-numeric:tabular-nums;
+}
+.sc-army * {box-sizing:border-box}
+.sc-army h2,.sc-army h3,.sc-army p {margin:0;padding:0;border:0;color:inherit}
+.sc-army .sc-top,.sc-army .sc-bottom {
+  background:linear-gradient(90deg,#0e191ae0 0%,#1b2929e8 50%,#111b1de0 100%),repeating-linear-gradient(45deg,#41443b 1px,#43463b 3px,#8f8856 5px,#41443b 6px);
+  position:relative;display:grid;align-items:center;gap:1vw;z-index:2;
+}
+.sc-army .sc-top {
+  grid-template-columns:1fr minmax(150px,24%) 1fr;
+  padding:14px clamp(12px,4.2vw,102px) 11px;border-bottom:2px solid #b4945a;
+  box-shadow:0 8px 26px #15181247;
+}
+.sc-own,.sc-enemy {display:flex;align-items:center;gap:clamp(8px,1.3vw,30px);min-width:0;--faction:#39b4a7;--cloth:#176861}
+.sc-enemy {flex-direction:row-reverse;--faction:#e76a50;--cloth:#9a3829}
+.sc-army .sc-flag {
+  display:grid;place-items:center;flex:none;width:clamp(42px,4.2vw,72px);height:clamp(60px,5.7vw,88px);
+  clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);padding:0 0 8px 2px;
+  background:linear-gradient(90deg,#fff2 4%,#ffdaa15c 4% 8%,transparent 8% 92%,#ffdaa15c 92% 96%,#fff2 96%),linear-gradient(#fff1,#150d0936),var(--cloth);
+  border-top:4px solid var(--bronze);
+  font:900 clamp(22px,2.5vw,44px) var(--seal);color:#ffdf94;text-shadow:0 3px 4px #0005;
+}
+.sc-strength {flex:1;min-width:0}
+.sc-lead,.sc-morale {display:flex;align-items:center;gap:10px}
+.sc-lead strong {
+  font:900 clamp(16px,1.55vw,26px) var(--seal);color:#fff4db;letter-spacing:.12em;
+  min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.sc-lead span,.sc-morale small{font-size:12px;color:#dcc798;white-space:nowrap}
+.sc-lead b {margin-left:auto;font:bold clamp(20px,2.2vw,34px)/1.1 Georgia,serif;color:var(--faction);white-space:nowrap}
+.sc-lead em {font:16px Georgia,serif;color:#dacaba}
+.sc-bars {height:7px;margin:5px 0;background:#0006;box-shadow:0 1px 0 #ffffff20}
+.sc-bars div {background:var(--faction);height:100%;transition:width .18s}
+.sc-morale {font-size:12px;line-height:16px;color:#e5c583}
+.sc-morale div,.sc-wall div {background:#0006;height:4px;flex:1}
+.sc-morale i,.sc-wall i {display:block;background:#d6b76f;height:100%}
+.sc-men {color:#b6c5bc;font-size:12px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-center {text-align:center;line-height:1.1}
+.sc-center span,.sc-report small {color:var(--bronze);letter-spacing:.32em;font-size:12px;font-weight:700}
+.sc-center h2 {font:900 clamp(19px,2.1vw,32px)/1.4 var(--seal);letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-center b {font-size:13px;color:#d8caaa}
+.sc-field {isolation:isolate;position:relative;background:linear-gradient(#34433e,#18221f);min-height:0;overflow:hidden;container-type:size}
+.sc-field canvas {
+  display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;
+  min-height:0;max-width:248cqh;max-height:60cqw;touch-action:auto;cursor:auto;
+}
+.sc-wall,.sc-signal {
+  position:absolute;left:50%;transform:translateX(-50%);text-align:center;top:14px;
+  padding:6px 24px 9px;background:linear-gradient(90deg,transparent,#121e1de5 9% 91%,transparent);
+  color:#efdbac;font-size:13px;text-shadow:0 2px 3px #101411;font-weight:700;pointer-events:none;
+}
+.sc-wall div {width:130px;margin-top:4px}
+.sc-signal {background:none;top:auto;bottom:10px;font:900 clamp(18px,1.65vw,26px) var(--seal);letter-spacing:.13em;white-space:nowrap;
+  text-shadow:0 2px 4px #181a0e,0 0 16px #210c06,0 0 10px #121b19;color:#ffeac1}
+.sc-signal:empty,.sc-wall:empty,.sc-report:empty {display:none}
+.sc-army .sc-bottom {
+  padding:clamp(10px,2.1vh,28px) 3%;border-top:2px solid #bc9754;box-shadow:0 -8px 26px #15181247;
+  grid-template-columns:minmax(130px,.7fr) 2fr minmax(236px,1.15fr);
+}
+.sc-bottom button,.sc-report button,.sc-plan button,.sc-lines button {
+  appearance:none;cursor:pointer;line-height:1.2;font:700 14px "Microsoft JhengHei",sans-serif;
+  padding:9px 16px;color:var(--ivory);border:1px solid #ac946477;border-radius:3px;
+  background:linear-gradient(135deg,#35403c,#1e2828);box-shadow:inset 0 0 0 2px #10191755;
+  height:auto;min-height:0;text-shadow:none;white-space:nowrap;letter-spacing:.04em;transition:.12s;
+}
+.sc-army button:not(:disabled):hover,.sc-army button.sc-picked {
+  background:linear-gradient(125deg,#4b5d50,#263832);border-color:#ead096;color:#fff3ce;box-shadow:inset 0 0 0 2px #15212299,0 0 13px #e2b96225;
+}
+.sc-army button:disabled {opacity:.44;cursor:not-allowed}
+.sc-army button.sc-bright {background:linear-gradient(110deg,#edcf91,#d3ac67);color:#241c14;border-color:#f0d9a0;padding:12px 20px;font:900 18px var(--seal);letter-spacing:.12em}
+.sc-army button.sc-bright:hover {background:#ffe6ae;color:#241e17}
+.sc-army button.sc-retreat {color:#f0ab91;border-color:#bc7c62aa}
+.sc-order b {display:block;font:800 clamp(16px,1.45vw,24px) var(--seal);letter-spacing:.12em;color:var(--bronze)}
+.sc-order small {display:block;font-size:13px;color:#ccbfa9;margin-top:3px}
+.sc-choices,.sc-actions {display:flex;justify-content:center;align-items:stretch;gap:8px}
+.sc-choices button {
+  display:flex;align-items:center;justify-content:center;gap:clamp(4px,.7vw,12px);
+  flex:1;padding:8px 10px;min-height:60px;max-width:175px;text-align:left;
+}
+.sc-choices b {font:bold clamp(15px,1.33vw,21px) var(--seal);letter-spacing:.07em}
+.sc-choices small {display:block;color:#ceb888;font:600 12px Georgia}
+.sc-choices svg {width:clamp(20px,2.4vw,36px);aspect-ratio:1;color:#d9b672;display:block}
+.sc-actions {flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+.sc-actions button {font-size:14px;padding:11px 13px}
+.sc-complete {grid-column:1/-1;text-align:center;letter-spacing:.1em;color:#c3b79f}
+.sc-report {position:absolute;inset:0;display:grid;place-items:center;background:#11180f61;overflow:auto;padding:10px}
+.sc-report>div {
+  width:min(440px,94vw);padding:23px 36px;text-align:center;color:var(--ivory);
+  background:radial-gradient(ellipse at 50% 0,#38453afa,#162725fa 70%);
+  border:1px solid #d5b67f;outline:1px solid var(--edge);outline-offset:-6px;box-shadow:0 10px 46px #0f1414ab;
+}
+.sc-report h3 {font:900 clamp(32px,6vh,65px) var(--seal);color:#f7d697;letter-spacing:.24em;padding-left:.24em}
+.sc-report p {font-size:14px;color:#cbb894}
+.sc-report table {width:100%;margin:14px 0;border-collapse:collapse;border:0;color:var(--ivory);font-size:15px;background:none}
+.sc-report td,.sc-report th {text-align:center;padding:6px 0;border:0;border-bottom:1px solid var(--edge);color:inherit;background:none}
+.sc-report thead {font-size:13px;color:#cbba93;background:none}
+.sc-report button {margin-top:10px;min-width:180px}
+.sc-lines {
+  position:absolute;left:3%;top:14px;display:grid;gap:4px;
+  padding:8px;color:#f2e1bb;background:#142422db;border:1px solid #ac935c8f;
+}
+.sc-field[data-mode=defend] .sc-lines {left:auto;right:3%}
+.sc-lines:empty {display:none}
+.sc-lines small {text-align:center;color:#e1c083;font-weight:700;margin-bottom:2px}
+.sc-lines span,.sc-lines button {display:block;text-align:left;padding:5px 11px;font-size:13px;color:#f1e4c6}
+.sc-lines span {border-top:1px solid #d3bd7130}
+.sc-lines b,.sc-lines em {display:inline-block;min-width:20px;color:#70ddcc;font:bold 16px Georgia}
+.sc-lines em {color:#ff947c;text-align:right}
+.sc-lines i {font-style:normal;margin-left:1em;white-space:nowrap}
+.sc-lines button:disabled {opacity:.85;background:#152221b0}
+.sc-army .sc-plan {
+  position:fixed;inset:0;width:min(620px,96vw);max-width:none;max-height:95dvh;overflow:auto;
+  margin:auto;padding:24px 30px;background:radial-gradient(ellipse at 50% 0,#354438,#162725 75%);
+  border:1px solid #d5b67f;outline:1px solid var(--edge);outline-offset:-6px;color:var(--ivory);
+  box-shadow:0 18px 80px #080d0dc7;font:14px/1.55 "Microsoft JhengHei",sans-serif;
+}
+.sc-plan::backdrop {background:#05121294}
+.sc-plan header,.sc-plan footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sc-plan footer {margin-top:14px}
+.sc-plan button {padding:6px 12px;font-size:13px}
+.sc-plan button+button {margin-left:4px}
+.sc-plan h3 {font:900 23px var(--seal);color:#f2d99d;letter-spacing:.14em}
+.sc-plan p {font-size:13px;color:#d7c59f;margin:10px 0}
+.sc-plan table {border-collapse:collapse;table-layout:fixed;width:100%;color:inherit;background:#11201e6b;border:0}
+.sc-plan th,.sc-plan td {padding:5px 0;text-align:center;border:0;border-bottom:1px solid #dfc7703f;background:none;color:inherit}
+.sc-plan thead {color:#ebce8e;background:#0e161771}
+.sc-plan tr:nth-last-child(2){color:#72d6c9}
+.sc-plan tbody tr:last-child{color:#ff9d85}
+.sc-plan input {
+  appearance:auto;color:#f5e7cc;text-align:center;height:auto;min-width:0;width:min(63px,90%);padding:4px 1px;
+  border:1px solid #b5916990;background:#0e1918;font:600 15px Georgia;
+}
+.sc-plan input:focus {outline:1px solid var(--bronze)}
+@media(max-width:760px),(max-height:590px){
+  .sc-army .sc-plan {padding:15px}
+  .sc-plan h3 {font-size:18px}
+  .sc-plan td,.sc-plan th {padding:2px}
+  .sc-plan button {padding:5px;font-size:12px}
+  .sc-plan p {font-size:12px;margin:5px 0}
+  .sc-lines {top:4px;left:5px;padding:4px;gap:2px}
+  .sc-lines span,.sc-lines button {padding:3px 4px;font-size:11px}
+  .sc-lines b,.sc-lines em {min-width:12px;font-size:12px}
+  .sc-wall {top:5px;padding:3px 12px 5px;font-size:11px}
+  .sc-wall div {width:86px}
+}
+@media(max-width:1160px){
+  .sc-army .sc-top {padding:10px 2% 8px}
+  .sc-army .sc-bottom {padding:10px 2%;grid-template-columns:minmax(118px,.75fr) 2.35fr minmax(183px,1fr)}
+  .sc-actions button {font-size:13px;padding:7px 11px}
+  .sc-army button.sc-bright {font-size:16px;padding:9px 12px}
+  .sc-choices {gap:5px}
+}
+@media(max-width:840px),(max-height:540px){
+  .sc-army .sc-top {padding:4px 1%;grid-template-columns:1fr minmax(120px,22%) 1fr}
+  .sc-army .sc-bottom {padding:5px 1%;grid-template-columns:100px 1fr 175px}
+  .sc-flag,.sc-morale small,.sc-lead span {display:none!important}
+  .sc-choices svg {width:18px}
+  .sc-choices button {padding:4px;min-height:42px}
+  .sc-men,.sc-order small {font-size:11px}
+  .sc-center h2,.sc-lead strong {font-size:15px}
+  .sc-actions button,.sc-army button.sc-bright{font-size:12px;padding:5px 8px}
+  .sc-report>div{padding:12px}
+  .sc-report table {margin:7px 0}
+}
+@media(max-width:650px){
+  .sc-army .sc-bottom {grid-template-columns:1fr 2fr;padding:8px}
+  .sc-choices {grid-column:1/-1;grid-row:1}
+  .sc-army .sc-top {grid-template-columns:1fr 1fr;align-items:start}
+  .sc-center {grid-row:1;grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:9px}
+  .sc-field {background:linear-gradient(#435354,#1b2424)}
+  .sc-men {font-size:10px;white-space:normal;line-height:1.5}
+  .sc-men span {display:inline-block;white-space:nowrap}
+  .sc-actions {gap:4px}
+  .sc-choices small {font-size:11px}
+}
+/* 直握時讓城門與三段軍令分行，保留全寬給軍情，圖面不變形。 */
+@container (max-aspect-ratio: 1/1){
+  .sc-field canvas {box-shadow:0 1px #d0b37391,0 -1px #d0b37391,0 0 36px #0b121350}
+  .sc-field .sc-wall {top:6px;width:58%}
+  .sc-wall div {width:100%}
+  .sc-field .sc-lines,.sc-field[data-mode=defend] .sc-lines {
+    left:2%;right:2%;top:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+    padding:5px;background:#142422c7;
+  }
+  .sc-field .sc-wall:not(:empty)+.sc-lines {top:46px}
+  .sc-lines small {grid-column:1/-1}
+  .sc-lines span,.sc-lines button {padding:5px 2px;white-space:normal;text-align:center;line-height:1.45}
+  .sc-lines i {display:block;margin:2px 0 0;color:#e1c083}
+  .sc-signal {bottom:clamp(10px,10cqh,96px)}
+}
+@container (max-height:265px) {
+  .sc-signal {bottom:2px;font-size:14px}
+  .sc-field .sc-lines {left:4px}
+  .sc-field[data-mode=defend] .sc-lines {left:auto;right:4px}
+}
+@media(max-height:460px){
+  .sc-men,.sc-flag,.sc-center span,.sc-order small {display:none!important}
+  .sc-army .sc-top {padding:4px 2%}
+  .sc-report>div {padding:7px 18px}
+  .sc-report small {display:none}
+  .sc-report td,.sc-report th {padding:2px 0;font-size:12px}
+  .sc-report button.sc-bright {padding:5px 12px}
+  .sc-report h3 {font-size:23px}
+}

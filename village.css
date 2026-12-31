@@ -1,0 +1,61 @@
+/* 村務頁共用尺寸 */
+.vl {font-variant-numeric:tabular-nums;line-height:1.65;min-width:0;}
+.vl-grid,.vl-pair {display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(322px,100%),1fr))}
+.vl-pair {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.vl-line,.vl-head,.vl-step {display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.vl-line,.vl-head {justify-content:space-between;padding:9px 0}
+.vl-line>div:first-child {flex:auto}
+.vl-step {flex:none;gap:5px}
+.vl-step .vl-n {min-width:2.2em;text-align:center}
+.vl-step button {min-width:34px;min-height:32px;padding:4px 9px}
+.vl :is(button,select) {font-size:13px;max-width:100%}
+.vl select {border:1px solid #b8a582;padding:5px 6px}
+.vl select:disabled {color:#67593e;opacity:1;appearance:none;background:none;border:none;padding:2px 0}
+.vl-grid>* {min-width:0}
+.vl-block {display:block}
+.vl-shelf {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.vl h3,.vl h4,.vl p {margin:0}
+.vl small {display:block;font-size:13px;line-height:1.65}
+.vl summary {cursor:pointer;padding:7px 0}
+.vl .vl-head {padding-top:0}
+.vl-meter {height:5px;overflow:hidden;margin:6px 0;border-radius:1px;background:#c9b58b5e}
+.vl-meter i {display:block;height:100%;transition:width .14s ease;background:#487968}
+.vl-tip {margin:0 0 12px;padding:9px 14px;background:#b9772621;border-left:3px solid #ad5b2b;color:#853d1b}
+.vl .vl-meta {display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;line-height:1.9;margin-bottom:12px}
+.vl .vl-meta strong {font-size:1.22em}
+.vl .vl-ledger {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px 16px;margin:9px 0}
+.vl-ledger>div {display:flex;gap:8px;justify-content:space-between}
+.vl .vl-next {margin-top:13px}
+.vl .vl-tag {display:inline-block;padding:1px 7px;font-size:12px;letter-spacing:.08em;border:1px solid #a47442a0;color:#815324;background:#f8e7c3a8}
+.vl-box {border:1px solid #ab8a548c;background:linear-gradient(110deg,#fff9e781,#fffbef5c);padding:13px 15px;box-shadow:0 2px 8px #72450f0a,inset 0 0 0 2px #fffcf34d}
+.vl-box+.vl-box {margin-top:14px}
+.vl-box .vl-head {border-bottom:2px solid #ad89587a;min-height:40px}
+.vl .vl-head h3 {font-family:var(--serif);font-size:19px;color:#254a42;letter-spacing:.05em;font-weight:700}
+.vl-line+.vl-line,.vl-box details {border-top:1px solid #b796614f}
+.vl-box small {color:#736345}
+.vl-box>small {margin-top:6px}
+.vl .vl-ledger {font-size:14px;color:#6c593b}
+.vl-ledger b,.vl .vl-meta strong {color:#214c42}
+.vl-art {background:linear-gradient(90deg,#132d2aec 0%,#18292280 46%,#18271d12 100%),url(art/village.webp) 50% 54%/cover,#254739;color:#fff7db;margin:0 0 14px;padding:16px 21px;box-shadow:inset 0 0 0 1px #ead494ad;outline:1px solid #c9aa715b;outline-offset:-5px}
+.vl .vl-art h3 {color:#fff3ce;font-family:var(--serif);letter-spacing:.18em;font-size:24px;font-weight:600}
+.vl-art span {font-size:13px;letter-spacing:.1em}
+.vl-cat {color:#95642e;font:600 15px var(--serif);margin:13px 0 5px;letter-spacing:.09em}
+.vl-item {display:grid;grid-template-columns:1.4fr .55fr 1fr;gap:7px;border-bottom:1px dotted #ac8c574d;align-items:center;padding:3px 0;font-size:14px}
+.vl-item :is(b,small){text-align:right}
+.vl :is(.vl-item,.vl-line) b {font-size:14px}
+.vl-box select:not(:disabled) {max-width:100%}
+@media(max-width:880px){.vl-pair{grid-template-columns:1fr}}
+@media(max-width:530px){.vl .vl-meta{gap:4px 12px}.vl-grid,.vl-pair{gap:10px}.vl-line{padding:7px 0}}
+.vl .vl-rotation {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 9px;color:#705434;font-size:13px;border-bottom:1px solid #b796614f}
+.vl .vl-rotation select {min-width:115px;padding:3px 6px}
+.vl .vl-step input[type=number] {width:82px;min-width:0;border:1px solid #ad9266;background:#fff8e6;color:#30291c;padding:5px}
+.vl .vl-branch>summary {font-weight:600;color:#183e37;padding:12px 0}
+.vl .vl-branch>summary small {font-weight:400;display:inline;color:#805f34}
+.vl .vl-tree>summary {font-size:13px;color:#805d32}
+.vl .vl-tree>div {padding:5px 10px;margin-left:9px;border-left:2px solid #a484515e;color:#806441}
+.vl .vl-tree>div.done {color:#215744;border-color:#386455}
+.vl .vl-tree>div.next,.vl-research {background:#ae874125;border-left:3px solid #986625;color:#47371e}
+.vl .vl-research {padding:9px;margin:8px 0}
+.vl .vl-research button {padding:4px 8px;margin:4px 4px 0 0}
+.vl .vl-box select {min-width:0}
+.vl .vl-step {max-width:100%}
