@@ -158,8 +158,8 @@ function land(i,v,g){
  [...new Set([...keys(A.fixed),v?.econ.extract].filter(Boolean))].map(k=>{
   if(k==='fish')return '';
   const r=A.spec(p,k),s=A.spec({...p,pop:200000},k);
-  return '<tr><td>'+(k==='wild'?'野生':goods(k))+'</td><td>'+(v?Math.floor(A.available(g,p,k))+' / ':'')+fmt(r.cap)+'</td><td>'+r.regen.toFixed(1)+'</td><td>'+r.factor.toFixed(2)+'</td><td>'+fmt(s.cap)+' / '+s.regen.toFixed(1)+'</td></tr>'
- }).join('')+'</tbody></table></div><small>可採量與倉庫存量分開計算。林木靠生長與輪伐補充，礦區靠勘探與掘進開放新工作面。每日先補至上限以內，再按實採量扣除。20 萬人欄為規模推估。</small>'
+  return '<tr><td>'+(k==='wild'?'野生':goods(k))+'</td><td>'+(v?Math.floor(A.available(g,p,k))+' / ':'')+fmt(r.cap)+'</td><td>'+(r.finite?'不可再生':r.regen.toFixed(1))+'</td><td>'+r.factor.toFixed(2)+'</td><td>'+fmt(s.cap)+' / '+(s.finite?'0':s.regen.toFixed(1))+'</td></tr>'
+ }).join('')+'</tbody></table></div><small>可採量與倉庫存量分開計算。林木和野生資源每日回復。石材及礦藏採完即止，停採、遷回、人口或科技提升都不補礦。20 萬人欄只示容量與日增，容量不等於存量。</small>'
 }
 function comparePreset(el){
  const form=el.closest('.sc-form'),p=current.admin.presets[+el.dataset.preset];

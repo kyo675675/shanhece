@@ -299,7 +299,7 @@ function work(g,t){
  const workers=max(0,hands);let room=max(0,space(p));
  for(const [i,k] of minerals.entries()){
   const q=Estate.spec(p,k);
-  p.pools[k]=min(q.cap,p.pools[k]+q.regen);
+  if(!q.finite)p.pools[k]=min(q.cap,p.pools[k]+q.regen);
   const target=max(120,local*(i<2?15:3)),n=min(hands,ceil(workers*(i<2?.18:i===2?.24:.1)));
   const ratio=i<2?1:p.tech.E>=9?3:p.tech.E>=6?2.5:p.tech.E>=3?1.5:1;
   const cost=(ratio-1)*1.5;
@@ -352,7 +352,8 @@ function runShops(g,t,slots){
    const key=['fish','fresh_meat','fur'].includes(k)?'wild':k;
    if(key!=='wild'){
     const q=Estate.spec(p,k);
-    p.pools[k]=min(q.cap,(p.pools[k]??q.cap*.45)+q.regen*(g.day-(p.poolDay?.[k]??g.day-1)));
+    if(q.finite)p.pools[k]??=q.cap*.45;
+    else p.pools[k]=min(q.cap,(p.pools[k]??q.cap*.45)+q.regen*(g.day-(p.poolDay?.[k]??g.day-1)));
     (p.poolDay??={})[k]=g.day
    }
    possible=min(possible,floor(p.pools[key]))

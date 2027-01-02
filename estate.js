@@ -21,9 +21,9 @@ function spec(v,k){
  const l=fixed[k]?1:Industry.labor(v,k),[b,d,h]=fixed[k]||[36/l,1800/l,mineral?120:60];
  const base=b+(d*f-b)*min(1,v.pop/200000);
  const size=100+20*((wood?+has(v,'E2'):mineral||stone?+has(v,'E6'):0)+((wood||stone||mineral)&&has(v,'E10')?1:0));
- const rate=(wild&&has(v,'D8')||wood&&has(v,'E5')||['stone','iron_ore','coal','saltpeter'].includes(k)&&has(v,'E7')?15:0)+
- (['iron_ore','copper_ore','zinc_ore'].includes(k)&&has(v,'E9')||['coal','saltpeter'].includes(k)&&has(v,'E10')?15:0);
- return {cap:ceil(base*h*f*size/100-1e-8),regen:base*(1+rate/100),factor:1+.3*(f-1)}
+ const finite=stone||mineral||['graphite','mercury','petroleum'].includes(k);
+ const rate=(wild&&has(v,'D8')||wood&&has(v,'E5'))?15:0;
+ return {cap:ceil(base*h*f*size/100-1e-8),finite,regen:finite?0:base*(1+rate/100),factor:1+.3*(f-1)}
 }
 function connect(g,v,old=false){
  const map=g.deposits??={},land=map[v.site]??={last:g.day-1,stock:{}};
@@ -31,13 +31,13 @@ function connect(g,v,old=false){
  for(const k of new Set([...keys(fixed),'clay',...Industry.materials.filter(x=>x!=='fish')])){
   const r=spec({...v,pop:19,tech:{}},k);
   land.stock[k]??=old&&k==='wood'?v.forest:r.cap;
-  if(dt)land.stock[k]=max(land.stock[k],min(r.cap,land.stock[k]+r.regen*dt))
+  if(dt&&!r.finite)land.stock[k]=max(land.stock[k],min(r.cap,land.stock[k]+r.regen*dt))
  }
  land.last=g.day-1;v.forest=floor(land.stock.wood)
 }
 function recover(g,v){
  const l=g.deposits[v.site];if(l.last>=g.day)return;
- for(const k of keys(l.stock)){const r=spec(v,k);l.stock[k]=max(l.stock[k],min(r.cap,l.stock[k]+r.regen*(g.day-l.last)))}
+ for(const k of keys(l.stock)){const r=spec(v,k);if(r.finite)continue;l.stock[k]=max(l.stock[k],min(r.cap,l.stock[k]+r.regen*(g.day-l.last)))}
  l.last=g.day
 }
 function available(g,v,k){return min(spec(v,k).cap,g.deposits[v.site].stock[k])}

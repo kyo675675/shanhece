@@ -760,7 +760,7 @@ function cover(){
  <div class="emblem"><i></i>九 州 風 雲<i></i></div>
  <h1>山河策<span class="chop">參</span></h1><div class="subtitle">拓 土 開 疆　　商 通 四 海</div>
  <nav>${s?btn('繼續征程', 'UI.resume(0)','major'):''}${go('開創新局','setup',s?'':'major')}${go('沙場演武','drill')}${go('讀取進度','save')}${go('區網會盟','network')}</nav><div class="cover-guide">${go('遊玩指南','guide')}</div>
- </div><div class="corner">山 河 策　／　濤 生 卷　·　V3.0.1</div></main>`
+ </div><div class="corner">山 河 策　／　濤 生 卷　·　V3.0.2</div></main>`
 }
 function slotTitle(d){
  if(!d)return '舊紀錄無法讀取';
