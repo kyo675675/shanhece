@@ -160,7 +160,7 @@ function transfer(v,a,n=a.n){
  if(k==='gold'){
   check(x.gold>=n,'可用銅錢不足');x.gold-=n;y.gold+=n
  }else{
-  check(valid(k)&&count(x,k,q)>=n,'調出庫存不足');check(free(v,to)>=n,'目的地空位不足');move(x,y,k,n,q)
+  check(valid(k)&&count(x,k,q)>=n,'調出庫存不足');check(free(v,to)>=n,'目的地空位不足');move(x,y,k,n,q,'調撥')
  }
 }
 function auto(g,v){
@@ -316,6 +316,34 @@ function matchVisitor(g,v,c){
   }
  }
 }
+// 按列單順序核對雙方餘額。此處只讀貨物，實際交割仍由 visitDeal 處理。
+function visitPreview(g,v,a){
+ const c=v.econ.visitors.find(x=>x.id===a.id),h=hold(v,a.place);
+ if(!c||!h||closed(v)||Trade.forbidden(v,c.origin,g,v.home))return {error:'行商已離開或暫停交易',rows:[]};
+ let cash=h.gold,funds=c.cash,room=free(v,a.place),capacity=c.cap-visitWeight(c)-c.packed;
+ const want={...c.want},used=new Set(),rows=[];
+ function quote(k,q,buy){
+  const unit=merchantQuote(c,k,q,buy),stock=count(buy?c:h,k,q);
+  const limits=buy?[[stock,'行商餘貨'],[room,'我方倉位'],[floor(cash/unit),'我方現銀']]:
+   [[stock,'我方存貨'],[want[k]||0,'行商配額'],[floor(funds/unit),'行商現銀'],[floor(capacity/Trade.weight(k)),'行商載重']];
+  const [limit,reason]=limits.sort((a,b)=>a[0]-b[0])[0];
+  return {unit,stock,limit:unit?max(0,limit):0,reason:unit?reason:'行商未報價',listed:used.has(k+':'+q),quota:want[k]||0}
+ }
+ let error=a.lines.length>32?'每張貨單最多 32 項':'';
+ for(const [i,l] of a.lines.entries()){
+  const {k,q,n,buy}=l,b=quote(k,q,buy);
+  const issue=b.listed?'同品質已列單':l.unit!==b.unit?'單價已變為 '+b.unit+' 文':!integer(n,1)?'件數無效':n>b.limit?b.reason+'不足，差 '+(n-b.limit)+' 件':'';
+  const title=(i+1)+'. '+(buy?'買':'售')+names[q]+label(k);
+  rows.push(title+' · 列 '+n+' / 可 '+b.limit+' 件'+(issue?' · ! '+issue:'')+(error?'（前項未通過）':''));
+  used.add(k+':'+q);
+  if(issue&&!error)error=title+' · '+issue;
+  if(error)continue;
+  const delta=buy?n:-n;
+  cash-=delta*b.unit;funds+=delta*b.unit;room-=delta;capacity+=delta*Trade.weight(k);
+  if(!buy)want[k]-=n
+ }
+ return {error,rows,quote,summary:'我方 '+h.gold+' → '+cash+' 文 · 倉位 '+free(v,a.place)+' → '+room+' · 行商 '+c.cash+' → '+funds+' 文 · 餘載 '+(c.cap-visitWeight(c)-c.packed)+' → '+capacity}
+}
 function visitDeal(g,v,a){
  const c=v.econ.visitors.find(x=>x.id===a.id),h=hold(v,a.place);
  check(c&&h&&!closed(v)&&!Trade.forbidden(v,c.origin,g,v.home),'行商已離開或暫停交易');
@@ -410,13 +438,48 @@ function guests(g,v){
  for(const {t,d} of options)if(dispatchVisitor(g,v,t,d))break;
 }
 
+function exchangeStock(v,a){
+  check(Array.isArray(a.lines)&&a.lines.length<=32&&a.lines.length,'請先選擇貨品或銅錢');
+  // 先從原庫扣齊，再核對雙向交換後的空位。Core.apply 僅提交成功的副本。
+  const banks=[a.from,a.to];
+  check(a.from!==a.to&&banks.every(id=>hold(v,id)),'調撥對象不符');
+  const pending=a.lines.map(({k,q=0,n,reverse=false})=>{
+   check(typeof reverse==='boolean'&&integer(n,1,1e8)&&integer(q,0,6),'調撥方向或數量不符');
+   const from=reverse?a.to:a.from,to=reverse?a.from:a.to,src=hold(v,from);
+   let lots;
+   if(k==='gold'){
+    check(src.gold>=n,places[from]+'可用銅錢不足，缺 '+(n-src.gold)+' 文');src.gold-=n
+   }else{
+    check(valid(k),'調出庫存不足');
+    const available=count(src,k,q);
+    check(available>=n,places[from]+'調出庫存不足，'+label(k)+(q?'（'+I.names[q]+'）':'')+'缺 '+(n-available)+' 件');lots=take(src,k,n,q)
+   }
+   return {from,to,k,n,lots}
+  });
+  for(const id of banks){
+   const need=pending.reduce((s,l)=>s+(l.to===id&&l.k!=='gold'?l.n:0),0);
+   const room=free(v,id);
+   check(room>=need,places[id]+'目的地空位不足，整單尚缺 '+(need-room)+' 格')
+  }
+  for(const {to,k,n,lots} of pending){
+   const dst=hold(v,to);
+   if(k==='gold')dst.gold+=n;
+   else I.add(dst,k,lots)
+  }
+  return pending
+}
+function transferPreview(v,a){
+ const copy=h=>({...h,stock:{...h.stock},lots:structuredClone(h.lots)});
+ const draft={...copy(v),econ:{...v.econ,camp:copy(v.econ.camp),post:copy(v.econ.post)}};
+ exchangeStock(draft,a);
+ return [a.from,a.to].map(id=>places[id]+' 餘位 '+free(v,id)+' → '+free(draft,id)+' · '+hold(v,id).gold+' → '+hold(draft,id).gold+' 文').join('　')
+}
 function act(g,v,a){
  const e=v.econ;
  switch(a.type){
  case 't.transfer':{
-  check(Array.isArray(a.lines)&&a.lines.length<=32&&a.lines.length,'請先選擇貨品或銅錢');
-  for(const l of a.lines)transfer(v,{...l,from:a.from,to:a.to});
-  notify(g,v,places[a.from]+'調至'+places[a.to]+' · '+a.lines.map(l=>(l.k==='gold'?'銅錢':label(l.k))+' × '+l.n).join('、'),'quiet');
+  const pending=exchangeStock(v,a);
+  notify(g,v,pending.map(l=>places[l.from]+'調至'+places[l.to]+' · '+(l.k==='gold'?'銅錢':label(l.k))+' × '+l.n).join('、'),'quiet');
   return '調撥完成'
  }
  case 't.rule':return rule(v,a);
@@ -466,6 +529,6 @@ function validate(g){
   check(e.orders.every(o=>valid(o.k)&&integer(o.reserve,0,Number.MAX_SAFE_INTEGER)&&integer(o.left)),'預留款不符')
  }
 }
-globalThis.Economy={season,events,places,marketNames,valid,isVillage,anchor,name,state,affects,factor,pressure,init,record,cityLots,cityMove,notify,limit,match,book,wanted,maxOrders,merchantQuote,visitorRoom,act,before,guests,validate};
+globalThis.Economy={visitPreview,transferPreview,season,events,places,marketNames,valid,isVillage,anchor,name,state,affects,factor,pressure,init,record,cityLots,cityMove,notify,limit,match,book,wanted,maxOrders,merchantQuote,visitorRoom,act,before,guests,validate};
 })();
 

@@ -468,7 +468,7 @@ function manualDay(g,v,c,groups,returned,stops) {
     if(!c.auto&&c.endurance===homeDays(g,v,c))report(g,v,'第 '+c.id+' 商隊僅餘返程補給。若不補給，下回合自動返村。','event');
     return;
   }
-  if(Core.rand(g)<(policy(v,'closed_border')?.5:1)*chance(c)){
+  if(!interception(g,v,c)&&Core.rand(g)<(policy(v,'closed_border')?.5:1)*chance(c)){
     const lost=ceil(c.cash*.12);c.cash-=lost;c.robbed+=lost;
     let goods=0;
     for(const [k,q] of Object.entries(c.cargo)){
@@ -488,6 +488,48 @@ function manualDay(g,v,c,groups,returned,stops) {
   report(g,v,'第 '+c.id+' 商隊已抵'+name(g,c.city)+'。請到商行開市、轉往下一城或返村。','event');
 }
 
+// 以當日實際經過的官道路段比對攔截位置，返程亦按其自身方向計算。
+function interception(g,v,c){
+ if(!g.state||!g.wars.length)return false;
+ const leg=c.legs[c.i||0];if(!leg)return false;
+ const a=Economy.anchor(g,leg.from),b=Economy.anchor(g,leg.to);
+ if(!g.towns[a]||!g.towns[b]||a===b)return false;
+ const path=Core.path(a,b),d=Core.dist(g,a,b),begin=d*(leg.days-c.left)/leg.days,end=begin+d/leg.days;
+ let offset=0,first=null;
+ for(let i=1;i<path.length;i++){
+  const p=path[i-1],q=path[i],span=Core.dist(g,p,q);
+  for(const w of g.wars){
+   if(!w.men||w.lock||w.back||!w.ready||!['ambush','intercept'].includes(w.stance)||!Fronts.war(g,w.owner,1)||w.raided===g.day)continue;
+   const u=Fronts.roadEnd(w),t=Fronts.roadStart(w),f=w.progress/w.duration;
+   const at=offset+span*(p===u&&q===t?f:p===t&&q===u?1-f:Infinity);
+   if(at>begin&&at<=end&&(!first||at<first.at))first={w,at}
+  }
+  offset+=span
+ }
+ if(!first)return false;
+ const {w}=first;w.raided=g.day;
+ const guard=Math.max(0,c.guard-(c.injured||0)),ambush=Fronts.concealed(g,w);
+ const resistance=guard*(1+(c.deterrence||0))*(c.cartTech>=5?1.15:1);
+ const pressure=Math.min(w.men,Math.max(1,c.people))*(ambush?1.5:1);
+ const escape=Fronts.guardCaravan(g,w,c,guard,v);
+ let lost=0,goods=0;
+ if(!escape){
+  const share=pressure/(pressure+resistance);
+  lost=ceil(c.cash*share);c.cash-=lost;c.robbed+=lost;w.fund+=lost;
+  const bag=w.spoils??={stock:{}};
+  let free=max(0,Fronts.campSpace(w));
+  for(const [k,n] of Object.entries(c.cargo)){
+   const amount=min(ceil(n*share),floor(free/max(1,weight(k))));if(!amount)continue;
+   if(c.modern){
+    const lots=Industry.take(c,k,amount);
+    lots.forEach((num,j)=>{if(num){Industry.put(bag,k,num,j+1);c.robbed+=round(num*Industry.base(k,j+1))}})
+   }else{c.cargo[k]-=amount;Industry.put(bag,k,amount);c.robbed+=amount*value(k)}
+   free-=amount*weight(k);goods+=amount
+  }
+ }
+ report(g,v,'第 '+c.id+' 商隊在'+name(g,a)+'至'+name(g,b)+'遭敵軍'+(ambush?'伏擊':'截擊')+'，'+guard+' 名護衛'+(escape?'突圍成功。':'未能攔住敵軍，遭奪 '+lost+' 文、'+goods+' 件。'),escape?'event':'bad');
+ return true
+}
 function tick(g) {
   if(g.marketSeason!==floor((g.day-1)/30)) refresh(g);
   Economy.before(g);
@@ -500,7 +542,7 @@ function tick(g) {
       c.food-=c.people;
       c.feed-=c.p.ox+2*c.p.horse;
       Core.check(c.food>=0&&c.feed>=0,'商隊補給帳異常');
-      if(Core.rand(g)<(policy(v,'closed_border')?.5:1)*chance(c)) {
+      if(!interception(g,v,c)&&Core.rand(g)<(policy(v,'closed_border')?.5:1)*chance(c)) {
         const lost=ceil(c.cash*.12), cargo=ceil((c.cargo[c.p.key]||0)*.12);
         c.cash-=lost;
         if(cargo) c.cargo[c.p.key]-=cargo;

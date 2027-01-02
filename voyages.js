@@ -32,7 +32,7 @@ function preview(g,v,draft,passenger=-1){
  check(Trade.leaderOK(v,hero),'將領已離村或任職中');
  check(v.trade.teams.length<2+v.buildings.post+(v.tech.K>=3)+(v.tech.K>=9),'商隊數量已滿');
  const staff=porters+guard,people=staff+Number(hero>=0)+Number(passenger>=0),hire=max(0,staff-Village.idle(v));
- check(hire<=v.gate&&v.pop+hire<=Village.housing(v),'人手不足，請先安置流民或調出人手');
+ check(hire<=Village.avail(v),'還缺 '+Math.max(0,hire-Village.avail(v))+' 人，請核對安置額度、空床、民心與安置費或調出人手');
  const b=hold(v,p.place),store={stock:{...b.stock},lots:structuredClone(b.lots||{})};
  const c={manual:true,modern:true,seat:v.id,title:p.title,p:{...p,to:p.route[0].to,trips:p.trips},guard,hero,people,tech:v.tech.trade,deterrence:Core.skill(v.heroes[hero],'威壓'),
   cash:p.cash,cargo:{},lots:{},cap:Trade.porterLoad(v,hero,porters,ox,horse),food:0,feed:0,meals:{},forage:{},roadFund:0,endurance:0,locked:{},orders:[],robbed:0,bought:0,sold:0,city:null,homeward:false,outbound:true,i:0,
@@ -176,7 +176,7 @@ function addOrder(g,v,c,a){
  }else check(!c.locked[k]&&count(c,k,q)>=n,'存量不足或已保貨');
  c.orders.push({k,q,n,buy,limit});return '已列入本站貨單'
 }
-function help(g,v,to,k,n,q=0,grain=false,custom={}){
+function helpPlan(g,v,to,k,n,q=0,grain=false,custom={}){
  check(integer(n,1,99999)&&integer(q,0,6)&&(k==='gold'||valid(k)),'物資數量無效');
  const load=[];
  if(grain){
@@ -192,6 +192,10 @@ function help(g,v,to,k,n,q=0,grain=false,custom={}){
  check(hero>=0,'請空出一名領隊');
  const plan={auto:true,title:grain?'城糧補給':'盟村援助',place:'home',hero,guard:custom.guard??1,porters:custom.porters??1,ox:custom.ox??max(1,ceil(weight/250)),horse:custom.horse??0,cart:custom.cart??1,cash:k==='gold'?n:0,days:1,keep:0,stopLoss:0,trips:1,load,route:[{to,list:[],invest:0}]};
  check(plan.guard>0,'援助需護衛');
+ return plan
+}
+function help(g,v,to,k,n,q=0,grain=false,custom={}){
+ const plan=helpPlan(g,v,to,k,n,q,grain,custom);
  start(g,v,plan);const c=v.trade.teams.at(-1);c.aid={grain,k,n};return '商隊已出發，抵達後按實到量交付，原隊返村'
 }
 function transfer(g,v,to,i){
@@ -224,7 +228,8 @@ function deliver(g,v,c){
   Core.log(g,h,v.name+'商隊送抵 '+n+(c.aid.k==='gold'?' 文':' 件'),'event')
  }else if(t?.owner===1){
   for(const [k,x] of entries(c.cargo)){n+=x*(k==='fresh_meat'?2:1);take(c,k,x)}
-  t.grain+=n;Core.earn(g,v,'grain',n)
+  t.grain+=n;const points=Core.earn(g,v,'grain',n);
+  Council.record(g,v,'軍糧',c.id,t.name+' 實交 '+n+' 份，軍功 +'+points)
  }
  E.notify(g,v,c.title+'實交 '+n+'，未交貨物隨隊返村。','event');
  delete c.aid;Trade.travel(g,v,c,v.home,true)
@@ -272,6 +277,10 @@ function clear(g,stops){
   const m=g.markets[c.city];
   if(m&&!Trade.forbidden(v,c.city,g)&&s.invest&&m.capital+s.invest<=12&&c.cash>=s.invest*500+c.p.keep)invest(g,v,c,s.invest)
  }
+ const receipts=new Map();
+ for(const [,c] of stops)for(const o of c.orders)receipts.set(o,{k:o.k,q:o.q,buy:o.buy,wanted:o.n,filled:0,cash:0,why:[]});
+ function issue(o,text){const row=receipts.get(o);if(!row.why.includes(text))row.why.push(text)}
+ function fill(o,n,amount){const r=receipts.get(o);r.filled+=n;r.cash+=amount}
  // 同日同站鎖定各品質牌價。首列交割後才調價會讓同張貨單的第二列被自己擠出限價。
  const quoted={...g,markets:{}};
  for(const [,c] of stops){
@@ -282,30 +291,36 @@ function clear(g,stops){
   const groups=new Map();
   for(const [v,c] of stops){
    const city=c.city,host=E.isVillage(g,city),m=g.markets[city];
-   if(Trade.forbidden(v,city,g))continue;
+   if(Trade.forbidden(v,city,g)){for(const o of c.orders)issue(o,'商路受限');continue}
    const keep=c.auto?c.p.keep:0;
    let budget=max(0,c.cash-keep),space=c.cap-Trade.freight(c);
    // 按自己的貨單次序預分配現銀與載量。不同村的同品同階仍一起競買。
    for(const o of c.orders){
-    if(o.buy!==buy||!buy&&c.locked[o.k])continue;
+    if(o.buy!==buy)continue;
+    if(!buy&&c.locked[o.k]){issue(o,'保留貨物');continue}
     const {k}=o;
     let left=c.auto?o.left:o.n;
     for(let q=o.q||1;q<=(o.q||6)&&left;q++){
      const limit=c.auto?E.limit(k,q,buy,o.pct):o.limit;
      const amount=buy?floor(space/Trade.weight(k)):count(c,k,q);
+     if(amount<left)issue(o,buy?'剩餘載重不足':'該品質貨物不足');
      if(amount<=0)continue;
      if(host){
       const cash=c.cash;if(buy)c.cash=budget;
       const n=E.match(g,host,c,k,q,buy,min(left,amount),limit);
       if(buy)c.cash+=cash-budget;
+      if(n<min(left,amount))issue(o,'盟村掛單未足額撮合');
+      fill(o,n,Math.abs(cash-c.cash));
       if(n){booked(g,v,c,k,q,buy,n,Math.abs(cash-c.cash));if(c.auto)o.left-=n;left-=n}
       budget=max(0,c.cash-keep);space=c.cap-Trade.freight(c);
       continue
      }
      const unit=bargain(quoted,v,c,k,q,buy,o.n);
-     if(buy?unit>limit:unit<limit)continue;
+     if(buy?unit>limit:unit<limit){issue(o,'交割價 '+unit+' 文不符限價 '+limit+' 文');continue}
      const room=buy?purchaseRoom(g,v,c,k,q):min(demand(g,m,k,v,c,q),floor(m.money/unit));
      const want=min(left,amount,room,buy?floor(budget/unit):Infinity);
+     if(room<min(left,amount))issue(o,buy?'供貨或配額不足':'收購量或城款不足');
+     if(buy&&floor(budget/unit)<min(left,amount,room))issue(o,'可用現銀不足');
      if(!want)continue;
      left-=want;
      if(buy){budget-=want*unit;space-=want*Trade.weight(k)}
@@ -322,7 +337,7 @@ function clear(g,stops){
    const share=Trade.allocate(list,room,m.turn[slot]||0);
    if(share.some(Boolean))m.turn[slot]=((m.turn[slot]||0)+1)%g.players.length;
    list.forEach(({v,c,o,unit},j)=>{
-    const n=share[j];if(!n)return;
+    const n=share[j];if(n<list[j].want)issue(o,'同站分配後餘額不足');if(!n)return;
     const amount=n*unit;
     if(buy&&q===2){
      const add=max(0,n-E.cityLots(m,k)[1]);
@@ -333,11 +348,17 @@ function clear(g,stops){
     const l=v.trade.links[city];if(!l.gross)v.fame=min(10000,v.fame+3);l.gross+=amount;
     if(!buy)Fronts.sale(g,v,city,k,n);
     booked(g,v,c,k,q,buy,n,amount);
+    fill(o,n,amount);
     if(c.auto)o.left-=n
    })
   }
  }
  for(const [v,c] of stops){
+  if(c.orders.length){
+   const rows=c.orders.map(o=>receipts.get(o));
+   for(const r of rows)if(r.filled===r.wanted)r.why=[];else if(!r.why.length)r.why.push('交割時可用額度不足');
+   (c.settlements??=[]).push({day:g.day,city:c.city,cash:c.cash,rows})
+  }
   if(g.markets[c.city])E.record(g,v,c.city);
   if(!c.auto&&c.orders.length){g.halt=true;E.notify(g,v,c.title+'本站交割完成，未符合限價或配額的餘單取消。')}
   if(c.auto&&c.orders.some(o=>o.left))E.notify(g,v,c.title+' · '+E.name(g,c.city)+'未全數成交，餘單略過。','quiet');
@@ -366,7 +387,7 @@ function finish(g,v,c){
   }
  }
  t.teams.splice(t.teams.indexOf(c),1);
- e.results.unshift({day:g.day,title:c.title,days:g.day-c.born+1,buy:c.buyCost,sales:c.sales,fee:c.travelExpense||0,loss:c.robbed,capital:c.invested,net,margin,plan:{...c.p,auto:true,trips:1,route:c.p.auto||!c.history.length?c.p.route:c.history}});
+ e.results.unshift({day:g.day,settlements:c.settlements||[],team:c.id,contract:c.contractId||0,request:c.requestId||0,trip:t.trips,fleet:c.fleet||0,title:c.title,days:g.day-c.born+1,buy:c.buyCost,sales:c.sales,fee:c.travelExpense||0,loss:c.robbed,capital:c.invested,net,margin,plan:{...c.p,auto:true,trips:1,route:c.p.auto||!c.history.length?c.p.route:c.history}});
  if(e.results.length>16)e.results.pop();
  if(f){
   f.trips++;f.net+=margin;f.losses=margin<0?f.losses+1:0;f.status='待命';
@@ -386,5 +407,5 @@ function unload(v){
   const z=min(I.free(v,place),n);if(z)move(b,hold(v,place),k,z)
  }
 }
-globalThis.Voyages={start,transfer,help,road,preview,act,arrived,finish,clear,addOrder,quote,unload};
+globalThis.Voyages={helpPlan,start,transfer,help,road,preview,act,arrived,finish,clear,addOrder,quote,unload};
 })();

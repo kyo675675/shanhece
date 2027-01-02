@@ -46,16 +46,34 @@ function tracks(g,v,places) {
     if(!Core.mission(m.target)&&!Core.bandit(m.target)){
       const path=[home,...Core.path(p.home,m.start),...Core.path(m.start,m.target).slice(1)];
       if(m.route){
-       out.push({ids:path,id:m.target,name:prefix+(m.back?'班師':'出征'),kind:'軍',detail:m.count+' 兵 · '+m.left+' 日',x:m.x,y:m.y,trail:m.route});continue
+       out.push({ids:path,id:m.target,name:prefix+(m.back?'班師':m.stop?.arrived?m.stop.spent>=2?'行營':'停駐':'出征'),kind:'軍',detail:m.count+' 兵 · '+(m.stop?.arrived?'餘 '+(m.stop.hours-m.stop.spent)+' 時辰後'+(m.stop.turn?'返村':'續行'):m.left+' 日'),x:m.x,y:m.y,trail:m.route});continue
       }
       if(m.back) path.reverse();
       push(path[0],path[path.length-1],1-m.left/m.days,prefix+(m.back?'班師':'出征'),'軍',m.count+' 兵 · '+m.left+' 日',path);
     } else if(m) push(home,home,0,prefix+Core.targetName(g,m.target),'軍',m.count+' 兵 · '+m.left+' 日',[home]);
     }
   }
-  for(const w of g.wars) {
-    if(g.towns[w.to].owner===1||g.towns[w.from].owner===1||Core.sight(g,v,w.from).rank>=3)
-      push(w.from,w.to,w.duration?w.progress/w.duration:1-(w.arrival-g.day)/Core.dist(g,w.from,w.to),Data.realms[w.owner]+(w.owner===1?'出征':'來襲'),w.owner===1?'援':'敵','第 '+w.arrival+' 日抵達');
+  for(const c of Object.values(g.state.posts||{})){
+    const own=Object.values(c.stores[v.id]?.stock||{}).reduce((n,q)=>n+q,0);
+    if(own||c.hp&&c.owner===1)out.push({ids:[v.home],id:v.home,name:'野外行營',kind:'營',detail:'寄存 '+own+' 件 · '+(c.owner===1?(c.hp?'木柵 '+c.hp:'無木柵'):'已失守'),x:c.x,y:c.y})
+  }
+   const visible=new Set();
+   for(const w of g.wars) {
+    const from=Fronts.roadEnd(w),to=Fronts.roadStart(w);
+    if(w.owner!==1&&Fronts.concealed(g,w))continue;
+    if(g.towns[to].owner===1||g.towns[from].owner===1||Core.sight(g,v,from).rank>=3||w.owner===1){
+      visible.add(String(w.id));
+      const status=w.lock?'接戰':w.blockedBy?'退路受阻':w.exit?.hold||w.pausedReturn?'留守':w.back?'撤返':w.reinforce?'增援':'出征';
+      const detail=w.owner===1?status+' · '+w.men+' 兵 · '+(w.carts||0)+' 車'+(w.exit?.trail?' · 山徑':'')+(w.duration?' · 餘 '+ceil(Fronts.remaining(w))+' 時辰':''):status;
+      if(w.track)out.push({ids:[from,to],id:to,name:Data.realms[w.owner]+status,kind:w.owner===1?'援':'敵',detail,x:w.x,y:w.y,...(w.owner===1?{trail:w.track}:{})});
+      else push(from,to,w.duration?w.progress/w.duration:1-(w.arrival-g.day)/Core.dist(g,from,to),Data.realms[w.owner]+status,w.owner===1?'援':'敵',detail,[from,to])
+    }
+  }
+  for(const [id,r] of Object.entries(g.state.contacts||{})){
+    const age=g.day*12+(g.state.hour||0)-r.clock;
+    if(visible.has(id)||age>36||age<0)continue;
+    push(r.from,r.to,r.fraction,Data.realms[r.owner]+'最後目擊','敵',age+' 時辰前 · '+(age>12?'情報過時':r.sources.length>1?r.sources.length+' 軍互證':'單一軍報')+' · 當時約 '+r.men+' 人',[r.from,r.to])
+    if(Number.isFinite(r.x))Object.assign(out.at(-1),{x:r.x,y:r.y})
   }
   if(v.spy){
     const home=Core.sitePoint(v.site).id;
@@ -82,6 +100,12 @@ function mount(el,g,v,ui) {
   const short=g.mode==='short';
   const points=ids=>ids.map(id=>pt(places[id]).join(',')).join(' ');
   const tradeLabels=t=>t.goods.slice(0,2).map(k=>Data.items[k].name).join(' · ');
+  const tie=t=>{
+    if(t.owner===1)return '本國';
+    if(!t.owner)return '中立';
+    const r=Fronts.rel(g,1,t.owner);
+    return r.war?'交戰':r.truce>=g.day?'停戰至 '+r.truce+' 日':r.alliance>=g.day?'共同防禦':r.pact>=g.day?'互不侵犯':r.trade>=g.day?'通商協定':'正常往來'
+  };
   const options=all.slice().sort((a,b)=>a.owner-b.owner||Core.dist(g,v.home,a.id)-Core.dist(g,v.home,b.id)).map(t=>`<option value="${t.id}" ${t.id===state.id?'selected':''}>${E(t.name)} · ${Data.realms[t.owner]}</option>`).join('');
   el.innerHTML=`<section class="am" aria-label="九州輿圖">
     <div class="am-viewport">
@@ -92,9 +116,9 @@ function mount(el,g,v,ui) {
           <g class="am-mist">${all.map(t=>`<circle cx="${t.x*9}" cy="${t.y*5}" r="${t.seat?47:33}" fill="url(#am-g${t.owner})"/>`).join('')}</g>
           <path d="${Core.edges.map(([a,b])=>'M'+pt(towns[a])+'L'+pt(towns[b])).join('')}" class="am-net"/>
           <polyline class="am-selected"/>
-          ${(g.league?.plans||[]).map(p=>`<polyline fill="none" style="stroke:#ffaf47;stroke-width:2;stroke-dasharray:6 3" points="${points(Core.path(p.from,p.target))}"/>`).join('')}
+          ${(g.league?.plans||[]).map(p=>`<polyline class="am-plan" fill="none" style="stroke:#ffaf47;stroke-width:2;stroke-dasharray:6 3" points="${points(Core.path(p.from,p.target))}"/>`).join('')}
           ${villages.map(q=>`<polyline points="${points([q.id,q.anchor])}" class="am-lane"/>`).join('')}
-          ${teams.map(t=>`<polyline points="${t.trail?t.trail.map(a=>pt(a).join(',')).join(' '):points(t.ids)}" class="am-transit" style="stroke:${t.kind==='敵'?'#ff5945':t.kind==='商'?'#ffe187':'#8dfbd6'}"/>`).join('')}
+          ${teams.map(t=>`<polyline points="${t.trail?t.trail.map(a=>pt(a).join(',')).join(' '):points(t.ids)}" class="am-transit" data-kind="${t.kind}" style="stroke:${t.kind==='敵'?'#ff5945':t.kind==='商'?'#ffe187':'#8dfbd6'}"/>`).join('')}
         </svg>
         <div class="am-pins"></div>
         ${teams.map((t,i)=>`<button class="am-party" data-do="team:${i}" data-kind="${t.kind}" title="${E(t.name+' · '+t.detail)}" style="left:${t.x}%;top:${t.y}%;margin-left:${(i%3)*9}px">${t.kind}</button>`).join('')}
@@ -103,15 +127,17 @@ function mount(el,g,v,ui) {
     <div class="am-top">
       <div class="am-title"><span>九州輿圖</span><small>中原王朝　${captured} / 62 城</small></div>
       <div class="am-flex">${tab('home','本村')+tab('sites','村址')+tab('target',(short?'目標 ':'前線 ')+E(towns[target].name))}</div>
-      <select aria-label="尋找城池" data-field="city"><optgroup label="村莊">${villages.map(q=>`<option value="${q.id}">${E(q.name)} · ${q.ref}</option>`).join('')}</optgroup><optgroup label="城鎮">${options}</optgroup></select>
-      <div class="am-flex am-modes">${tab('mode:realm','勢力')+tab('mode:market','商貨')+tab('mode:intel','軍情')}</div>
+      <input type="search" placeholder="輸入村名、城名或編號" aria-label="篩選地點" data-find-place>
+      <select aria-label="尋找城池"  data-field="city"><optgroup label="村莊">${villages.map(q=>`<option value="${q.id}">${E(q.name)} · ${q.ref}</option>`).join('')}</optgroup><optgroup label="城鎮">${options}</optgroup></select>
+      <div class="am-flex am-modes">${tab('mode:realm','勢力')+tab('mode:market','商貨')+tab('mode:intel','軍情')+tab('mode:resource','資源')+tab('mode:ties','外交')+tab('legend','圖例')}</div>
+      <div class="map-legend" hidden>金色虛線為聯合作戰計畫，實際隊伍依位置顯示。金色為商隊，青色為己方，紅色為敵軍。資源層只顯示已探明產區。</div>
     </div>
     <aside class="am-info"></aside>
     <div class="am-foot">
-      <div class="am-controls">${tab('minus','−')+tab('fit','全圖')+tab('plus','＋')+tab('exit','回村莊')}</div>
-      <div class="am-tip">拖曳移動　滾輪縮放　點選城池查閱</div>
+      <div class="am-controls">${tab('minus','−')+tab('fit','全圖')+tab('plus','＋')+tab('exit',ui.atlasOrigin?'返回原頁':'回村莊')}</div>
+      <div class="am-tip">${ui.plot?'點沿途空地加入集結點 · Esc 取消':'拖曳移動　滾輪縮放　點選城池查閱'}</div>
     </div>
-    ${teams.length?`<div class="am-list">${teams.map((t,i)=>tab('team:'+i,`<b>${t.kind}</b> ${E(t.name)} · ${E(t.detail)}`)).join('')}</div>`:''}
+    ${teams.length?`<div class="am-list"><input type="search" aria-label="搜尋行軍及商隊" placeholder="搜尋隊伍或目的地" oninput="UI.filter(this,'button')">${teams.map((t,i)=>tab('team:'+i,`<b>${t.kind}</b> ${E(t.name)} · ${E(t.detail)}`)).join('')}</div>`:''}
   </section>`;
   const root=el.querySelector('.am'),world=root.querySelector('.am-world'),pane=root.querySelector('.am-info'),viewport=root.querySelector('.am-viewport'),pins=root.querySelector('.am-pins');
   let W,H,A,B,X,Y,drag=null,ignore=false;
@@ -134,7 +160,7 @@ function mount(el,g,v,ui) {
     }
     const id=state.id,t=towns[id],s=Core.sight(g,v,id),friendly=t.owner===1,hostile=t.owner>1;
     const rank=state.rank,days=Core.dist(g,v.home,id);
-    const incoming=g.wars.filter(w=>w.to===id&&(friendly||Core.sight(g,v,w.from).rank>=3));
+    const incoming=g.wars.filter(w=>(w.back?Fronts.roadEnd(w):w.to)===id&&!w.exit?.hold&&!w.pausedReturn&&(w.owner===1||(!Fronts.concealed(g,w))&&(friendly||Core.sight(g,v,Fronts.roadEnd(w)).rank>=3)));
     const cargo=ks=>ks.map(k=>E(Data.items[k].name)).join('、');
     const fame=Object.keys(g.economy?.fame||{}).filter(k=>g.economy.fame[k].owner===id);
     const link=v.trade.links[id];
@@ -145,6 +171,7 @@ function mount(el,g,v,ui) {
       <h3>${E(t.name)}</h3></div>${tab('close','×')}</header>
       <div class="am-inside">
       ${League.mapCard(g,v,id)}<div class="am-path">${homesHere?'鄰近 '+homesHere+' · ':''}${days?'驛路 '+days+' 日':'本村接入驛路的鄰城'}${days?' · 經 '+(Core.path(v.home,id).length-1)+' 段':''}</div>
+      <details><summary>途經驛站與通行狀態</summary><p>${Core.path(v.home,id).map(k=>E(towns[k].name)+(Fronts.sieged(g,k)?'（圍城）':Fronts.closed(g,1,towns[k].owner)?'（禁運）':'')).join(' → ')}</p><small>${tie(t)} · ${Fronts.open(g,id,v.home)?'商路可通行':'商路受阻'} · 行軍日數及糧餉依出征編制核算</small></details>
       ${t.district&&(friendly||s.rank>=4)?'<small>'+Estate.names[t.district.main]+' · '+Estate.names[t.district.sub]+'　'+t.district.parts.map(b=>E(b.name)+(friendly?' '+b.pop+' 人':'')).join('、')+'</small>':''}
       ${hostile?'<small>'+(Fronts.legal(g,t)?'已奉詔，可出征':'未獲交戰授權')+' · '+(Fronts.open(g,id,v.home)?'可通商':'封關')+'</small>':''}
       ${incoming.map(w=>`<p class="am-alert">第 ${w.arrival} 日，${Data.realms[w.owner]}將抵此地</p>`).join('')}
@@ -153,7 +180,7 @@ function mount(el,g,v,ui) {
       ${s.latest>s.day?`<small>第 ${s.latest} 日新報 · 約 ${max(5,round(s.brief/5)*5)} 人</small>`:''}
       ${hostile?`<div class="am-report">${s.rank?'第 '+s.day+' 日軍報 · 掌握 '+s.rank+' 階':'尚無軍報'}${v.spy?' · '+E(towns[v.spy.target].name)+'探查中':''}</div>
       <div class="am-flex"><select data-field="rank" aria-label="探查等級">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===rank?'selected':''}>${n} 階 · ${40*n} 文</option>`).join('')}</select>${tab('spy','派斥候')}</div>
-      <div class="am-report">預計 ${max(1,ceil(days/5)+floor(rank/2))} 日回報 · 三階查兵，四階查城防</div>`:''}
+      <div class="am-report">預計 ${max(1,ceil(days/5)+floor(rank/2))} 日後回報 · 名額 ${v.spy?0:1} / 1 · 三階查兵、四階查城防、五階查糧 · ${v.spy?`已派出，尚餘 ${v.spy.left} 日`:v.gold<40*rank?`缺 ${40*rank-v.gold} 文`:"可派一隊"}</div>`:''}
       <div class="am-wares"><div><b>盛產</b>${cargo(t.goods)}</div><div><b>緊缺</b>${cargo(g.markets[id].high)}</div></div>
       ${fame.length?`<small>天下名產 · ${cargo(fame)}</small>`:''}
       ${link?`<small>商隊到訪 ${link.visits} 次 · 持股 ${link.capital} 份</small>`:''}
@@ -175,7 +202,7 @@ function mount(el,g,v,ui) {
       const here=!!t.player,goal=target===id,s=Core.sight(g,v,id);
       const signal=League.openCalls(g).some(r=>here?r.k!=='troops'&&r.by===t.player.id:r.k==='troops'&&r.target===id)?'求援':g.league?.plans.some(p=>p.from===id)?'集結':g.league?.plans.some(p=>p.target===id)?'會攻':g.league?.notes.some(x=>x.target===id)?'軍報':'';
       const prefix=signal?signal:here?(t.player===v?'本村':'盟村'):goal?(short?'目標':'前線'):'';
-      const sub=here?'':state.mode==='market'?tradeLabels(t):state.mode==='intel'&&t.owner?(s.rank>=3?'守 '+s.men+' 人':s.rank?'情報 '+s.rank+' 階':'未探明'):'';
+      const sub=here?'':state.mode==='ties'?tie(t):state.mode==='resource'?(t.district&&(t.owner===1||s.rank>=4)?Estate.names[t.district.main]+' · '+Estate.names[t.district.sub]:'未探明'):state.mode==='market'?tradeLabels(t):state.mode==='intel'&&t.owner?(s.rank>=3?'守 '+s.men+' 人':s.rank?'情報 '+s.rank+' 階':'未探明'):'';
       const title=here?(signal?signal+' · ':'')+t.name+' · '+t.ref:prefix?prefix+' · '+t.name:t.name;
       const w=max(title.length*13+14,sub.length*11+15),h=sub?43:25;
       let tag='';
@@ -200,6 +227,10 @@ function mount(el,g,v,ui) {
     root.querySelector('.am-selected').setAttribute('points',dest.id===home.id?'':points(route));
     root.querySelector('.am-mist').style.opacity=state.mode==='realm'?1:.38;
     for(const button of root.querySelectorAll('.am-modes button'))button.classList.toggle('am-on',button.dataset.do==='mode:'+state.mode);
+    for(const node of root.querySelectorAll('.am-party,.am-transit,.am-plan')){
+      const trade=node.dataset.kind==='商';
+      node.style.display=state.mode==='market'&&!trade||state.mode==='intel'&&trade||['ties','resource'].includes(state.mode)?'none':''
+    }
     root.querySelector('[data-field="city"]').value=state.id;
   }
   function translate(x,y){
@@ -227,6 +258,7 @@ function mount(el,g,v,ui) {
     state.scale=max(state.scale,near?siteScale(near):2.25);
     state.x=t.x;state.y=t.y;
     info();layout();
+  if(state.search&&finder){finder.value=state.search;finder.dispatchEvent(new Event('input'))}
     translate(W/2-(W>800?38:0)-t.x*A/100,H*(W<700?.32:.5)-t.y*B/100);
   }
   function click(e){
@@ -234,18 +266,27 @@ function mount(el,g,v,ui) {
     const btn=e.target.closest('[data-do]');
     if(!btn&&ui.plot&&viewport.contains(e.target)){
       const b=viewport.getBoundingClientRect(),x=round(10000*(e.clientX-b.left-X)/A),y=round(10000*(e.clientY-b.top-Y)/B);
+      if(x<0||y<0||x>10000||y>10000){UI.toast('請選擇輿圖範圍內的集結點');return}
       const id=ui.plot;delete ui.plot;
       const old=ui.via?.id===id?ui.via.points.split('-'):[];
-      ui.via={id,points:old.concat(x+'_'+y).slice(-4).join('-')};ui.target=id;
-      UI.show('army');return
+      ui.via={...(ui.via?.id===id?ui.via:{}),id,points:old.concat(x+'_'+y).join('-')};ui.target=id;
+      if(ui.atlasOrigin?.panel==='army')UI.mapBack();else UI.page('army','march');return
     }
     if(!btn)return;
+    if(e.detail&&btn.matches('.am-marker,.am-party')){
+      const hits=[...new Set(document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('.am-marker,.am-party')).filter(n=>n&&root.contains(n)))];
+      if(hits.length>1){
+        pane.hidden=false;
+        pane.innerHTML='<h3>選擇位置或隊伍</h3>'+hits.map(n=>tab(n.dataset.do,E(n.title||n.getAttribute('aria-label')||n.textContent))).join('')+tab('close','取消');
+        return
+      }
+    }
     const [what,arg]=btn.dataset.do.split(':'),id=state.id;
     switch(what){
       case 'city':focus(arg);break;
       case 'home':focus(home.id);break;
       case 'sites':UI.openSites();break;
-      case 'coop':UI.show('coop');break;
+      case 'coop':UI.page('coop','aid');break;
       case 'target':focus(target);break;
       case 'team':focus(teams[arg].id,teams[arg]);break;
       case 'plus':zoom(1.3);break;
@@ -253,15 +294,31 @@ function mount(el,g,v,ui) {
       case 'fit':Object.assign(state,{scale:1,x:50,y:40,card:false});info();layout();break;
       case 'close':state.card=false;info();break;
       case 'mode':state.mode=arg;labels();break;
+      case 'legend':{const key=root.querySelector('.map-legend');key.hidden=!key.hidden;break}
       case 'trade':ui.city=id;ui.tPrefs={tab:'market',place:id};UI.show('trade');break;
-      case 'army':ui.target=id;UI.show('army');break;
+      case 'army':UI.joint(id);break;
       case 'spy':UI.act({type:'spy',target:id,n:state.rank});break;
-      case 'nation':ui.source=id;UI.show('nation');break;
+      case 'nation':ui.source=id;ui.statePage='home';UI.show('nation');break;
       case 'support':UI.act({type:'support',target:id});break;
-      case 'exit':delete ui.plot;UI.show('village');break;
+      case 'exit':UI.mapBack();break;
     }
   }
   root.addEventListener('click',click);
+  const finder=root.querySelector('[data-find-place]'),locations=root.querySelector('[data-field=city]');
+  finder?.addEventListener('input',()=>{
+    const query=finder.value.trim().toLowerCase();
+    state.search=finder.value;
+    for(const o of locations.options)o.hidden=!o.text.toLowerCase().includes(query);
+    const matches=[...locations.options].filter(o=>!o.hidden);
+    locations.selectedIndex=query?-1:[...locations.options].findIndex(o=>o.value===state.id);
+    finder.setCustomValidity(matches.length?'':'查無地點');
+  });
+  finder?.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();e.stopPropagation();
+    const o=[...locations.options].find(o=>!o.hidden);
+    if(o)focus(o.value);else finder.reportValidity()
+  });
   root.addEventListener('change',e=>{
     if(e.target.dataset.field==='city')focus(e.target.value);
     if(e.target.dataset.field==='rank'){state.rank=+e.target.value;info();}
@@ -278,6 +335,14 @@ function mount(el,g,v,ui) {
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,X,Y};
   });
   viewport.addEventListener('pointermove',e=>{
+    if(!drag){
+      const r=viewport.getBoundingClientRect(),x=100*(e.clientX-r.left-X)/A,y=100*(e.clientY-r.top-Y)/B;
+      const tip=root.querySelector('.am-tip');
+      if(tip&&x>=0&&x<=100&&y>=0&&y<=100){
+       const [name,rate,note]=Core.landTypes[Core.terrain(g,x,y)];
+       tip.textContent=x.toFixed(2)+','+y.toFixed(2)+' · '+name+' · '+(rate?rate+' 倍 · ':'')+note+(ui.plot?' · 點選集結':'')
+      }
+    }
     if(!drag||drag.id!==e.pointerId)return;
     if(!e.buttons){drag=null;return;}
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -289,6 +354,7 @@ function mount(el,g,v,ui) {
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   const ro=new ResizeObserver(layout);ro.observe(viewport);
   info();layout();
+  if(ui.mapFocus){const id=ui.mapFocus;delete ui.mapFocus;focus(id)}
   return ()=>{ro.disconnect();window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);root.remove()};
 }
 globalThis.Atlas={mount};

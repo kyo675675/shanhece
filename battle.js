@@ -33,7 +33,7 @@ const sum=s=>TYPES.reduce((n,k)=>n+s[k],0);
 function side(cfg,def){
   let men={}; for(let k of TYPES)men[k]=Math.max(0,Math.trunc(cfg[k]||0));
   const count=sum(men);
-  return {men,count,initial:count,def,arts:cfg.doctrine||{},powder:cfg.powder||0,skill:clamp(cfg.skill??60,0,cfg.doctrine?115:100),tech:clamp(cfg.tech||0,0,5),
+  return {deployment:cfg.deployment,men,count,initial:count,def,arts:cfg.doctrine||{},powder:cfg.powder||0,skill:clamp(cfg.skill??60,0,cfg.doctrine?115:100),tech:clamp(cfg.tech||0,0,5),
     mood:clamp(cfg.morale??80,1,100),stance:'line',qi:42,lossFloat:0,climb:0,credit:0,first:true,
     guard:0,rush:0,volley:0,cool:0,shots:14,
     ammo:Math.max(0,Math.floor(cfg.ammo??men.gun*5)),
@@ -102,7 +102,7 @@ function engines(b,s,l,j,active){
  return {breach,fire};
 }
 function setupRules(b,cfg){
- b.ambush=cfg.ambush;b.rules=cfg.rules===3;b.tactics=b.rules&&cfg.tactics;
+ b.ambush=cfg.ambush;b.alert=cfg.alert;b.rules=cfg.rules===3;b.tactics=b.rules&&cfg.tactics;
  b.flanks=cfg.flanks?.slice()||[b.maxWall/2,0,b.maxWall/2];
  if(!b.rules)return;
  b.s.forEach((s,i)=>{
@@ -121,6 +121,14 @@ function begin(cfg){
     maxWall:wall,wall:clamp(cfg.gate??wall,0,wall),dist:cfg.ambush?3:6,round:0,rand:random(cfg.seed),outcome:null,reason:'',hits:[0,0],fire:[0,0],
     broken:0,lossAtGate:0,clash:false,msg:'',cmd:'',stop:0};
   setupRules(b,cfg);
+  b.commands=cfg.commands||{};b.captains={};
+  if((cfg.mode==='attack'||cfg.mode==='field')&&b.rules&&cfg.reinforcements?.length){
+    b.reinforcements=cfg.reinforcements;b.arrived=[];b.beforeRelief={}
+  }
+  // 行營木柵按一階側牆的耐久逐段結算，不套用城防、城門與登牆加成。
+  if(cfg.mode==='field'&&Array.isArray(cfg.palisades)){
+    b.s.forEach((side,i)=>{const lane=cfg.palisades[i];if([0,1,2].includes(lane))side.fence={lane,hp:clamp(cfg.fenceHP?.[i]??30,0,30)}})
+  }
   if(b.rules||cfg.formation===2||cfg.own.gun||cfg.enemy.gun||cfg.own.power||cfg.enemy.power)formation(b);
   return b;
 }
@@ -177,7 +185,9 @@ const validFormation=code=>/^set\.(line|wedge|wing)\.(0|25|50|70)\.[0-9]{1,4}(?:
 function formation(b,cmd){
   b.lanes=true;
   b.s.forEach((s,i)=>{
-    const code=!i&&cmd?cmd:setupCode(s);
+    const saved=s.deployment;
+    const intact=saved&&validFormation(saved.code)&&TYPES.every(k=>saved.men[k]===s.men[k]);
+    const code=!i&&cmd?cmd:intact?saved.code:setupCode(s);
     if(!validFormation(code))throw Error('排兵格式錯誤');
     const fields=code.split('.');
     s.stance=fields[1];s.mask=+fields[3];
@@ -270,13 +280,14 @@ function shiftLines(b,s,t){
 function laneStrike(b,s,t,j){
   const l=s.lanes[j],target=t.lanes[j],u=b.rules?target.front:target.men;
   const e=Math.max(1,b.rules?sum(u):target.count),m=b.rules?l.front:l.men;
-  if(b.ambush&&s===b.s[b.ambush===2?0:1]&&j!==1&&b.round===1)return [0,0];
+  if(b.ambush&&s===b.s[b.ambush===2?0:1]&&!b.alert?.[s===b.s[0]?0:1]&&j!==1&&b.round===1)return [0,0];
   const active=k=>Math.max(0,m[k]-(l.wait?.[k]||0)-(l.crews?.[k]||0));
   const count=b.rules?TYPES.reduce((a,k)=>a+active(k),0):l.count-(l.wait?sum(l.wait):0);
+  const fenced=t.fence?.lane===j&&t.fence.hp>0;
   const melee=!b.dist,gate=j===1&&b.wall>0,onWall=j!==1&&b.wall>0;
   l.contact=0;l.fired=0;
   const {N=0,O=0,P=0,Q=0,R=0,S=0}=s.arts,foe=t.arts;
-  if(!count||b.dist>4||(!target.count&&!(gate&&!s.def)&&!(b.rules&&b.wall&&!s.def&&active('siege'))))return [0,0];
+  if(!count||b.dist>4||(!target.count&&!fenced&&!(gate&&!s.def)&&!(b.rules&&b.wall&&!s.def&&active('siege'))))return [0,0];
   const artillery=b.rules?engines(b,s,l,j,active):null;
   const front=Math.min(...TYPES.map(k=>active(k)?rank(s,k):3));
   const vs=k=>b.rules?1+ORDER.reduce((n,t,i)=>n+COUNTER[ORDER.indexOf(k)][i]*u[t],0)/e/100:1;
@@ -291,13 +302,13 @@ function laneStrike(b,s,t,j){
   const cover=(1-(b.rules?.22:.47)*u.inf/e)*(1-((foe.N>=2?.1:0)+(foe.N>=5&&enemyForm&&b.round>=(foe.N>=10?1:2)?.1:0))*u.inf/e-
     (foe.S>=5?.05:0)*u.siege/e-(foe.Q>=2&&(!melee||t.rush)?.06:0)*u.cav/e);
   if(target.count&&active('bow')&&s.shots){
-    s.fire=s.volley?2:1;
+    const salvo=s.volley?2:1;s.fire=Math.max(s.fire,salvo);
     const first=steady&&b.round>=2&&(!l.salvo||P>=10&&b.round-l.salvo>=30);
     const bow=(1+(P>=2&&b.dist===4?.2:0)+(P>=9&&wall&&b.dist===4?.2:0)+(first&&P>=3?.12:0)+
       (P>=4&&wall?.05:0)+(P>=5?.08*armored:0)+(P>=8?.05*(u.bow+u.gun)/e:0))/(1-(P>=1?.05:0)-(P>=6&&steady?.07:0));
     if(first)l.salvo=b.round;
     if(s.volley&&P>=7&&(!t.pin||b.round-t.pin>=10)){t.pin=b.round;t.shock=(t.shock||0)+3}
-    hit+=kpower('bow')*(b.rules?.062:.071)*cover*def*(wing?1.31:1)*s.fire*bow;
+    hit+=kpower('bow')*(b.rules?.062:.071)*cover*def*(wing?1.31:1)*salvo*bow;
   }
   let guns=0;
   if(target.count&&b.dist<=2&&b.round%2===0){
@@ -314,7 +325,8 @@ function laneStrike(b,s,t,j){
   }
   if(b.rules){
     breach+=artillery.breach;
-    if((!b.wall||s.def)&&target.count)hit+=kpower('siege')*.122;
+    if(fenced)breach+=artillery.fire*5*s.cannonPower*3.6*(1+(S>=9?.06:0)+(S>=10?.12:0));
+    else if((!b.wall||s.def)&&target.count)hit+=kpower('siege')*.122;
   }else if(gate&&!s.def){
     const heavy=s.power.siege>=1.8;
     if(active('siege'))l.siegeHits=(l.siegeHits||0)+1;
@@ -337,7 +349,12 @@ function laneStrike(b,s,t,j){
       close('bow')*(s.shots?.23:.5)+(b.rules||onWall&&!s.def?0:close('siege')*.24)+
       (active('gun')-guns)*s.power.gun*(s.ammo?.18:.48);
     let amount=Math.sqrt(Math.min(1,(target.count+2)/count));
-    if(gate){
+    if(fenced){
+      const available=active('inf')+active('pike')+active('cav');
+      l.contact=Math.min(20,available);
+      breach+=(close('inf')*1.36+close('pike')*.94+close('cav')*.45)*l.contact/Math.max(1,available);
+      amount=0
+    }else if(gate){
       if(!s.def){
         // 門洞容納二十人，器械另計。後續人馬只遞補空位。
         const available=active('inf')+active('pike')+active('cav');
@@ -350,7 +367,7 @@ function laneStrike(b,s,t,j){
       if(s.def)amount=Math.min(1,(target.climb+Math.ceil(Math.sqrt(target.climb)))/count)*(1+b.tier*.095);
       else amount=l.climb/Math.max(1,count-active('siege'));
     }
-    if(!gate||s.def)l.contact=onWall&&!s.def?l.climb:Math.round(count*amount/(b.wall&&s.def?1+b.tier*(gate?.11:.095):1));
+    if(!fenced&&(!gate||s.def))l.contact=onWall&&!s.def?l.climb:Math.round(count*amount/(b.wall&&s.def?1+b.tier*(gate?.11:.095):1));
     if(target.count)hit+=power*amount*(1-((foe.N>=1?.05:0)+(foe.N>=6&&gate?.08:0))*u.inf/e-(foe.O>=4&&enemyForm?.06:0)*u.pike/e)*.080*(wedge?1.17:wing?.88:1)*(s.rush?1.72:1);
   }
   const bonus=s.footing*(.75+s.skill/240)*(1+s.tech*.074)*(.82+.00225*s.mood);
@@ -376,7 +393,18 @@ function laneTurn(b){
     }
   }
   // 先完整計算雙方三段傷害，再同時提交人員與結構變動。
-  const strikes=b.s.map((side,i)=>[1,0,2].map(j=>laneStrike(b,side,b.s[1-i],j)));
+  const strikes=b.s.map((side,i)=>[1,0,2].map(j=>{
+    const own=b.s[0],saved=[own.guard,own.rush,own.volley];
+    for(const c of Object.values(b.captains))if(c.lanes.includes(j)){
+      own.guard=Math.max(own.guard||0,c.guard);own.rush=Math.max(own.rush||0,c.rush);own.volley=Math.max(own.volley||0,c.volley)
+    }
+    const value=laneStrike(b,side,b.s[1-i],j);
+    [own.guard,own.rush,own.volley]=saved;return value
+  }));
+  for(const c of Object.values(b.captains)){
+    for(const k of ['guard','rush','cool'])c[k]=Math.max(0,c[k]-1);
+    c.qi=Math.min(100,c.qi+4);c.volley=0
+  }
   for(const [i,side] of b.s.entries()){
     const before=side.count;
     if(b.rules&&!side.def&&b.wall)for(const j of [0,2]){
@@ -386,6 +414,11 @@ function laneTurn(b){
         l.climb=Math.min(l.count-l.men.siege,10);
         b.msg=sections(b)[j]+'出現缺口';
       }
+    }
+    if(side.fence?.hp){
+      const f=side.fence;
+      f.hp=Math.max(0,f.hp-strikes[1-i][[1,0,2].indexOf(f.lane)][1]);
+      if(!f.hp)b.msg=sections(b)[f.lane]+'木柵被破！'
     }
     [1,0,2].forEach((j,k)=>laneHit(b,side,j,strikes[1-i][k][0]));
     b.hits[i]=before-side.count;b.fire[i]=side.fire;
@@ -416,7 +449,7 @@ function laneTurn(b){
     b.reason=b.outcome==='draw'?'兩軍俱退':(routed(s)?'我軍':'敵軍')+(!(routed(s)?s:t).count?'全軍盡失':'士氣潰散');
   }else if(b.stop&&100*(s.initial-s.count)>=s.initial*b.stop){
     b.outcome='retreat';b.reason='減員達 '+b.stop+'% 停損撤退';withdraw(b);
-  }else if(b.round>=80){b.outcome='draw';b.reason='相持至暮'}
+  }else if(b.round>=80){b.outcome='draw';b.reason='兩軍相持'}
   if(b.rules&&b.outcome==='loss'&&s.def&&b.wall&&s.count&&!t.lanes.some(l=>l.climb&&l.count)){
     b.outcome='draw';b.reason='城防尚在，敵軍未能進城'
   }
@@ -483,6 +516,41 @@ function damage(b,t,hit){
   t.qi=Math.min(100,t.qi+4);
   return n;
 }
+function receiveRelief(b){
+  // 兩方按同一時鐘入場，保留入場前名冊。
+  for(const a of b.reinforcements){
+    if(a.after!==b.round||b.arrived.includes(a.id))continue;
+    const t=b.s[a.attack?0:1];
+    b.beforeRelief[a.id]={...t.men};
+    const fresh=side(a.force,!a.attack);
+    if(fresh.men.bow)t.shots=Math.floor((t.shots*t.men.bow+(a.force.arrows??14)*fresh.men.bow)/(t.men.bow+fresh.men.bow));
+    t.mood=(t.mood*t.count+fresh.mood*fresh.count)/(t.count+fresh.count);
+    for(const k of TYPES){
+      const n=fresh.men[k];if(!n)continue;
+      const wing=equalWing(n),distribution=a.lane==null?[wing,n-wing*2,wing]:[0,1,2].map(j=>j===a.lane?n:0);
+      t.power[k]=(t.power[k]*t.men[k]+fresh.power[k]*n)/(t.men[k]+n);
+      t.men[k]+=n;
+      t.lanes.forEach((l,j)=>{l.men[k]+=distribution[j];l.count+=distribution[j];l.initial+=distribution[j]})
+    }
+    t.count+=fresh.count;t.initial+=fresh.count;t.ammo+=fresh.ammo;
+    b.arrived.push(a.id);b.msg='第 '+(b.round+1)+' 輪 · '+sections(b)[a.lane??1]+'援軍 '+fresh.count+' 人入場'
+  }
+}
+function captain(b,id,lanes){
+ const s=b.s[0],c=b.captains[id]??={qi:s.qi,cool:0,rush:0,guard:0,volley:0};
+ return Object.assign(c,{lanes,men:{bow:lanes.reduce((n,j)=>n+s.lanes[j].men.bow,0)},shots:s.shots,mood:s.mood,limit:s.limit,arts:s.arts})
+}
+function sharedState(cfg,orders,round){
+ const b=begin(cfg);let i=0;
+ while(!b.outcome&&b.round<round)step(b,orders[i]?.round===b.round?orders[i++].cmd:'');
+ if(!b.outcome&&b.reinforcements)receiveRelief(b);
+ return b
+}
+function sharedOrder(b,id,lanes,cmd){
+ const c=lanes?captain(b,id,lanes):b.s[0];
+ if(cmd&&!(Object.hasOwn(SKILLS,cmd)||!lanes&&cmd==='retreat')||cmd&&!can(c,b,cmd))throw Error('此輪軍令無效');
+ return c
+}
 function step(b,cmd){
   const [s,t]=b.s;
   b.msg='';b.cmd=cmd||'';b.hits=[0,0];b.fire=[0,0];
@@ -492,7 +560,11 @@ function step(b,cmd){
     const response=options.find(x=>can(t,b,x));
     if(response){order(t,b,response);b.msg='敵軍'+SKILLS[response][0]}
   }
-  if(cmd)order(s,b,cmd);
+  if(cmd?.startsWith('set.'))order(s,b,cmd);
+  if(b.reinforcements&&b.round%20===0)receiveRelief(b);
+  const commands=(b.commands[b.round]||[]).map(({id,lanes,cmd:act})=>[sharedOrder(b,id,lanes,act),act]);
+  if(cmd&&!cmd.startsWith('set.'))order(s,b,cmd);
+  for(const [c,act] of commands)if(act){order(c,b,act);if(act==='drum')s.mood=Math.max(s.mood,c.mood)}
   if(b.outcome){if(b.lanes)withdraw(b);return}
   if(!s.count||!t.count){b.outcome=s.count?'win':t.count?'loss':'draw';b.reason='無兵應戰';return}
   b.round++;
@@ -516,19 +588,19 @@ function step(b,cmd){
   } else if(b.round>=80){b.outcome='draw';b.reason='相持至暮'}
 }
 function result(b){
-  const extra=b.rules?{flanks:b.flanks.map(Math.ceil),morale:b.s.map(s=>Math.ceil(s.mood)),artillery:b.s.map(s=>s.cannonShots),damaged:b.s.map(s=>s.damage),
+  const extra=b.rules?{deployment:b.s.map((s,i)=>({men:{...s.men},code:setupCode(s,s.stance,i?0:b.stop,s.mask,s.lanes)})),flanks:b.flanks.map(Math.ceil),morale:b.s.map(s=>Math.ceil(s.mood)),artillery:b.s.map(s=>s.cannonShots),damaged:b.s.map(s=>s.damage),
     entered:!b.wall||b.s.some(s=>!s.def&&s.lanes.some(l=>l.climb&&l.count))}:{};
-  return {...extra,outcome:b.outcome,rounds:b.round,ownLoss:b.s[0].initial-b.s[0].count,enemyLoss:b.s[1].initial-b.s[1].count,
+  return {...extra,...(b.s.some(s=>s.fence)?{fenceHP:b.s.map(s=>s.fence?.hp||0)}:{}),...(b.arrived?{arrived:b.arrived.slice(),beforeRelief:b.beforeRelief}:{}),outcome:b.outcome,rounds:b.round,ownLoss:b.s[0].initial-b.s[0].count,enemyLoss:b.s[1].initial-b.s[1].count,
     ownLeft:{...b.s[0].men},enemyLeft:{...b.s[1].men},reason:b.reason,
     broken:b.broken,wall:Math.ceil(b.wall),gateLeft:Math.ceil(b.wall),lossAtGate:b.lossAtGate,
     powder:b.s[0].powder,shotsLeft:b.s.map(s=>s.shots),ammoLeft:b.s.map(s=>s.ammo),
     sections:b.s.map(s=>s.lanes?.map(l=>({initial:l.initial,left:l.count,loss:l.loss,climb:l.climb,landed:l.landed,moved:l.moved,contact:l.contact}))||[]),
     chaseLoss:b.chaseLoss||0,stop:b.stop};
 }
-function simulate(config,orders=[]){
+function simulate(config,orders=[],until=80){
   if(!Array.isArray(orders)||orders.length>81)throw Error('軍令過多');
   const b=begin(config);let i=0;
-  while(!b.outcome){
+  while(!b.outcome&&b.round<until){
     const a=orders[i];let cmd;
     if(a&&a.round===b.round){
       if(typeof a.cmd!=='string'||!a.cmd)throw Error('軍令不明');
@@ -537,7 +609,7 @@ function simulate(config,orders=[]){
     step(b,cmd);
   }
   if(i!==orders.length)throw Error('軍令輪次無效');
-  return result(b);
+  return b.outcome?result(b):null;
 }
 
 const SILK=[['#11424b','#1c8488','#98e6ca'],['#702524','#bc4234','#ff9971']];
@@ -897,15 +969,47 @@ function icon(k){
   };
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+a[k]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
-function mount(el,cfg,onFinish,replayOrders){
+function mount(el,cfg,onFinish,replayOrders,progress=null,turn=null){
   const replay=Array.isArray(replayOrders),orders=replay?replayOrders.slice():[];
   let b=begin(cfg),form='line',pending='',speed=1,paused=false,finished=false,ready=!replay,dead=false;
   if(ready&&!b.lanes)formation(b);
+  if(!replay)form=b.s[0].stance;
   let last=performance.now(),t=0,phase=0,raf,idx=0,message='';
+  const boundary=!replay&&turn?.timed?Math.min(80,(turn.round||0)+20):80;
+  let handoff=false,skipping=!!turn?.skipping;
+  const saved=!turn?.joint&&!replay&&(progress?.saved||(turn?.round?turn:null));
+  if(saved){
+    const invalid=()=>{throw Error('戰場進度不符，請改用其他存檔')};
+    if(!Number.isInteger(saved.round)||saved.round<0||saved.round>=80||!Array.isArray(saved.orders)||saved.orders.length>saved.round)invalid();
+    if(!saved.round){
+      if(!validFormation(saved.plan))invalid();
+      formation(b,saved.plan);form=b.s[0].stance
+    }else{
+      let i=0;
+      while(b.round<saved.round){
+        const o=saved.orders[i],cmd=o?.round===b.round?o.cmd:'';
+        if(cmd){
+          if(typeof cmd!=='string'||(b.round?!can(b.s[0],b,cmd)||cmd==='retreat':!validFormation(cmd)&&!(turn?.timed&&can(b.s[0],b,cmd))))invalid();
+          orders.push({round:b.round,cmd});i++
+        }else if(b.round===0&&!turn?.timed)invalid();
+        step(b,cmd);if(b.outcome)invalid()
+      }
+      if(i!==saved.orders.length)invalid();
+      ready=false;paused=!!progress?.saved;phase=paused?1:0;message=paused?'已恢復戰場，按繼續推進':'戰場續行 · 第 '+(b.round+1)+' 輪';
+      if(saved.pending){
+        if(typeof saved.pending!=='string'||saved.pending==='retreat'||!can(b.s[0],b,saved.pending))invalid();
+        pending=saved.pending
+      }
+    }
+    if([1,2,4].includes(saved.speed))speed=saved.speed
+  }
+  if(turn?.joint){
+    b=sharedState(cfg,turn.orders||[],turn.jointRound);paused=true;ready=false;phase=1;skipping=false
+  }
   let title=({attack:'攻城',defend:'守城',field:'野戰'})[cfg.mode]||'野戰';
   const teams=[cfg.own,cfg.enemy];
   el.innerHTML='<section class="sc-army" aria-label="戰場">'+
-    '<header class="sc-top"><div class="sc-own"></div><div class="sc-center"><span>'+title+(replay?' · 重播':'')+'</span><h2>'+esc(cfg.name)+'</h2><b></b></div><div class="sc-enemy"></div></header>'+
+    '<header class="sc-top"><div class="sc-own"></div><div class="sc-center"><span>'+title+(replay?' · 重播':cfg.practiceLabel?' · 演武':'')+'</span><h2>'+esc(cfg.name)+'</h2><b></b></div><div class="sc-enemy"></div></header>'+
     '<div class="sc-field" data-mode="'+(cfg.mode==='defend'?'defend':cfg.mode==='attack'?'attack':'field')+'"><canvas width="'+W+'" height="'+H+'" aria-label="兩軍交戰"></canvas><div class="sc-wall"></div><div class="sc-lines"></div><div class="sc-signal" aria-live="polite"></div><div class="sc-report"></div></div>'+
     '<footer class="sc-bottom"></footer><dialog class="sc-plan" aria-label="調兵布陣"></dialog></section>';
   const root=el.firstElementChild,$=s=>root.querySelector(s),draw=stage($('canvas').getContext('2d'),cfg);
@@ -916,12 +1020,13 @@ function mount(el,cfg,onFinish,replayOrders){
   function showPlan(){
     const quantity=(j,i)=>'<input type="number" data-type="'+i+'" data-row="'+j+'" min="0" max="'+s.men[TYPES[i]]+'" aria-label="'+UNIT[i]+names[j]+'" value="'+s.lanes[j].men[TYPES[i]]+'">';
     const total=(j)=>'<b data-count="'+j+'">'+s.lanes[j].count+'</b>';
-    plan.innerHTML='<header><h3>調兵布陣</h3><span>'+button('balance','均衡')+button('middle','集中'+names[1])+button('wings','分守兩翼')+'</span></header>'+
+    plan.innerHTML='<header><h3>調兵布陣 · '+(cfg.rules===3?'三版戰規':'歷史戰規')+'</h3><span>'+button('balance','均衡')+button('middle','集中'+names[1])+button('wings','分守兩翼')+'</span></header>'+
       '<p>填入兩翼人數，餘兵留在'+names[1]+'。點選排位可輪換前、中、後排，前排優先接敵並承受傷亡。</p>'+
       '<table><thead><tr><th>兵種</th><th>總數</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'<th>排位</th></tr></thead><tbody>'+
       TYPES.map((k,i)=>!s.men[k]?'':'<tr><th>'+UNIT[i]+'</th><td>'+s.men[k]+'</td><td>'+quantity(0,i)+'</td><td data-middle="'+i+'">'+s.lanes[1].men[k]+'</td><td>'+quantity(2,i)+'</td><td>'+button('rank'+i,['前排','中排','後排'][rank(s,k)])+'</td></tr>').join('')+
       '<tr><th>我軍</th><td>'+s.count+'</td><td>'+total(0)+'</td><td>'+total(1)+'</td><td>'+total(2)+'</td><td></td></tr>'+
-      '<tr><th>敵軍</th><td>'+b.s[1].count+'</td>'+b.s[1].lanes.map(l=>'<td>'+l.count+'</td>').join('')+'<td></td></tr></tbody></table>'+
+      '<tr><th>敵軍</th><td>'+b.s[1].count+'</td>'+b.s[1].lanes.map(l=>'<td>'+l.count+'</td>').join('')+'<td></td></tr>'+
+      '<tr><th>兵差</th><td>'+(s.count-b.s[1].count)+'</td>'+s.lanes.map((l,j)=>'<td data-gap="'+j+'">'+(l.count-b.s[1].lanes[j].count)+'</td>').join('')+'<td>我－敵</td></tr></tbody></table>'+
       (b.wall?'<p>兩翼各自架梯登牆，每段最多 10 人。中門可容 20 人破門，器械另計。門破後三段展開近戰。</p>':'')+
       (s.art?'<p>重砲 '+s.art/5+' 門，每發耗藥 5。中路瞄準門，兩翼打牆。距離 2 至 4 開火。現有火藥 '+s.ammo+'。</p>':'')+
       (s.men.gun?'<p>火銃每隔一輪射擊，每人每發消耗火藥 1 件。攜帶 '+s.ammo+' 件，用盡後改用近戰。</p>':'')+
@@ -938,6 +1043,7 @@ function mount(el,cfg,onFinish,replayOrders){
     s.lanes[j].men[k]=n;
     formation(b,code());
     $('[data-middle="'+i+'"]').textContent=s.lanes[1].men[k];
+    s.lanes.forEach((l,j)=>$('[data-gap="'+j+'"]').textContent=l.count-b.s[1].lanes[j].count);
     s.lanes.forEach((l,j)=>$('[data-count="'+j+'"]').textContent=l.count);
     stats();
   }
@@ -972,7 +1078,8 @@ function mount(el,cfg,onFinish,replayOrders){
     $('.sc-lines').innerHTML=!b.lanes||finished?'':'<small>'+(ready||replay?'分段兵力':'調援 · 軍令 12')+(b.stop?'　停損 '+b.stop+'%':'')+'</small>'+names.map((name,j)=>{
       const cmd='move'+j,att=(s.def?b.s[1]:s).lanes[j];
       const contact=b.rules&&b.wall&&j!==1&&b.flanks[j]<b.maxWall/2?'牆 '+Math.ceil(b.flanks[j]):b.wall&&att.climb?'登牆 '+att.climb:b.wall&&att.contact?'攻門 '+att.contact:b.wall&&att.hold?'候補 '+att.hold:'';
-      const label=name+'　<b>'+s.lanes[j].count+'</b> 對 <em>'+b.s[1].lanes[j].count+'</em>'+(contact?'<i>'+contact+'</i>':'');
+      const fence=b.s.map((side,i)=>side.fence?.lane===j?(i?'敵':'我')+'柵 '+Math.ceil(side.fence.hp):'').filter(Boolean).join(' · ');
+      const label=name+'　<b>'+s.lanes[j].count+'</b> 對 <em>'+b.s[1].lanes[j].count+'</em>'+(fence?'<i>'+fence+'</i>':'')+(contact?'<i>'+contact+'</i>':'');
       return ready||replay?'<span>'+label+'</span>':button(cmd,label,pending===cmd?'sc-picked':'',!can(s,b,cmd),'從其餘兵力最多的一段調來一半人馬，下一輪投入戰鬥');
     }).join('');
   }
@@ -982,26 +1089,36 @@ function mount(el,cfg,onFinish,replayOrders){
       '<table><thead><tr><th>軍勢</th><th>出陣</th><th>減員</th><th>可戰</th></tr></thead><tbody>'+
       b.s.map((s,i)=>'<tr><th>'+esc(teams[i].name)+'</th><td>'+s.initial+'</td><td>−'+(s.initial-s.count)+'</td><td>'+s.count+'</td></tr>').join('')+
       '</tbody></table>'+(b.maxWall?'<p>'+(e.broken?'第 '+e.broken+' 輪破門':e.gateLeft?'城門剩餘 '+e.gateLeft:'城門已毀')+'　攻方破門前減員 '+e.lossAtGate+'</p>':'')+
+      (cfg.reinforcements||[]).filter(a=>b.arrived?.includes(a.id)).map(a=>'<p>第 '+(a.after+1)+' 輪 · '+names[a.lane??1]+'接應 '+sum(a.force)+' 人</p>').join('')+
+      (b.arrived?.length?'<p>已入城援軍 '+b.arrived.length+' 隊，兵力列入守軍。</p>':'')+
       (cfg.own.gun||b.s[0].art?'<p>我軍剩餘火藥 '+e.ammoLeft[0]+' 件</p>':'')+
       (b.rules&&b.s[0].art?'<p>重砲開火 '+e.artillery[0]+' 發</p>':'')+
-      button('exit',replay?'結束重播':'確認戰果','sc-bright')+'</div>';
+      (replay?button('again','重看開局')+button('last','最後五輪'):'')+button('exit',replay?'結束重播':'確認戰果','sc-bright')+'</div>';
   }
   function controls(){
     const s=b.s[0],bar=$('.sc-bottom');
-    const tools=button('pause',paused?'繼續':'暫停')+button('speed','×'+speed)+button('skip','直達戰報')+(replay?button('exit','退出重播'):'');
+    if(turn?.joint){
+      const lanes=turn.lanes,u=sharedOrder(b,turn.actor,lanes,'');
+      bar.innerHTML='<div class="sc-order"><b>第 '+(b.round+1)+' 輪 · '+(lanes?lanes.map(j=>sections(b)[j]).join('、'):'主軍')+'</b><small>軍令 '+u.qi+' · 全員下令後推進</small></div><div class="sc-choices">'+
+        Object.entries(SKILLS).map(([k,[label,cost,hint]])=>button(k,label+' '+cost,'',!can(u,b,k),hint)).join('')+
+        '</div><div class="sc-actions">'+button('stand','維持軍令','sc-bright')+(lanes?'':button('retreat','撤軍','sc-retreat'))+'</div>';
+      return
+    }
+    const store=progress&&!replay&&(ready||paused)?button('record','存進度')+button('file','另存檔'):'';
+    const tools=button('pause',paused?'繼續':'暫停')+store+button('speed','×'+speed)+button('skip','直達戰報')+(replay?button('exit','退出重播'):'');
     let status='';
     if(finished){
       bar.innerHTML='<div class="sc-complete">'+(replay?'重播結束，戰果不重複結算':'戰鬥結束，確認後回到大地圖')+'</div>';
     }else if(ready){
       bar.innerHTML='<div class="sc-order"><b>選擇陣勢</b><small>'+FORMS[form][1]+'</small></div><div class="sc-choices">'+
         Object.entries(FORMS).map(([cmd,[name,detail]])=>button(cmd,icon(cmd)+'<b>'+name+'</b>',form===cmd?'sc-picked':'',false,detail)).join('')+'</div>'+
-        '<div class="sc-actions">'+button('deploy','調兵布陣')+(cfg.exercise&&b.wall?button('breach','至破門'):'')+button('skip','自動結算')+button('start','擂鼓開戰','sc-bright')+'</div>';
+        '<div class="sc-actions">'+store+button('deploy','調兵布陣')+(cfg.exercise&&b.wall?button('breach','至破門'):'')+button('skip','自動結算')+button('start','擂鼓開戰','sc-bright')+'</div>';
     }else if(replay){
-      bar.innerHTML='<div class="sc-order"><b>戰事重播</b><small>依原軍令演算</small></div><div class="sc-choices"><span>'+FORMS[s.stance][0]+'陣　·　'+(b.clash?'交鋒':'進軍')+'</span></div><div class="sc-actions">'+tools+'</div>';
+      bar.innerHTML='<div class="sc-order"><b>戰事重播</b><small>依原軍令演算</small></div><div class="sc-choices"><span>'+FORMS[s.stance][0]+'陣　·　'+(b.clash?'交鋒':'進軍')+'</span>'+button('prev','前五輪')+button('key','下一關鍵輪')+'</div><div class="sc-actions">'+tools+'</div>';
     }else{
       bar.innerHTML='<div class="sc-order"><b>軍令　'+s.qi+'</b><small>'+
         (pending?'待發 · '+commandName(pending):s.cool?'整隊 '+s.cool+' 輪':FORMS[s.stance][0]+'陣 · 每輪 +4')+'</small></div><div class="sc-choices">'+
-        Object.entries(SKILLS).map(([cmd,[name,cost,detail]])=>button(cmd,icon(cmd)+'<span><b>'+name+'</b><small>'+cost+'</small></span>',
+        Object.entries(SKILLS).map(([cmd,[name,cost,detail]])=>button(cmd,icon(cmd)+'<span><b>'+name+'</b><small>'+(can(s,b,cmd)?cost:s.cool?'冷卻 '+s.cool:s.qi<cost?'缺 '+(cost-s.qi):cmd==='volley'?!s.men.bow?'無弓手':s.shots<2?'缺箭':'射程外':cmd==='rush'&&b.dist>1?'未接敵':cmd==='guard'||cmd==='rush'?'已啟動':'士氣足')+'</small></span>',
           pending===cmd?'sc-picked':'',!can(s,b,cmd),detail+(cmd==='volley'?'，需弓手與箭矢':cmd==='rush'?'，需即將接戰':''))).join('')+
         '</div><div class="sc-actions">'+tools+button('retreat','撤軍','sc-retreat')+'</div>';
     }
@@ -1020,6 +1137,10 @@ function mount(el,cfg,onFinish,replayOrders){
     if(replay&&orders[idx]?.round===b.round)cmd=orders[idx++].cmd;
     else if(!replay&&cmd)orders.push({round:b.round,cmd});
     step(b,cmd);finished=!!b.outcome;
+    if(!finished&&b.round===boundary){
+      finished=handoff=true;
+      queueMicrotask(()=>{if(!dead)finish()})
+    }
   }
   function start(){
     ready=false;phase=0;
@@ -1028,14 +1149,38 @@ function mount(el,cfg,onFinish,replayOrders){
   }
   function finish(){
     if(dead)return;
-    cleanup();if(replay)onFinish();else onFinish(orders);
+    cleanup();if(replay)onFinish();else onFinish(orders,{speed,skipping});
   }
   function sync(){
-    stats();controls();if(finished)report();
+    if(handoff)return;stats();controls();if(finished)report();
   }
   function run(cmd){
     if(dead)return;
+    if(turn?.joint){
+      if(cmd==='retreat'&&message!=='確認撤軍'){message='確認撤軍';$('.sc-signal').textContent='再按一次撤軍確認';return}
+      cleanup();onFinish([],{jointRound:b.round,cmd:cmd==='stand'?'':cmd});return
+    }
+    if(progress&&!replay&&!finished&&(cmd==='record'||cmd==='file')){
+      if(!ready)paused=true;
+      progress.write({round:b.round,plan:ready?code():'',orders:orders.slice(),pending,speed},cmd==='file');
+      sync();return
+    }
     if(cmd==='exit'&&(finished||replay))return finish();
+    if(replay&&['again','last','prev','key'].includes(cmd)){
+      const target=cmd==='last'||cmd==='prev'?Math.max(1,b.round-5):1;
+      const wasFinished=finished;
+      if(cmd==='key'){
+        const clash=b.clash,gate=b.wall>0,initial=b.s.map(x=>x.count);
+        do{next()}while(!finished&&b.clash===clash&&(b.wall>0)===gate&&b.s.every((x,i)=>x.count===initial[i])&&orders[idx]?.round!==b.round)
+      }else{
+        b=begin(cfg);idx=0;pending='';finished=false;$('.sc-report').innerHTML='';
+        while(!finished&&b.round<target)next()
+      }
+      paused=true;phase=1;message='已定位第 '+b.round+' 輪 · 按繼續播放';
+      sync();
+      if(wasFinished){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)}
+      return
+    }
     if(finished)return;
     if(ready&&(cmd==='deploy'||plan.open)){planOrder(cmd)}
     else if(cmd==='pause'){paused=!paused;message=''}
@@ -1046,6 +1191,7 @@ function mount(el,cfg,onFinish,replayOrders){
       paused=true;phase=1;
     }
     else if(cmd==='skip'){
+      if(!replay)skipping=true;
       if(ready)start();
       while(!finished)next();
       phase=1;
@@ -1081,8 +1227,21 @@ function mount(el,cfg,onFinish,replayOrders){
   root.addEventListener('click',clicked);
   plan.addEventListener('input',allocate);plan.addEventListener('change',allocate);
   if(replay)start();
+  if(skipping&&!replay&&!ready&&!progress?.saved){while(!finished)next()}
   sync();frame(last);
   return cleanup;
 }
-globalThis.Battle={validFormation,machines:MACHINES,simulate,mount};
+function entrust(turn){
+ const orders=(turn.orders||[]).slice(),from=turn.jointRound??turn.round??0;
+ const b=sharedState(turn.config,orders,from);
+ const decide=s=>[s.mood<45?'drum':'',b.dist<=1?'rush':'volley','guard','drum'].find(k=>k&&can(s,b,k))||'';
+ if(turn.joint)return {orders:[],jointRound:from,cmd:decide(sharedOrder(b,turn.actor,turn.lanes,''))};
+ while(!b.outcome&&b.round<Math.min(80,from+20)){
+  const cmd=b.round?decide(b.s[0]):'';
+  if(cmd)orders.push({round:b.round,cmd});
+  step(b,cmd)
+ }
+ return {orders}
+}
+globalThis.Battle={entrust,sharedState,sharedOrder,validFormation,machines:MACHINES,simulate,mount};
 })();

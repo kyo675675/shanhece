@@ -22,25 +22,27 @@ function sync(o){
   if(!stock(o,k))delete o.lots[k];else o.lots[k]=distribution(o,k)
  }
 }
-function write(o,k,a){
- const n=sum(a);bag(o)[k]=n;o.lots??={};
+function write(o,k,a,reason){
+ const n=sum(a);
+ if(reason!==false)globalThis.Core?.movement?.(bag(o),k,n-stock(o,k),reason);
+ bag(o)[k]=n;o.lots??={};
  if(n===a[1])delete o.lots[k];else o.lots[k]=a
 }
-function add(o,k,a){
- const old=distribution(o,k);write(o,k,old.map((n,i)=>n+a[i]))
+function add(o,k,a,reason){
+ const old=distribution(o,k);write(o,k,old.map((n,i)=>n+a[i]),reason)
 }
 function put(o,k,n,q=2){if(n>0){const a=empty();a[q-1]=n;add(o,k,a)}}
 function count(o,k,q=0){return q?distribution(o,k)[q-1]:stock(o,k)}
-function take(o,k,n,q=0,high=false){
+function take(o,k,n,q=0,high=false,reason){
  const a=distribution(o,k),used=empty();
  check(integer(n,0,1e9)&&integer(q,0,6)&&valid(k),'商品或品質不符');
  for(let i=0;i<6&&n;i++){
   const j=high?5-i:i;if(q&&q!==j+1)continue;
   used[j]=min(n,a[j]);n-=used[j];a[j]-=used[j]
  }
- check(!n,items[k].name+'指定品質存量不足');write(o,k,a);return used
+ check(!n,items[k].name+'指定品質存量不足');write(o,k,a,reason);return used
 }
-function move(x,y,k,n,q=0){const a=take(x,k,n,q);add(y,k,a);return a}
+function move(x,y,k,n,q=0,reason){const a=take(x,k,n,q,false,reason);add(y,k,a,reason);return a}
 function hold(v,which){
  return which==='home'?v:which==='post'?v.econ.post:which==='camp'?v.econ.camp:null
 }
@@ -136,7 +138,7 @@ function output(g,v,k,n,stored=0,source=0){
  // 主倉的總數已由村莊模組增加，僅將本次入庫的普通品改成實際分布。
  const temp={stock:{[k]:n+stored},lots:{[k]:a}};
  if(stored){v.buffer[k]-=stored;move(temp,buffer(v),k,stored)}
- v.stock[k]-=n;add(v,k,distribution(temp,k))
+ v.stock[k]-=n;add(v,k,distribution(temp,k),false)
 }
 // 採集靠鄰城專長降低工時，讓不同建村點保有商業差異。
 function labor(v,k){
@@ -153,12 +155,12 @@ function raw(g,v){
  if(!q)return;e.effort-=unit*q;
  add(v,k,grades(g,v,k,q))
 }
-function planInput(v,w,req,consume=false){
+function planInput(v,w,req,consume=false,pool=null){
  let count=0,mass=0;
- const shortages=[];
+ const shortages=[],missing={};
  for(const [k,n] of entries(req)){
   if(!n)continue;
-  const a=distribution(v,k),used=empty();let left=n;
+  const a=pool?(pool[k]??=distribution(v,k)):distribution(v,k),used=empty();let left=n;
   const fuel=['coal','charcoal'].includes(k)&&k!==w.key&&w.key!=='gunpowder';
   for(let j=0;j<6&&left;j++){
    const i=w.high&&!fuel?5-j:j;
@@ -166,10 +168,10 @@ function planInput(v,w,req,consume=false){
    used[i]=min(left,a[i]);left-=used[i];a[i]-=used[i];
    if(!fuel){count+=used[i];mass+=used[i]*min(5,i+1)}
   }
-  if(left)shortages.push(items[k].name+' '+left);
+  if(left){shortages.push(items[k].name+' '+left);missing[k]=left}
   if(consume){check(!left,'原料不足');write(v,k,a)}
  }
- return {shortages,source:count?round(mass/count):2}
+ return {missing,shortages,source:count?round(mass/count):2}
 }
 function tierSelect(w,i){
  const sel=(id,label,options,val)=>`<label>${label}<select aria-label="第 ${i+1} 坊${label}" onchange="UI.act({type:'v.quality',i:${i},field:'${id}',n:+this.value})">${options.map(([q,t])=>`<option value="${q}" ${val===q?'selected':''}>${t}</option>`).join('')}</select></label>`;

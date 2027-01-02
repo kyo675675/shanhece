@@ -95,9 +95,32 @@ function incoming(g,r){
  return list
 }
 function gap(g,r){return Math.max(0,r.n-r.done-incoming(g,r).reduce((n,x)=>n+x.n,0))}
+function aidEntry(g,r,text){
+ const dest=r.k==='troops'?g.towns[r.target].name:g.players[r.by].name;
+ init(g).history.push({day:g.day,realm:0,aid:r.id,text:'求援 #'+r.id+' · '+dest+' · '+item(r.k)+' · '+text})
+}
+function aidQuote(g,v,a){
+ const r=openCalls(g).find(r=>r.id===a.id),n=a.n;
+ check(r&&r.by!==v.id,'此求援已失效或來自本村');
+ const left=gap(g,r);
+ check(Number.isSafeInteger(n)&&n>0&&n<=left,'尚缺 '+left+'，請調整承援量');
+ const title='求援 #'+r.id+' · '+g.players[r.by].name+' · '+item(r.k)+' '+n+'，派出後待承援 '+(left-n)+'。';
+ if(r.k==='troops'){
+  const h=g.state.rights.find(h=>h.id===a.right&&h.kind==='army'&&h.owner===v.id),t=g.towns[r.target];
+  check(h&&Council.available(g,h)&&!h.offer&&t.owner===1,'兵權或城權已變更');
+  const s=g.towns[h.city],quota=Council.remaining(g,h);
+  check(n<=quota,'本季兵權餘 '+quota+' 人，尚差 '+(n-quota)+' 人');
+  const q=Fronts.plan(g,s,t,n);
+  check(!q.why.length,q.why.join('、'));
+  return title+'\n'+s.name+' → '+t.name+'，預計第 '+(g.day+(q.reserve?6:0)+q.d)+' 日抵達。留守 '+(s.men-n+q.reserve)+' 人，動員後備 '+q.reserve+' 人，本季兵權餘 '+(quota-n)+' 人。\n國庫 '+q.cost+' 文、城糧 '+q.food+'、車 '+q.carts+'、牛 '+q.ox+'。確認託管調援？'
+ }
+ const plan=Voyages.helpPlan(g,v,'P'+r.by,r.k,n),{c,load,hire}=Voyages.preview(g,v,plan);
+ return title+'\n領隊 '+v.heroes[plan.hero].name+'，護衛 '+plan.guard+'、挑夫 '+plan.porters+'、牛 '+plan.ox+'、車 '+plan.cart+'，載重 '+load+' / '+c.cap+'。\n村庫撥 '+c.out+' 文、糧 '+c.food+'、草 '+c.feed+'，另安置 '+hire+' 人共 '+hire*Estate.fee(v)+' 文。預計第 '+(g.day+c.left-1)+' 日抵達，按實交付。確認派遣？'
+}
 function delivered(g,v,id,n){
  const r=g.league?.calls.find(x=>x.id===id);if(!r||!n)return;
  r.done+=n;stat(g,v,'help',1);
+  aidEntry(g,r,g.players[v.id].name+' 實交 '+n+'，累計 '+r.done+' / '+r.n+(r.done>=r.n?' · 已結案':''));
  if(r.k==='rice')stat(g,v,'grain',n);
  log(g,v.name+'援助'+g.players[r.by].name+' · '+item(r.k)+'實到 '+n,g.towns[g.league.plans.find(p=>p.by===v.id)?.target]?.owner||0)
 }
@@ -109,12 +132,12 @@ function act(g,v,a){
   check(num&&(k==='troops'?city&&t.owner===1:goods),'請選本國城池求兵或向本村送貨');
   check(!s.calls.some(r=>r.by===by&&r.k===k&&r.done<r.n&&!r.closed&&r.target===(k==='troops'?target:v.home)),'已有同類求援');
   s.calls=s.calls.filter(r=>!r.closed&&r.done<r.n);
-  s.calls.push({id:++s.serial,by,k,n,target:k==='troops'?target:v.home,done:0});return '已標記求援'
+  s.calls.push({id:++s.serial,by,k,n,target:k==='troops'?target:v.home,done:0});aidEntry(g,s.calls.at(-1),v.name+' 發單 '+n);return '已標記求援'
  }
  if(op==='send'||op==='cancel'){
   const r=s.calls.find(x=>x.id===a.id&&!x.closed);
   check(r,'求援已結束');
-  if(op==='cancel'){check(by===r.by&&!incoming(g,r).length,'限本人且須等在途援助結清');r.closed=true;return '已撤下'}
+  if(op==='cancel'){check(by===r.by&&!incoming(g,r).length,'限本人且須等在途援助結清');r.closed=true;aidEntry(g,r,'已撤下，實收 '+r.done+' / '+r.n);return '已撤下'}
   check(by!==r.by&&num&&n<=gap(g,r),'承援超過缺口或非盟村');
   if(r.k==='troops'){
    check(g.towns[r.target].owner===1,'城池已易主');
@@ -122,8 +145,9 @@ function act(g,v,a){
    g.wars.at(-1).request=r.id
   }else{
    Voyages.help(g,v,'P'+r.by,r.k,n,0,false,{});
-   v.trade.teams.at(-1).aid.request=r.id
+   v.trade.teams.at(-1).requestId=r.id;v.trade.teams.at(-1).aid.request=r.id
   }
+  aidEntry(g,r,v.name+' 已派 '+n+'，待抵達');
   return '已派出援助'
  }
  if(op==='plan'){
@@ -174,20 +198,20 @@ function submit(e,id,kind){
 const openCalls=g=>(g.league?.calls||[]).filter(r=>!r.closed&&r.done<r.n);
 function request(g,v,r){
  const left=gap(g,r),troop=r.k==='troops',team=incoming(g,r);
- const rights=g.state.rights.filter(h=>h.owner===v.id&&h.kind==='army'&&h.city!==r.target).map(h=>opt(h.id,g.towns[h.city].name+'兵權')).join('');
- return '<div style="margin:8px 0"><b>'+E(g.players[r.by].name)+' · '+(troop?g.towns[r.target].name:'送至本村')+'需'+E(item(r.k))+' '+r.n+'</b><br>實到 '+r.done+' · 在途 '+(r.n-left-r.done)+' · 缺 '+left+
+ const rights=g.state.rights.filter(h=>h.owner===v.id&&h.kind==='army'&&h.city!==r.target&&!h.offer&&Council.available(g,h)&&Council.remaining(g,h)>0).map(h=>opt(h.id,g.towns[h.city].name+' · 餘 '+Council.remaining(g,h)+' 人')).join('');
+ return '<div data-memory="aid-'+r.id+'" style="margin:8px 0"><b>#'+r.id+' · '+E(g.players[r.by].name)+' · '+(troop?g.towns[r.target].name:'送至本村')+'需'+E(item(r.k))+' '+r.n+'</b><br>實到 '+r.done+' · 在途 '+(r.n-left-r.done)+' · 缺 '+left+
  team.map(x=>'<br>'+E(g.players[x.p].name)+' '+x.n+'，預計第 '+x.day+' 日抵達').join('')+
- (v.id===r.by?(!team.length?form(button('cancel','撤下求援'),r.id):''):left?troop&&!rights?'<small>需持有其他城池兵權</small>':form((troop?select('right',rights):'')+'<input name="n" type="number" min="1" max="'+left+'" value="'+left+'" style="width:80px">'+button('send',troop?'派援軍':'派商隊'),r.id):'')+'</div>'
+ (v.id===r.by?(!team.length?form(button('cancel','撤下求援'),r.id):''):left?troop&&!rights?'<small>需其他城池的有效兵權及剩餘季額</small>':form((troop?select('right',rights):'')+'<input name="n" type="number" min="1" max="'+left+'" value="'+left+'" style="width:80px">'+button('send',troop?'預覽派援軍':'預覽派商隊'),r.id):'')+'</div>'
 }
 function mapCard(g,v,id,p){
  const calls=openCalls(g).filter(r=>p?r.k!=='troops'&&p.id===r.by:r.k==='troops'&&id===r.target);
  const plans=(g.league?.plans||[]).filter(x=>!p&&[x.from,x.target].includes(id));
  const notes=(g.league?.notes||[]).filter(x=>!p&&x.target===id);
  return calls.map(r=>request(g,v,r)).join('')+plans.map(x=>'<p>'+E(g.players[x.by].name)+' · '+x.role+' · 第 '+x.day+' 日</p>').join('')+notes.map(x=>'<p>'+E(g.players[x.by].name)+' · '+describe(x)+'</p>').join('')+
- '<button onclick="League.focus(\''+(p?p.home:id)+'\')">求援與作戰計畫</button>'
+ '<button onclick="League.focus(\''+(p?p.home:id)+'\',\'aid\')">盟村求援</button><button onclick="League.focus(\''+(p?p.home:id)+'\',\'plan\')">作戰計畫</button>'
 }
-let focusId='';
-function focus(id){focusId=id;UI.show('coop')}
+
+function focus(id,key='aid'){UI.ui.leagueCity=id;UI.page('coop',key)}
 function describe(x){return (x.kind==='war'?'敵情':x.kind==='make'?(x.extra?'產能':'缺料'):(x.extra?'餘貨':'缺貨'))+' '+E(item(x.k))+' '+x.n}
 function report(g,stats){
  return g.players.map(p=>{
@@ -198,10 +222,24 @@ function report(g,stats){
 function history(g){
  const s=g.league;
  if(!s?.history.length)return '尚無紀錄';
- return s.history.slice().reverse().map(x=>'<p>第 '+x.day+' 日　'+E(x.text)+'</p>'+(x.report?'<details><summary>聯合作戰紀錄</summary>'+s.history.filter(e=>e.realm===x.realm&&!e.report&&e.day<=x.day).map(e=>'<p>第 '+e.day+' 日 '+E(e.text)+'</p>').join('')+report(g,x.report)+'<b>同期未指定戰線的共同貢獻</b>'+report(g,x.shared||{})+'</details>':'')).join('')
+ const realms=[...new Set(s.history.map(h=>h.realm).filter(id=>id&&Data.realms[id]))];
+ const picker=(title,key,list)=>'<label>'+title+'<select aria-label="'+title+'" onchange="League.filterHistory(this)" data-kind="'+key+'">'+opt('','全部')+list.map(([id,name])=>opt(id,name)).join('')+'</select></label>';
+ const filters=picker('勢力','realm',realms.map(id=>[id,Data.realms[id]]))+picker('村莊','village',g.players.map(p=>[p.name,p.name]))+picker('事件','type',[['aid','求援與交付'],['report','戰役結算'],['other','其他大事']]);
+ return '<div class="timeline-filter">'+filters+'<input type="search" aria-label="搜尋會盟年表" placeholder="日期、勢力、村名或事件" oninput="League.filterHistory(this)">'+s.history.slice().reverse().map(x=>'<div class="event-line" data-realm="'+Number(x.realm||0)+'" data-type="'+(x.report?'report':x.aid?'aid':'other')+'"><p>'+(Data.realms[x.realm]?E(Data.realms[x.realm])+'　':'')+'<button class="ghost" onclick="UI.day('+x.day+')">第 '+x.day+' 日</button>　'+E(x.text)+'</p>'+(x.report?'<details><summary>聯合作戰紀錄</summary>'+s.history.filter(e=>e.realm===x.realm&&!e.report&&e.day<=x.day).map(e=>'<p>第 '+e.day+' 日 '+E(e.text)+'</p>').join('')+report(g,x.report)+'<b>同期未指定戰線的共同貢獻</b>'+report(g,x.shared||{})+'</details>':'')+'</div>').join('')+'<small hidden>無符合紀錄</small></div>'
 }
-function view(g,v,box){
+function filterHistory(el){
+ const root=el.closest('.timeline-filter'),pick=k=>root.querySelector('[data-kind="'+k+'"]').value;
+ const query=root.querySelector('input').value.trim().toLowerCase(),realm=pick('realm'),type=pick('type'),village=pick('village');
+ let count=0;
+ for(const row of root.querySelectorAll('.event-line')){
+  row.hidden=!!((realm&&row.dataset.realm!==realm)||(type&&row.dataset.type!==type)||!row.textContent.includes(village)||!row.textContent.toLowerCase().includes(query));
+  if(!row.hidden)count++
+ }
+ root.lastElementChild.hidden=!!count
+}
+function view(g,v,box,tab){
  const s=g.league||{calls:[],bills:[],active:[],plans:[],notes:[],decisions:[],votes:{},history:[],stats:{}};
+ const focusId=globalThis.UI?.ui?.leagueCity;
  const cities=vals(g.towns).filter(t=>t.owner&&t.district).sort((a,b)=>Number(b.id===focusId)-Number(a.id===focusId));
  const options=ts=>ts.map(t=>opt(t.id,Data.realms[t.owner]+' · '+t.name)).join('');
  const own=options(cities.filter(t=>t.owner===1)),all=options(cities),enemy=options(cities.filter(t=>t.owner>1));
@@ -209,23 +247,30 @@ function view(g,v,box){
  const name=id=>E(g.players[id].name),town=id=>E(g.towns[id].name);
  const lv=rank(v),goods=select('k',items),target=select('target',all),qty='<input type="number" name="n" min="1" max="99999" value="10" style="width:82px">';
  const label=b=>topics[b.kind]+' · '+(b.level===6?Data.realms[b.owner]+' · ':'')+name(b.by)+' '+(b.power?ranks[b.power-1]+'指定':'提案')+' '+(b.from?town(b.from)+' → ':'')+town(b.target)+(b.second?' → '+town(b.second):'')+' '+E(item(b.k));
+ const topic=globalThis.UI?.ui?.topic||'war';
+ const topicTabs='<div class="flow-links">'+Object.entries(topics).map(([id,title])=>'<button class="'+(id===topic?'gold':'ghost')+'" onclick="UI.set(&quot;topic&quot;,&quot;'+id+'&quot;)">'+title+'</button>').join('')+'</div>';
  return box('五村議政 · '+ranks[lv-1],'<p>累計 '+total(v)+' 功　餘額 '+v.merit+' 功　'+(lv<6?'距'+ranks[lv]+'尚差 '+(limits[lv]-total(v))+' 功':'最高地位')+'</p><details><summary>地位與議政權限</summary><p>村正 0 · 回報　議事 10 · 提案　參議 30 · 表決</p><p>參政 60 · 地方　督辦 100 · 區域　輔國 200 · 全國</p><small>軍功兌換權籍不降級。指定優先於普通提案，互斥時高階優先，同級看票數，平票依軍情和供需決定。</small></details><small>本季軍功　'+Object.entries(v.meritBook?.season===Math.floor((g.day-1)/30)?v.meritBook.earned:{}).map(([k,n])=>({job:'委託',battle:'攻城',aid:'互助',grain:'軍糧',market:'供貨',contract:'合約',donation:'核銷',road:'驛道'}[k]||'其他')+' +'+n).join(' · ')+'</small>'+
  g.players.map(p=>'<p>'+name(p.id)+' · '+ranks[rank(p)-1]+' '+total(p)+' 功　駐兵 '+Core.count(p.troops)+'　口糧 '+Village.food(p)+'</p>').join(''))+
- box('盟村求援','<small>物資送到本村，求兵進駐所選本國城池。承援按實到結算。</small>'+form(select('k',opt('troops','援軍')+items)+qty+select('target',own)+button('ask','發出求援'))+openCalls(g).map(r=>request(g,v,r)).join('')+s.calls?.filter(r=>r.done>=r.n).map(r=>'<p>'+name(r.by)+' · '+E(item(r.k))+' 已收齊 '+r.done+'</p>').join('') )+
- box('聯合作戰 · 各村認領分工','<small>依驛路預覽，按計畫日自行出兵。兵權與指揮委任仍由原村管理。</small>'+form('集結 '+select('from',own)+' 目標 '+select('target',enemy)+select('role',roles.map(x=>opt(x,x)).join(''))+'第 <input name="day" value="'+(g.day+3)+'" type="number" min="'+g.day+'" style="width:78px"> 日'+button('plan','公布分工')+button('clear','撤下'))+
+ (!tab||tab==='aid'? box('盟村求援','<small>物資送到本村，求兵進駐所選本國城池。承援按實到結算。</small>'+form(select('k',opt('troops','援軍')+items)+qty+select('target',own)+button('ask','發出求援'))+openCalls(g).map(r=>request(g,v,r)).join('')+s.calls?.filter(r=>r.done>=r.n).map(r=>'<p>'+name(r.by)+' · '+E(item(r.k))+' 已收齊 '+r.done+'</p>').join('') +'<details><summary>派送與結案紀錄</summary><input type="search" placeholder="單號、村名、物資" oninput="UI.filter(this,&quot;.aid-log&quot;)">'+((s.history||[]).filter(h=>h.aid).reverse().map(h=>'<p class="aid-log"><button onclick="UI.day('+h.day+')">第 '+h.day+' 日</button> '+E(h.text)+'</p>').join('')||'尚無派送紀錄')+'</details>'):'')+
+ (!tab||tab==='plan'? box('聯合作戰 · 各村認領分工','<small>依驛路預覽，按計畫日自行出兵。兵權與指揮委任仍由原村管理。</small>'+form('集結 '+select('from',own)+' 目標 '+select('target',enemy)+select('role',roles.map(x=>opt(x,x)).join(''))+'第 <input name="day" value="'+(g.day+3)+'" type="number" min="'+g.day+'" style="width:78px"> 日'+button('plan','公布分工')+button('clear','撤下'))+
  s.plans.map(x=>{
   const p=g.players[x.by],troops=Core.count(p.troops)+p.corps.reduce((n,c)=>n+c.count,0);
   const food=Village.food(p.econ?.army?p.econ.camp:p),need=Core.dist(g,x.from,x.target)*troops*2;
-  return '<p>'+name(x.by)+' · '+x.role+' 第 '+x.day+' 日　'+Core.path(x.from,x.target).map(town).join(' → ')+'<br>可整備 '+troops+' 人 · 口糧 '+food+' / 往返估需 '+need+' · '+(g.towns[x.target].owner===1?'已攻克':g.day>x.day?'已過期':!troops||food<need?'待整備':'可備戰')+'</p>'
- }).join(''))+
- box('本季國策',s.decisions.map(b=>'<p>第 '+b.id+' 案 '+label(b)+' · '+b.count+' 票 · '+b.result+'</p>').join('')||'尚無議決，國家自主調度')+
+  const marching=Core.armies(p).filter(m=>m.target===x.target),armies=g.wars.filter(w=>w.player===p.id&&w.to===x.target);
+  const progress=marching.map(m=>(m.back?'返村':'出征')+' '+m.count+' 人 · 餘 '+m.left+' 日').concat(armies.map(w=>(w.back?'撤軍':'國軍')+' '+w.men+' 人 · 預計第 '+w.arrival+' 日抵達'));
+  const supply=p.trade.teams.filter(c=>c.aid&&c.p?.to===x.from);
+  if(supply.length)progress.push('往集結城補給 '+supply.length+' 隊');
+  const dispatch=x.by===v.id&&g.towns[x.target].owner>1&&!marching.length?'<button onclick="UI.joint('+E(JSON.stringify(x.target))+')">帶入出征整備</button>':'';
+  return '<p>'+name(x.by)+' · '+x.role+' 第 '+x.day+' 日　'+Core.path(x.from,x.target).map(town).join(' → ')+'<br>可整備 '+troops+' 人 · 口糧 '+food+' / 往返估需 '+need+' · '+(g.towns[x.target].owner===1?'已攻克':g.day>x.day?'已過期':!troops||food<need?'待整備':'可備戰')+' <button onclick="UI.locate('+E(JSON.stringify(x.target))+')">輿圖定位</button><br>實際動向 · '+(progress.join('、')||'尚無對應行軍或補給')+dispatch+'</p>'
+ }).join('')):'')+
+ (!tab||tab==='policy'? topicTabs+box('本季國策',s.decisions.filter(b=>b.kind===topic).map(b=>'<p>第 '+b.id+' 案 '+label(b)+' · '+b.count+' 票 · '+b.result+'</p>').join('')||'尚無議決，國家自主調度')+
  box('下季議程 · 第 '+(Math.ceil(g.day/30)*30)+' 日結算','<small>村正可回報，議事可提案，參議可投票。參政以上每季每類可指定一項。新案替換本人的同類案。製造請選有對應工坊或軍需的本國城。</small>'+
- Object.entries(topics).map(([kind,title])=>'<details><summary>'+title+' · 提報與指定</summary>'+form((kind==='trade'?'起點 '+select('from',own):'')+'目標 '+target+(kind==='war'?'':goods)+(lv>=5?'次序 '+select('second',opt('','不指定')+all):'')+
+ Object.entries(topics).filter(([id])=>id===topic).map(([kind,title])=>'<details open><summary>'+title+' · 提報與指定</summary>'+form((kind==='trade'?'起點 '+select('from',own):'')+'目標 '+target+(kind==='war'?'':goods)+(lv>=5?'次序 '+select('second',opt('','不指定')+all):'')+
  (lv>=2?select('power',opt(0,'普通提案')+[4,5,6].filter(l=>lv>=l).map(l=>opt(l,ranks[l-1]+'指定')).join(''))+button('bill','提交議案'):'')+'<br>回報 '+(kind==='war'?'敵兵':select('extra',opt(0,kind==='make'?'缺料':'缺貨')+opt(1,kind==='make'?'產能':'餘貨')))+qty+button('note','回報'),0,kind)+'</details>').join('')+
- s.notes.map(x=>'<p>'+name(x.by)+' · 第 '+x.day+' 日 '+town(x.target)+' '+describe(x)+'</p>').join('')+
- s.bills.map(b=>'<p>第 '+b.id+' 案　'+label(b)+' · '+vals(s.votes).filter(x=>x===b.id).length+' 票 '+can(g,b)+'</p>'+(lv>=3?form(button('vote',s.votes[voteKey(b,v.id)]===b.id?'已支持':'投票'),b.id,b.kind):'')).join(''))+
- box('各戰線尚未結算的貢獻',report(g,s.stats)+'<small>出戰依敵國歸檔，後勤隨本村分工歸檔。無指定戰線的貢獻另列。敵軍減員含負傷。</small>')+
- box('山河年表 · 五村共同紀錄',history(g))
+ s.notes.filter(x=>x.kind===topic).map(x=>'<p>'+name(x.by)+' · 第 '+x.day+' 日 '+town(x.target)+' '+describe(x)+'</p>').join('')+
+ s.bills.filter(b=>b.kind===topic).map(b=>'<p>第 '+b.id+' 案　'+label(b)+' · '+vals(s.votes).filter(x=>x===b.id).length+' 票 '+can(g,b)+'</p>'+(lv>=3?form(button('vote',s.votes[voteKey(b,v.id)]===b.id?'已支持':'投票'),b.id,b.kind):'')).join('')):'')+
+ (!tab||tab==='history'? box('各戰線尚未結算的貢獻',report(g,s.stats)+'<small>出戰依敵國歸檔，後勤隨本村分工歸檔。無指定戰線的貢獻另列。敵軍減員含負傷。</small>')+
+ box('山河年表 · 五村共同紀錄',history(g)):'')
 }
 function validate(g){
  const natural=n=>Number.isSafeInteger(n)&&n>=0;
@@ -237,6 +282,6 @@ function validate(g){
  for(const p of s.plans)check(validVillage(p)&&valid(g.towns,p.from)&&roles.includes(p.role)&&natural(p.day),'作戰紀錄不符');
  for(const b of [...s.bills,...s.active,...s.decisions])check(validVillage(b)&&valid(topics,b.kind)&&[0,4,5,6].includes(b.power)&&natural(b.id)&&(!b.second||valid(g.towns,b.second))&&(b.kind==='war'||valid(Data.items,b.k)),'議案紀錄不符')
 }
-globalThis.League={validate,history,rank,total,act,resolve,priority,stat,log,capture,delivered,openCalls,mapCard,view,submit,focus,gap};
+globalThis.League={filterHistory,aidQuote,validate,history,rank,total,act,resolve,priority,stat,log,capture,delivered,openCalls,mapCard,view,submit,focus,gap};
 })();
 

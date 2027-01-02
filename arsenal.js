@@ -91,7 +91,10 @@ function validate(g){
   for(const w of t.district.wards||[]){check(w.arm,w.n);hurt+=w.n}
   Core.check(hurt===t.district.hurt,'國軍傷兵名冊不符')
  }
- for(const w of g.wars){check(w.arm,w.men);if(w.battery)Core.check(w.battery.stock.cannon*5===w.battery.stock.iron_armor&&w.battery.stock.iron_armor<=units(w.arm).inf,'國軍砲組不完整')}
+ for(const w of g.wars){check(w.arm,w.men);
+  let carried=0;for(const ward of w.wards||[]){check(ward.arm,ward.n);carried+=ward.n}
+  Core.check(carried===(w.wounded||0),'隨軍傷兵名冊不符');
+  if(w.battery)Core.check(w.battery.stock.cannon*5===w.battery.stock.iron_armor&&w.battery.stock.iron_armor<=units(w.arm).inf,'國軍砲組不完整')}
 }
 function deploy(t,n,reserve,commit){
  const a=commit?take:select;
@@ -99,6 +102,10 @@ function deploy(t,n,reserve,commit){
 }
 function arrive(t,w){
  if(t.owner===w.owner)join(t.arm,w.arm);else deposit(t.district,bag(w.arm));
+ for(const ward of w.wards||[]){
+  if(t.owner===w.owner){(t.district.wards??=[]).push(ward);t.district.hurt+=ward.n}
+  else{deposit(t.district,bag(ward.arm));t.district.captured+=ward.n}
+ }
  if(w.battery)deposit(t.district,w.battery);
  if(w.ammo)Industry.put(t.district,'gunpowder',w.ammo);
  if(w.spoils)deposit(t.district,w.spoils);
@@ -180,9 +187,17 @@ function fieldLoss(w,left,h,p,day,failed){
    Industry.move(b,h,'cannon',unused);
    Industry.move(b,h,'iron_armor',unused*5)
   }
+  if(!b.stock.cannon)delete w.battery;
   left={...left,inf:left.inf+left.siege,siege:0}
  }
- return casualties(w.arm,left,h,p,day,failed)
+ if(w.legacy||day==null)return casualties(w.arm,left,h,p,day,failed);
+ const first=p.wards?.length||0,fatal=casualties(w.arm,left,h,p,day,failed);
+ // 隨軍傷員仍在外派名冊，帶原裝與原療期，抵達駐地才轉入當地傷兵冊。
+ for(const ward of p.wards?.splice(first)||[]){
+  p.hurt-=ward.n;p.away+=ward.n;
+  (w.wards??=[]).push(ward);w.wounded=(w.wounded||0)+ward.n
+ }
+ return fatal
 }
 function load(t,a,extra=0){return min(extra*25+(units(a).gun||0)*5,t.district.stock.gunpowder||0)}
 function rounds(t,a,extra=0){
@@ -223,5 +238,5 @@ function train(g,t,n){
  const made=total(a);
  if(made){t.treasury-=95*made;p.train={n:made,day:g.day+7,arm:a}}
 }
-globalThis.Arsenal={load,recover,field,fieldLoss,artillery,battery,bag,init,validate,seed,kit,units,battle,join,take,deploy,arrive,surrender,casualties,rounds,train,demand,salary,empty,deposit};
+globalThis.Arsenal={remove,load,recover,field,fieldLoss,artillery,battery,bag,init,validate,seed,kit,units,battle,join,take,deploy,arrive,surrender,casualties,rounds,train,demand,salary,empty,deposit};
 })();

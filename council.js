@@ -25,21 +25,29 @@ function placeOrder(g,v,t,c,n){
   load:[{k:c.k,q:0,n}],route:[{to:t.id,list:[],invest:0}]};
  Voyages.start(g,v,plan);
  const team=v.trade.teams.at(-1);
- team.aid={contract:c.id,k:c.k,n};c.sent+=n;
+ team.contractId=c.id;team.aid={contract:c.id,k:c.k,n};c.sent+=n;
+ record(g,v,'採購',c.id,t.name+' · '+x.name+' 發車 '+n+' 件，商隊 '+team.id);
  return x.name+'商隊出發，抵達時按實收數量驗收'
+}
+function record(g,v,kind,id,text){
+ const rows=v.publicLedger??=[];
+ rows.unshift({day:g.day,kind,id,text});
+ if(rows.length>240)rows.length=240
 }
 function receive(g,v,team){
  const a=team.aid,s=g.state,c=s.contracts.find(x=>x.id===a.contract),t=g.towns[team.city];
  if(!c)return;
  c.sent-=a.n;
- if(c.owner!==v.id||c.city!==team.city||t.owner!==1||g.day>c.until||team.turnBack)return;
+ if(c.owner!==v.id||c.city!==team.city||t.owner!==1||g.day>c.until||team.turnBack)return record(g,v,'採購',c.id,'本批未驗收 · '+(team.turnBack?'中途折返':g.day>c.until?'逾期':'交付條件變動'));
  const n=min(Industry.count(team,c.k),c.left,a.n);
+ if(!n)record(g,v,'採購',c.id,t.name+' · 本批未收到貨物，未付款');
  if(n){
   Industry.take(team,c.k,n);
   if(c.k==='rice'){t.grain+=n;League.stat(g,v,'grain',n)}else t.district.stock[c.k]=(t.district.stock[c.k]||0)+n;
   c.left-=n;c.escrow-=n*c.price;v.gold+=n*c.price;
   const value=n*Data.items[c.k].basePrice;
-  credit(t,v,value,value);Core.earn(g,v,'contract',value);
+  credit(t,v,value,value);const points=Core.earn(g,v,'contract',value);
+  record(g,v,'採購',c.id,t.name+' · '+Data.items[c.k].name+' 發出 '+a.n+' 件，實收 '+n+' 件，付款 '+n*c.price+' 文，軍功 +'+points);
   Core.log(g,v,t.name+'驗收 '+Data.items[c.k].name+' '+n+'，村庫收到 '+n*c.price+' 文。','good')
  }
 }
@@ -96,11 +104,12 @@ function act(g,v,a){
  case 'loan':
   check(valid(n)&&v.gold>=n&&n>=100,'借款至少一百文且不得超過村款');
   v.gold-=n;r.gold+=n;s.loans.push({id:++s.serial,owner:v.id,left:n,day:g.day+30});
+  record(g,v,'借款',s.serial,'交付國庫 '+n+' 文，第 '+(g.day+30)+' 日起還款');
   return '國庫實收 '+n+' 文，三十日後按餘額償還';
  case 'convert':{
   const l=s.loans.find(x=>x.id===a.id&&x.owner===v.id);
   check(l&&valid(n)&&n%500===0&&n<=l.left,'每五百文未償本金可轉一軍功');
-  check(n/500<=Core.donationRoom(g,v),'每季最多核銷 2500 文換 5 軍功');l.left-=n;Core.earn(g,v,'donation',n);return '已核銷本金 '+n+' 文，軍功增加 '+n/500
+  check(n/500<=Core.donationRoom(g,v),'每季最多核銷 2500 文換 5 軍功');l.left-=n;Core.earn(g,v,'donation',n);record(g,v,'借款',l.id,'核銷 '+n+' 文，軍功 +'+n/500+'，尚餘 '+l.left+' 文');return '已核銷本金 '+n+' 文，軍功增加 '+n/500
  }
  case 'right':{
   check(t?.owner===1&&Object.hasOwn(types,k)&&typeof a.permanent==='boolean','無效權利');
@@ -134,6 +143,7 @@ function act(g,v,a){
   const bid=t&&contract(g,t,k);check(bid&&valid(n,bid.n),'本期採購額已變動');
   const escrow=bid.price*n;r.gold-=escrow;
   s.contracts.push({id:++s.serial,owner:v.id,city:t.id,k,price:bid.price,escrow,left:n,sent:0,until:g.day+90});
+  record(g,v,'採購',s.serial,t.name+' · '+Data.items[k].name+' 簽約 '+n+' 件，單價 '+bid.price+' 文，預留 '+escrow+' 文');
   return '已鎖定九十日軍需預算，可分批履約'
  }
  case 'ship':
@@ -145,12 +155,13 @@ function act(g,v,a){
   check(valid(n,q.n),'請重新核對民糧、已簽約數量及村款');
   const cost=n*q.price;
   v.gold-=cost;p.gold+=cost;p.food-=n;city.grain+=n;League.stat(g,v,'grain',n);
+  record(g,v,'軍糧',h.id,city.name+' 就地備糧 '+n+' 份，支付 '+cost+' 文');
   Core.log(g,v,city.name+'就地備糧 '+n+' 份，村款支出 '+cost+' 文。','event');
   return '已交付本城軍糧，支出 '+cost+' 文'
  }
  case 'command':
   check(h?.owner===v.id&&h.kind==='army'&&valid(n)&&t,'無效兵權');
-  use(g,h,n);return Fronts.mobilize(g,v,g.towns[h.city],t,n,a.auto===true);
+  use(g,h,n);return Fronts.mobilize(g,v,g.towns[h.city],t,n,a.auto===true,0,a.fleet,Fronts.returnOrders(a),a.light===true);
  default:throw Error('無效國政命令')
  }
 }
@@ -158,11 +169,12 @@ function close(g){
  const s=g.state,r=s.nations[1];
  for(const l of s.loans)if(l.left&&g.day>=l.day){
   const n=min(l.left,max(0,r.gold-1000));
-  if(n){r.gold-=n;l.left-=n;g.players[l.owner].gold+=n;Core.log(g,g.players[l.owner],'國庫歸還本金 '+n+' 文。','good')}
+  if(n){r.gold-=n;l.left-=n;g.players[l.owner].gold+=n;record(g,g.players[l.owner],'借款',l.id,'償還 '+n+' 文，未償 '+l.left+' 文');Core.log(g,g.players[l.owner],'國庫歸還本金 '+n+' 文。','good')}
  }
  s.loans=s.loans.filter(l=>l.left);
  s.contracts=s.contracts.filter(c=>{
   if(g.day<c.until&&g.towns[c.city].owner===1&&c.left)return true;
+  record(g,g.players[c.owner],'採購',c.id,g.towns[c.city].name+' · '+(!c.left?'全數交付':g.towns[c.city].owner!==1?'失城結案':'期滿結案')+'，未交 '+c.left+' 件，退回國庫 '+c.escrow+' 文');
   r.gold+=c.escrow;Core.log(g,g.players[c.owner],g.towns[c.city].name+'軍需結案，退回國庫 '+c.escrow+' 文。','info');return false
  });
  s.rights=s.rights.filter(x=>!x.until||x.until>g.day||x.lot&&Object.values(x.lot.stock).some(Boolean))
@@ -175,5 +187,5 @@ function validate(g){
  for(const c of s.contracts)Core.check(c.left>=c.sent&&c.sent>=0&&c.escrow===c.left*c.price,'國庫預留款不符');
  for(const h of s.rights)Core.check(Object.hasOwn(types,h.kind)&&h.used>=0&&h.used<=(h.kind==='army'?50000:types[h.kind][2]),'權利額度不符')
 }
-globalThis.Council={provision,quota,act,close,validate,remaining,types,credit,available,contract,receive,options};
+globalThis.Council={record,provision,quota,act,close,validate,remaining,types,credit,available,contract,receive,options};
 })();

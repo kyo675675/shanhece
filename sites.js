@@ -10,7 +10,7 @@ function open({towns,site=0,blocked={},title='選擇村址',confirm='在此立�
   const cities=[...new Set(places.map(q=>q.anchor))].map(k=>towns[k]);
   const dialog=document.createElement('dialog');
   dialog.className='sp';dialog.setAttribute('aria-label',title);
-  let active=places[site]?Number(site):0;
+  let compare=null,active=places[site]?Number(site):0;
   const mark=(symbol,text,cls)=>'<span class="'+cls+'">'+symbol+'</span>'+text;
   const group=t=>{
     const pts=places.filter(q=>q.anchor===t.id);
@@ -30,8 +30,8 @@ function open({towns,site=0,blocked={},title='選擇村址',confirm='在此立�
         </div></div>
         <button type="button" data-zoom>放大</button>
       </section>
-      <aside><h3>鄰近城鎮<span>可選村址</span></h3><div class="sp-list">${cities.map(group).join('')}</div>
-      <details class="sc-site"><summary>村址物產</summary><div></div></details></aside>
+      <aside><h3>鄰近城鎮<span>可選 ${places.filter(p=>!blocked[p.i]).length} / ${places.length}</span></h3><div class="sp-list">${cities.map(group).join('')}</div>
+      <details class="sc-site"><summary>村址物產</summary><button type="button" data-compare>固定此地比較</button><div></div></details></aside>
     </div>
     <footer><div class="sp-choice" aria-live="polite"></div><button type="button" data-close>取消</button>
       <button type="button" data-ok class="gold">${E(confirm)}</button></footer>`;
@@ -84,9 +84,11 @@ function open({towns,site=0,blocked={},title='選擇村址',confirm='在此立�
   }
   function refresh(focusMap=false){
     const q=places[active];
-    $('.sp-choice').innerHTML='<strong>'+E(q.ref)+'</strong><span>鄰近 '+E(towns[q.anchor].name)+'</span>'+(blocked[active]?'<small>'+E(blocked[active])+'</small>':'');
+    $('.sp-choice').innerHTML='<strong>'+E(q.ref)+' · '+E(Estate.sites[active].style)+'</strong><span>鄰近 '+E(towns[q.anchor].name)+'</span>'+(blocked[active]?'<small>'+E(blocked[active])+'</small>':'');
     $('.sc-site summary').textContent=Estate.sites[active].style+' · 查看物產及資源池';
-    $('.sc-site div').innerHTML=Desk.land(active);
+    const brief=i=>'<section><b>'+E(places[i].ref)+' · '+E(towns[places[i].anchor].name)+' · '+E(Estate.sites[i].style)+'</b>'+Desk.land(i)+'</section>';
+    $('[data-compare]').textContent=compare==null?'固定此地比較':'取消比較';
+    $('.sc-site div').innerHTML='<div class="site-pair">'+(compare!=null&&compare!==active?brief(compare):'')+brief(active)+'</div>';
     ok.disabled=!!blocked[active];
     for(const b of list.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',+b.dataset.pick===active);
     const row=list.querySelector('[data-group="'+q.anchor+'"]');
@@ -109,6 +111,7 @@ function open({towns,site=0,blocked={},title='選擇村址',confirm='在此立�
   dialog.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
+    if(b.hasAttribute('data-compare')){compare=compare==null?active:null;refresh();return}
     if(b.hasAttribute('data-close'))return close();
     if(b.hasAttribute('data-zoom')){
       zoom=!zoom;scene.classList.toggle('sp-zoom',zoom);

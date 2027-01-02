@@ -48,3 +48,125 @@
  .ec .tr-cover p{font-size:12px}
  .ec td,.ec th{padding:7px 5px;font-size:13px}
 }
+
+.ec-freight-list{max-height:22rem;overflow:auto;scrollbar-gutter:stable}
+.ec-freight{padding:.65rem;border-bottom:1px solid #a48b6044;font-size:.9rem}
+.ec .ec-freight input[type=range]{display:block;width:100%;accent-color:#986424}
+.ec-freight>div{display:flex;gap:.25rem;align-items:center}
+.ec .ec-freight button{padding:.35rem;min-width:2rem}
+.ec .ec-freight input[type=number]{min-width:3rem;width:100%;text-align:center}
+
+/* 官署分頁、三庫對照、交易列共用現有紙面與按鈕配色。 */
+#paper [hidden]{display:none!important}
+.flow-tabs,.flow-links,.flow-pins,.flow-qty,.ec-freight>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.flow-tabs,.flow-links{margin:.6rem 0 1rem}
+.flow-tabs{border-bottom:1px solid #a48b6077;padding-bottom:.55rem}
+.flow-tabs button,.flow-links button,.flow-pins button{min-height:36px;padding:.4rem .7rem}
+.flow-links select,.flow-list,.flow-stock>*{min-width:0;max-width:100%}
+.flow-pins{margin-top:.4rem;max-height:6rem;overflow:auto}
+.quest .flow-pins button{color:#ffedcd;background:#1d3b38;border:1px solid #c3ae7699;font-size:14px}
+.quest{max-height:55%;overflow:auto}
+.news{max-height:36%;overflow:auto}
+.flow-stock{display:grid;grid-template-columns:minmax(7em,2fr) repeat(3,minmax(3em,1fr));align-items:center;gap:.25rem;text-align:right;font-variant-numeric:tabular-nums}
+.flow-stock>:first-child{text-align:left}
+.flow-good,.flow-deal{border-bottom:1px solid #a48b6066;padding:.6rem 0}
+.flow-good small,.flow-deal small{display:block;margin:.3rem 0;font-size:.9rem;line-height:1.5}
+.flow-short:not(:empty){color:#922e1a;padding:.4rem;font-weight:bold}
+#paper input[type=search],[data-find-place]{max-width:100%;width:100%;margin:.35rem 0;min-height:36px}
+.flow-list{max-height:clamp(16rem,48vh,36rem);overflow:auto;scrollbar-gutter:stable}
+.ec .flow-deal input[type=range]{width:100%;accent-color:#986424;min-height:26px}
+.ec .flow-qty button,.ec .ec-freight button{padding:.38rem;min-width:2.1rem;min-height:36px}
+.ec .flow-qty input[type=number],.ec .ec-freight input[type=number]{width:5em;flex:1 1 4em;text-align:center;min-width:3em}
+#paper :focus-visible,.sc-plan :focus-visible{outline:2px solid #996224;outline-offset:2px}
+.sc-plan [data-gap]{font-weight:bold;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .barbuttons{gap:3px;overflow-x:auto;flex-shrink:0;max-width:50vw}
+ .barbuttons button{flex:none}
+ .flow-tabs,.flow-links,.flow-pins{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem}
+ .flow-tabs>*,.flow-links>*,.flow-pins>*{flex-shrink:0;white-space:nowrap}
+ .flow-stock{font-size:14px;grid-template-columns:minmax(6em,2fr) repeat(3,minmax(0,1fr));overflow-wrap:anywhere}
+ .flow-deal,.flow-good{min-width:0;overflow-wrap:anywhere}
+ .flow-list{max-height:21rem}
+ .sc-plan{overflow:auto;max-width:96vw}
+}
+
+#view .onroad+.onroad{bottom:calc(4% + 3.4rem)}
+.flow-hits:not(:empty){display:block;padding:.3rem 0;color:#784322}
+.flow-star{color:#985417}
+
+/* 比較與追蹤沿用現有紙面，窄畫面只在表格內橫移。 */
+.sc-site .site-pair{display:flex;gap:1rem;overflow-x:auto;max-width:100%;align-items:flex-start}
+.sc-site .site-pair>section{flex:1 0 17rem;min-width:0}
+.sc-compare{padding:.55rem;border-bottom:1px solid #a48b6066}
+.sc-search .sc-row label{white-space:nowrap;margin-right:.5rem}
+.sc-search input[type=checkbox]{width:auto;min-width:1rem;accent-color:#986424}
+.am-list input[type=search]{flex:0 0 auto;max-width:12em;min-width:7em}
+.am-list [hidden]{display:none!important}
+#paper .log button{flex:none;padding:.25rem .4rem;font-variant-numeric:tabular-nums}
+#paper .flow-stock button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:.4rem}
+.flow-good summary{font-size:.9rem;cursor:pointer}
+.flow-pins button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .flow-pins button{overflow:hidden;text-overflow:ellipsis}
+ .sc-site .site-pair>section{flex-basis:90%}
+}
+
+.news.ink button{width:100%;text-align:left;background:transparent;box-shadow:none;border:none;min-height:0;line-height:1.45;padding:3px 0;color:inherit;font:inherit}
+.news.ink button.news-title{color:#ffdb91;font:16px var(--serif);padding-bottom:.35rem}
+.news.ink button.log{display:flex;align-items:center;gap:10px}
+.news.ink button:hover,.news.ink button:focus-visible{color:#ffe7ac;background:#ffedcd14}
+.news.ink .log.bad{color:#ffb398}
+.news.ink .log.good{color:#bde9ce}
+.news.ink .log.event{color:#ffe0a0}
+#paper .flow-found{outline:2px solid #a27533;outline-offset:2px;background:#bb90361a}
+#paper .shop-bulk .flow-links{flex-wrap:wrap;overflow:visible}
+#paper .shop-bulk input{width:6rem;max-width:100%}
+#paper input[data-shop]{width:1.12rem;min-width:0;height:1.12rem;vertical-align:middle;accent-color:#9d6328}
+#paper .shop-bulk select{max-width:100%}
+#paper .flow-short button{margin:2px}
+#paper .flow-good summary{padding:.3rem 0}
+.cargo-links{display:flex;flex-direction:column;gap:.35rem;align-items:flex-end;max-width:48%}
+.cargo-links button{border-color:var(--gold);padding:.5rem .85rem}
+#paper .chain-breakdown{display:block;flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#paper .sc-form [hidden]{display:none}
+.am-top{grid-template-columns:minmax(0,1fr)}
+.am-top .am-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.am-top .am-modes button{padding:4px;min-width:0}
+.sc-army .sc-report button:not(.sc-bright){min-width:0;padding:6px 10px;margin-inline:3px}
+.sc-army .sc-choices:has([data-bcmd="key"]){align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.sc-army .sc-choices:has([data-bcmd="key"])>span{display:none}}
+.am-top .am-modes{max-width:100%;overflow-x:auto;flex-shrink:1}
+.am-top .am-modes button{white-space:nowrap;flex-shrink:0}
+.am-top .map-legend{position:absolute;right:8px;top:100%;max-width:min(330px,85vw);padding:12px;background:#102421f5;color:#f7dfac;line-height:1.6;z-index:9}
+.cover-guide{margin-top:10px}
+.cover-guide button{padding:5px 18px;background:#0b211dd9;color:#ffe7b4;border:1px solid #cfa66788;font-size:15px}
+.cover .call:has(.cover-guide){padding-block:3vh}
+@media(max-height:800px){.cover .call nav{gap:6px}.cover .call nav button{min-height:36px;height:6.7vh}}
+#paper .public-entry small{display:block}
+#paper .gov input[type=search]{width:100%;margin-block:.5rem}
+.march-summary{margin-top:1rem;padding:.8rem 1rem;border-top:1px solid #a97c43;background:rgba(189,142,76,.10)}
+.march-summary p{margin:.3rem 0;line-height:1.6}
+#paper .march-summary .flow-links{justify-content:flex-end}
+#paper .march-summary details{margin:.4rem 0}
+@media(max-width:700px){.cargo-links{gap:.15rem}.cargo-links button{font-size:.83rem;padding:.3rem .5rem}}
+.deal-side{display:none}.ec-receipt{margin:.35rem 0;padding:.45rem;border:1px solid #a7834f66}
+@media(max-width:760px){
+ .deal-side{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;padding:.3rem 0}
+ .deal-side button{min-height:44px}
+ .deal-columns>.ec-duo{display:block}
+ .deal-columns[data-side=buy]>.ec-duo>div:last-child,.deal-columns[data-side=sell]>.ec-duo>div:first-child{display:none}
+ .deal-cart>.ec-tile>header{position:sticky;top:0;z-index:3;background:#efe1bd;flex-wrap:wrap}
+}
+.ec-freight button,.flow-qty button{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.timeline-filter label{display:inline-flex;align-items:center;gap:.3rem;margin:.25rem .55rem .25rem 0}
+.timeline-filter .event-line,.aid-log{border-bottom:1px solid #87643940}
+.timeline-filter .event-line[hidden],.aid-log[hidden]{display:none}
+.shop-bulk output,.sc-form output[data-preset]{display:block;flex:1 1 100%;padding:.5rem;line-height:1.65;font-variant-numeric:tabular-nums}
+.sc-form output[data-preset]{max-height:16rem;overflow:auto}
+.sc-form output[data-preset] .sc-row>div{text-align:right}
+@media(max-width:760px){
+ .shop-bulk .flow-links button,.flow-qty button,.ec-freight button,.ec-steps button,.sc-form button{min-height:44px;min-width:44px}
+ .sc-form output[data-preset] .sc-row{flex-wrap:wrap}
+ .flow-deal small,.ec-freight small{font-size:12px}
+ .flow-qty,.ec-freight>div{flex-wrap:wrap}
+}

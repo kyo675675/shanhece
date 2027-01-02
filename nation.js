@@ -490,7 +490,7 @@ function tick(g){
   }
   Arsenal.recover(t,g.day);
   if(p.train&&p.train.day<=g.day){Arsenal.join(t.reserveArm,p.train.arm);t.levies+=p.train.n;p.train=0}
-  if(!hungry&&!p.unpaid&&g.day%7===0&&g.day>t.last+4){
+  if(!Fronts.engaged(g,t.id)&&!hungry&&!p.unpaid&&g.day%7===0&&g.day>t.last+4){
    if(g.day>120)t.cap=max(t.cap,floor(local*.085)+5*t.works);
    const readiness=1-.008*(p.strain||0);
    const need=max(0,min(civilians(t),t.cap-t.men,t.levies,floor(t.treasury/70),floor((floor(local*.01)+1)*readiness+.5)));
@@ -525,12 +525,19 @@ function validate(g){
  const deployed={};
  for(const w of g.wars){
   Core.check(ok(w.men)&&ok(w.food)&&g.towns[w.from]?.district&&g.towns[w.to]?.district,'行軍帳異常');
-  deployed[w.from]=(deployed[w.from]||0)+w.men
+  if(w.routeIds)Core.check(w.routeIds.length>=2&&w.routeIds.at(-1)===w.to&&w.stages.length===w.routeIds.length-1&&w.duration===w.stages[0]&&w.stages.every((n,i)=>n>0&&Number.isFinite(n)&&Fronts.links(w.routeIds[i]).includes(w.routeIds[i+1])),'遠援路段或時辰不符');
+  if(w.fleet)Core.check(w.fleet.length===3&&w.fleet.every(ok)&&w.carts===w.fleet.reduce((a,n)=>a+n,0)&&w.ox===w.fleet.reduce((a,n,i)=>a+n*(i+1),0),'車型與車牛總數不符');
+  if(w.exit)Core.check(w.back&&g.towns[w.exit.end]&&g.towns[w.exit.start]&&Fronts.links(w.exit.start).includes(w.exit.end)&&(!w.exit.trail||!w.carts&&!w.battery&&!Object.values(w.kit||{}).some(Boolean)),'撤軍路線或車種不符');
+  if(w.entryAt!=null)Core.check(ok(w.entryAt)&&w.progress===w.duration,'援軍到達時刻不符');
+  if(w.palisade!=null)Core.check([0,1,2].includes(w.palisade),'營防入口異常');
+  if(w.worksite)Core.check([0,1,2].includes(w.worksite.lane)&&ok(w.worksite.work)&&w.worksite.work<=600&&ok(w.worksite.hours)&&w.palisade==null,'行營工日異常');
+  deployed[w.from]=(deployed[w.from]||0)+w.men+(w.wounded||0)
  }
  for(const t of cities(g))Core.check(t.district.away===(deployed[t.id]||0),t.name+'外派兵員重複');
  for(const c of s.relief||[]){
+  if(c.id)Core.check(ok(c.guards)&&c.guards<=c.groups*5&&Number.isFinite(c.step)&&c.step>=0&&c.step<=12*c.d,'護衛或行軍里程不符');
   Core.check([c.army,c.groups,c.carts,c.ox,c.people,c.goods,c.fund,c.d,c.due].every(ok)&&c.d>0&&c.groups>0&&c.groups===ceil(c.carts/100)&&c.people===6*c.groups+c.carts&&c.ox>=c.carts&&c.ox<=3*c.carts&&
-   g.towns[c.from]?.district&&g.towns[c.to]?.district&&s.nations[c.owner]&&c.goods+(c.people+c.ox)*(2*c.d+2)<=300*c.ox,'援運清單不符')
+   g.towns[c.from]?.district&&g.towns[c.to]?.district&&s.nations[c.owner]&&(!c.wood||c.wood===100&&[0,1,2].includes(c.lane))&&c.goods+(c.wood||0)*Trade.weight("wood")+(c.people+c.ox)*(2*c.d+2)<=300*c.ox,'援運清單不符')
  }
   const occupied={},book=(id,n)=>occupied[id]=(occupied[id]||0)+n;
  for(const w of g.wars)book(w.from,w.carts||0);

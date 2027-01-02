@@ -112,7 +112,7 @@ function arrivals(g,v){
  if(v.debt||!a.target||!v.gate)return;
  const horizon=max(30,(90-g.day%120+120)%120||120);
  const cash=v.gold-a.reserve-10*max(0,(v.balance[0]?.charges||0)-v.tax*Village.local(v));
- const n=min(v.gate,a.target-v.pop,Math.floor(Village.housing(v)/1.1)-v.pop,floor(cash/fee(v)),floor(Village.food(v)/horizon)-Village.need(v)-(v.stock.horse||0));
+ const n=min(v.gate,Village.avail(v),a.target-v.pop,Math.floor(Village.housing(v)/1.1)-v.pop,floor(cash/fee(v)),floor(Village.food(v)/horizon)-Village.need(v)-(v.stock.horse||0));
  if(n>0)Village.act(g,v,{type:'v.hire',n})
 }
 const specialty={A:'int',B:'gov',C:'farm',D:'farm',E:'craft',F:'gov',G:'craft',H:'trade',I:'trade',J:'trade',K:'trade',L:'trade',M:'lead',N:'war',O:'war',P:'war',Q:'war',R:'war',S:'craft'};
@@ -148,12 +148,13 @@ function scale(v,key){
  const [n,first,last]=({field:[v.fields.length,20,50],ranch:[v.buildings.ranch,5,15],wood:[v.jobs.wood,2,5],mine:[v.jobs.extract,2,5],store:[v.buildings.store,2,3],build:[v.jobs.builders,2,5]})[key]||[v.shops.filter(w=>Village.recipe(w.key).workshop===key).length,5,10];
  return {n,first,last}
 }
-function chain(v,k,n,restock){
+function chain(v,k,n,restock,trace){
  const lines={},left={...v.stock},raw={},missing={};let time=0,weighted=0;
  for(const w of v.shops)for(const [key,q] of entries(w.batch?.out||{}))left[key]=(left[key]||0)+q;
  function visit(key,q,depth=0){
   if(depth||restock){
    const used=min(q,left[key]||0);left[key]=(left[key]||0)-used;q-=used
+   if(trace&&used)trace[key]=(trace[key]||0)+used;
   }
   if(!q)return;
   const r=Village.recipe(key);
@@ -188,7 +189,8 @@ function retrofit(v,p){
  if(p.staff||p.materials){
   const swaps=new Map(changes.map(t=>[t.i,t.key])),next={};
   v.shops.forEach((w,i)=>{
-   const k=swaps.get(i)||w.key,list=p.options?.[k];if(!list?.length)return;
+   const k=swaps.get(i)||w.key;if(!p.parts.includes(Village.recipe(k).workshop))return;
+   const list=p.options?.[k];if(!list?.length)return;
    const j=next[k]||0,parameters=list[j%list.length];next[k]=j+1;
    if(p.staff)staff+=parameters.workers-w.workers;
    assign.push({i,parameters})
@@ -229,9 +231,13 @@ function distribute(g,v){
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
    const n=min(stock[i]-desired[i],desired[j]-stock[j],I.free(v,places[j]));
    if(n<=tol)continue;
-   const lots=I.take(banks[i],k,n,q);
+   const lots=I.take(banks[i],k,n,q,false,false);
    const delivered=lots.map((count,z)=>count-waste(v,'store/'+k+'/'+z,count,loss(v,'store')));
-   I.add(banks[j],k,delivered);stock[i]-=n;stock[j]+=n;r.moved+=n;a.roles.store.work=g.day
+   I.add(banks[j],k,delivered,'調撥');
+   const lost=n-I.sum(delivered);
+   Core.movement(banks[i].stock,k,lost-n,'調撥');
+   if(lost)Core.movement(banks[i].stock,k,-lost,'倉管耗損')
+   stock[i]-=n;stock[j]+=n;r.moved+=n;a.roles.store.work=g.day
   }
  }
 }
@@ -330,6 +336,44 @@ function journal(g,v){
   }
  }
 }
+// 同一份報價供操作頁與送單時使用。整批若有衝突，先列出再停止。
+function shopQuote(v,b){
+ const {selection:ids,mode,n,k}=b;
+ if(!Array.isArray(ids)||!ids.length||ids.length>20||new Set(ids).size!==ids.length||ids.some(i=>!Number.isInteger(i)||!v.shops[i]))return {error:'請勾選本頁工坊'};
+ if(!['staff','refit','stock','order','pause','resume'].includes(mode))return {error:'工坊操作無效'};
+ const refit=mode==='refit',recipe=refit&&(Object.hasOwn(Data.items,k)||Object.hasOwn(Village.slaughter,k))&&Village.recipe(k);
+ if(refit&&!recipe)return {error:'請選擇配方'};
+ if(['stock','order','staff'].includes(mode)&&(!Number.isSafeInteger(n)||n<(mode==='stock'?1:0)||n>(mode==='staff'?6:1e8)))return {error:mode==='staff'?'每坊可派 0 至 6 人':'請確認批次或補貨目標'};
+ let wood=0,stone=0,days=0,labor=0;
+ const conflicts=[],notes=[],animals=new Map();
+ for(const i of ids){
+  const w=v.shops[i],label='第 '+(i+1)+' 坊';
+  if(refit&&w.key===k){conflicts.push(label+' 已是此配方');continue}
+  if(w.refit&&!['pause','resume'].includes(mode)){conflicts.push(label+' 改裝中');continue}
+  if(refit&&(w.target||w.batch||w.restock)){conflicts.push(label+' 尚有工單');continue}
+  if(refit&&!w.fresh){const c=Village.remodelPrice(v,w);wood+=c.wood;stone+=c.stone;days=max(days,c.days)}
+  if(mode==='staff'){
+   labor+=n-w.workers;
+   if(!n&&w.workers&&(w.target||w.restock||w.batch))notes.push(label+' 調離全部工匠，生產將中斷')
+  }
+  if((mode==='stock'||mode==='order')&&w.key.startsWith('butcher_')){
+   const key=w.key.slice(8);
+   animals.set(key,(animals.get(key)||0)+max(0,n-Number(!!w.batch)))
+  }
+  const order=w.restock?'補至 '+v.targets?.[w.key]:w.target+' 批';
+  notes.push(label+' '+Village.recipe(w.key).label+' · '+w.workers+' 人 · '+order+(w.authorized?' · 已委任':''))
+ }
+ for(const [key,need] of animals){
+  const have=v.stock[key]||0;
+  if(mode==='stock'||need&&have-need<2)notes.unshift(Data.items[key].name+' 現有 '+have+' 隻，'+(mode==='stock'?'持續補貨可能用盡種畜':'另需 '+need+' 隻')+'，育種至少留 2 隻。')
+ }
+ if(refit&&ids.length>1&&!v.admin.roles[recipe.workshop]?.level&&!ids.every(i=>v.shops[i].fresh))conflicts.push('多坊改裝須先升級同類工坊或選擇新建空坊');
+ if(labor>Village.idle(v))conflicts.push('缺工匠 '+(labor-Village.idle(v))+' 人');
+ if(wood>(v.stock.wood||0)||stone>(v.stock.stone||0))conflicts.push('改裝材料不足');
+ if(conflicts.length)return {error:conflicts.join('、')+'，整批未變更'};
+ const summary={staff:'每坊配置 '+n+' 人 · 人力增減 '+labor,stock:'同配方共用補貨目標 '+n+' 件，改為手動管理',order:'每坊排 '+n+' 批，改為手動管理，開工批次保留',pause:'暫停並保留進度',resume:'恢復排程',refit:'改裝為 '+(recipe?.label||'')+' · 木 '+wood+' · 石 '+stone+' · 最長 '+days+' 日'};
+ return {text:summary[mode]+'\n'+notes.join('\n')}
+}
 function act(g,v,b){
  const a=v.admin,{op,k,n,i}=b;
  switch(op){
@@ -390,7 +434,7 @@ function act(g,v,b){
   Industry.take(v,b.item,q);s.sample=true;s.left=max(1,s.left-floor(s.work*.08));break
  }
  case 'cancel':{
-  const p=v.plans[i];check(num(i)&&p&&p.cost,'此工程無法撤回');
+  const p=v.plans[i];check(num(i)&&p&&p.cost&&(b.recordId==null||b.recordId===p.recordId),'工程已變更或無法撤回，請重新確認');
   const count=(p.units||1)-Number(p.left<p.work);
   check(count>0,'本單位已投入');
   check(Village.free(v)>=count*Industry.sum(Object.values(p.cost)),'須預留退料空間');
@@ -417,6 +461,18 @@ function act(g,v,b){
  case 'remove':check(num(i)&&a.rules[i],'規則已移除');a.rules.splice(i,1);break;
  case 'plan':check(['house','field','store','shop','ranch'].includes(k)&&num(n,0,200000),'工程目標無效');a.rate[k]=n;break;
  case 'breed':check(Object.hasOwn(Village.feeds,k)&&num(n),'畜種無效');a.breed={k,n};break;
+ case 'shopBatch':{
+  const quote=shopQuote(v,b);check(!quote.error,quote.error);
+  for(const index of b.selection){
+   const w=v.shops[index];
+   if(b.mode==='staff')w.workers=n;
+   else if(b.mode==='refit')Village.act(g,v,{type:'v.product',key:k,i:index});
+   else if(b.mode==='order'||b.mode==='stock')Village.act(g,v,{type:b.mode==='stock'?'v.restock':'v.order',i:index,n});
+   else Village.act(g,v,{type:'v.pauseShop',i:index,paused:b.mode==='pause'})
+  }
+  check(Village.idle(v)>=0,'可派工匠不足');
+  return '已更新 '+b.selection.length+' 座工坊'
+ }
  case 'workshops':{
   check(num(i)&&num(n,1)&&i+n<=v.shops.length&&num(b.work,0,6)&&Village.recipe(k)&&typeof k==='string'&&Object.hasOwn(Data.items,k),'請確認工坊範圍與配方');
   const role=Village.recipe(k).workshop;
@@ -436,6 +492,15 @@ function act(g,v,b){
   for(const w of v.shops)if(w.authorized){w.autoRate=0;w.target=Number(!!w.batch)}
   a.chain=n?{k,n,restock:!!b.restock}:null;schedule(v);break
  }
+ case 'rotation':{
+  const {scope,first,last}=b;
+  check(Village.crops.includes(k)&&(['range','idle','absent'].includes(scope)||Village.crops.includes(scope)),'作物或範圍錯誤');
+  if(scope==='range')check(num(first,1,v.fields.length)&&num(last,first,v.fields.length),'請確認起訖田號');
+  const rows=v.fields.filter((f,j)=>scope==='range'?j+1>=first&&j+1<=last:scope==='absent'?(g.day-1)%120<90&&f.days<(g.day-1)%120:scope==='idle'?!f.workers:f.crop===scope);
+  check(rows.length,'沒有符合的田畝');
+  for(const f of rows){if(f.days)f.next=k;else f.crop=k;f.auto=false}
+  break
+ }
  case 'farm':{
   check(Village.crops.includes(k)&&num(n,1,v.fields.length)&&num(i,0,v.fields.length-n)&&num(b.work,0,1),'請確認田地編號、面積及人力');
   for(const f of v.fields.slice(i,i+n)){if(f.days)f.next=k;else f.crop=k;f.workers=b.work;f.auto=!!b.auto}
@@ -454,7 +519,10 @@ function act(g,v,b){
  case 'copy':check(num(i)&&a.presets[i]&&a.presets.length<32,'配置無效或已滿');a.presets.push({...structuredClone(a.presets[i]),title:a.presets[i].title.slice(0,21)+' 副本'});break;
  case 'drop':check(num(i)&&a.presets[i],'配置無效');a.presets.splice(i,1);break;
  case 'apply':{
-  const p=a.presets[i];check(num(i)&&p,'配置無效');
+  const saved=a.presets[i];check(num(i)&&saved,'配置無效');
+  const parts=b.parts??saved.parts;
+  check(Array.isArray(parts)&&parts.length&&new Set(parts).size===parts.length&&parts.every(t=>saved.parts.includes(t)),'請選擇已保存的產業');
+  const p={...saved,parts};
   const quote=retrofit(v,p);
   check(!quote.conflicts,'有工單衝突，請先結單');
   check(quote.staff<=Village.idle(v),'調派人手不足');
@@ -477,5 +545,5 @@ function act(g,v,b){
  }
  return '已更新村務安排'
 }
-globalThis.Estate={names,ratios,types,seasonOpen,has,init,labels,managed,loss,waste,roleStat,scale,specialty,sites,fixed,spec,connect,available,mine,quota,fee,arrivals,research,journal,enabled,stationLimit,speed,practice,retrofit,chain,distribute,before,act};
+globalThis.Estate={shopQuote,names,ratios,types,seasonOpen,has,init,labels,managed,loss,waste,roleStat,scale,specialty,sites,fixed,spec,connect,available,mine,quota,fee,arrivals,research,journal,enabled,stationLimit,speed,practice,retrofit,chain,distribute,before,act};
 })();

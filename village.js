@@ -158,7 +158,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       if(!rest) break;
       const q=Math.min(get(v,k),Math.ceil(rest/weight(k)));
       if(!q) continue;
-      v.stock[k]-=q;
+      v.stock[k]-=q;Core.movement?.(v.stock,k,-q);
       rest-=q*weight(k);
       if(v.lots?.[k])v.lots[k]=Industry.distribution(v,k);
       if(rest<0){ v.rationLeft=-rest;rest=0; }
@@ -168,7 +168,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   function add(v,k,n) {
     if(!Object.hasOwn(Data.items,k) || !Number.isFinite(n) || n<1) return 0;
     const q=Math.min(Math.floor(n),free(v));
-    if(q){if(v.lots?.[k])v.lots[k]=Industry.distribution(v,k);v.stock[k]=get(v,k)+q;}
+    if(q){if(v.lots?.[k])v.lots[k]=Industry.distribution(v,k);v.stock[k]=get(v,k)+q;Core.movement?.(v.stock,k,q);}
     return q;
   }
   function put(v,k,n) {
@@ -275,7 +275,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
     for(const [k,n] of entries(v.buffer)){
       const q=put(v,k,n);
       moved+=q;
-      if(q&&v.econ){v.stock[k]-=q;Industry.move(Industry.buffer(v),v,k,q)}else v.buffer[k]-=q;
+      if(q&&v.econ){v.stock[k]-=q;Industry.move(Industry.buffer(v),v,k,q,0,false)}else v.buffer[k]-=q;
       if(!v.buffer[k]) delete v.buffer[k];
     }
     return moved;
@@ -315,16 +315,17 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       Object.assign(f,field(f.next||f.crop),{workers:f.workers,next:null,reclaimed:!!f.reclaimed&&!quantity});
     }
     if(day!==90) return;
-    let lost=0;
+    let lost=0;const receipts=[];
     for(const [k,n] of entries(goods).sort(([a],[b])=>weight(b)-weight(a))){
       const remain=n-put(v,k,n);
       const buffered=Math.min(remain,Math.max(0,capacity(v)-total(v.buffer)));
       v.buffer[k]=(v.buffer[k]||0)+buffered;
       if(v.econ)Industry.output(g,v,k,n-remain,buffered);
+      receipts.push({k,put:n-remain,buffered,lost:remain-buffered});
       lost+=remain-buffered;
     }
-    v.lastHarvest={day:g.day,goods,fields,lost};
-    Core.log(g,v,'秋收 '+(list(goods)||'無收穫')+'。田間暫存 '+total(v.buffer)+(lost?'，損失 '+lost:'')+'。冬季可調派農夫。','event');
+    v.lastHarvest={day:g.day,goods,fields,lost,receipts};
+    Core.log(g,v,'秋收 '+(list(goods)||'無收穫')+'。'+receipts.map(r=>name(r.k)+' 入庫 '+r.put+'、暫存 '+r.buffered+'、損失 '+r.lost).join('；')+'。冬季可調派農夫。','event');
   }
 
 
@@ -352,6 +353,25 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       spent && food(v)-spent<keep(v)?'保留口糧中':
       room<Math.max(0,keep(v)-food(v)+spent)?'倉位不足':'';
     return {req,block,out:r.out};
+  }
+  function selectedNeeds(v,ids){
+    const pool={},need={},missing={},held=[];
+    for(const i of ids){
+      const w=v.shops[i];if(!w)continue;
+      if(w.batch||w.refit||w.paused){held.push((i+1)+' 坊'+(w.batch?'已投料':w.refit?'改裝':'暫停'));continue}
+      const r=recipe(w.key),type=r.workshop,req={...batchPlan(v,w).req};
+      if(w.authorized&&Estate.managed(v,type)){
+        for(const [k,n] of entries(req))if(!recipe(k))req[k]+=Estate.waste(v,type+'/'+k,n,w.autoRate??Estate.loss(v,type),false)
+      }
+      const plan=Industry.planInput(v,w,req,false,pool);
+      for(const [k,n] of entries(req)){
+        need[k]=(need[k]||0)+n;
+        missing[k]=(missing[k]||0)+(plan.missing[k]||0)
+      }
+    }
+    return '<small>按坊號各估一批，依選料品質共用村庫。含目前託管損耗估值，未扣隨機節煤，未計在途與待卸。'+held.join('、')+'</small>'+
+     entries(need).sort(([a],[b])=>missing[b]-missing[a]).map(([k,n])=>
+      '<button type="button" class="ghost" onclick="UI.obtain(&quot;'+k+'&quot;)">'+name(k)+' · 需 '+n+' · 可抵 '+(n-missing[k])+(missing[k]?' · ! 缺 '+missing[k]:' · ✓ 足量')+' ›</button>').join('')
   }
   function shopRate(v,w) {
     const type=recipe(w.key).workshop, c=v.tech.craft, l=v.tech.gewu||0;
@@ -466,7 +486,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   }
   function completeBuilding(g,v,p) {
     v.buildings[p.key]++;
-    if(p.key==='field') v.fields.push({...field('rice'),workers:0,reclaimed:p.reclaimed!==false});
+    if(p.key==='field') v.fields.push({...field(p.crop||'rice'),workers:0,reclaimed:p.reclaimed!==false});
     if(p.key==='shop') v.shops.push({key:'rope',workers:0,target:0,batch:null,fresh:true});
     if(p.units>1)return;
     v.fame+=3;
@@ -508,7 +528,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   }
   function finances(g,v) {
     const tax=local(v)*v.tax;
-    const charges=costOfDay(v);
+    const publicCost=townCost(v),charges=costOfDay(v);
     const due=charges+v.debt;
     v.gold+=tax;
     const paid=Math.min(v.gold,due);
@@ -523,14 +543,14 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       if(!active&&e.paid!==false) Core.log(g,v,orders[e.key][0]+'暫停。將領返任且經費、糧食充足時恢復。','event');
       e.paid=active;
       if(!active)continue;
-      if(rice)v.stock.rice-=rice;
+      if(rice){v.stock.rice-=rice;Core.movement?.(v.stock,'rice',-rice,'畜牧政令')}
       if(grain)eat(v,grain);
       v.gold-=fee;
       policyCost+=fee;
     }
     v.funded=!!v.edict?.paid;
     if(v.late===1) Core.log(g,v,'庫銀不足，開始欠餉。逾五日每日民心減三。','event');
-    return {day:g.day,tax,charges,paid,policyCost};
+    return {day:g.day,tax,charges,paid,policyCost,publicCost,owed:v.debt};
   }
   function upkeep(g,v,hearth) {
     let cold=0;
@@ -572,25 +592,25 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   function tick(g,v) {
     if(v.lastTick>=g.day) return;
     v.lastTick=g.day;
-    const localLedger=finances(g,v);
+    Core.source?.(v,'戶計');const localLedger=finances(g,v);
     const healing=effective(v,'medicine')?1.5+chief(v,'招撫格物','醫術'):1;
     v.sick=v.sick.map(n=>n-healing).filter(n=>n>0);
     refill(v);
-    flush(v);
-    if(v.admin)Estate.before(g,v);
-    sow(g,v);
+    Core.source?.(v,'暫存補入');flush(v);
+    Core.source?.(v,'主管配置');if(v.admin)Estate.before(g,v);
+    Core.source?.(v,'田畝收成');sow(g,v);
     const loan=[];
     if(v.admin&&v.huntAuto&&v.missing){
      for(const key of v.admin.backup)if(v.jobs[key]&&v.missing>0){v.jobs[key]--;v.jobs.hunters++;v.missing--;loan.push(key)}
     }
-    hunt(g,v);
-    const hearth=gather(g,v);
+    Core.source?.(v,'狩獵');hunt(g,v);
+    Core.source?.(v,'採集');const hearth=gather(g,v);
     if(v.econ){if(v.admin)Estate.mine(g,v);else Industry.raw(g,v)}
     for(const k of loan){v.jobs[k]++;v.jobs.hunters--;v.missing++}
-    progressBarn(g,v);
-    progressShops(g,v);
-    Object.assign(localLedger,upkeep(g,v,hearth),{hearth});
-    flush(v);
+    Core.source?.(v,'育種');progressBarn(g,v);
+    Core.source?.(v,'工坊');progressShops(g,v);
+    Core.source?.(v,'糧食與取暖');Object.assign(localLedger,upkeep(g,v,hearth),{hearth});
+    Core.source?.(v,'暫存補入');flush(v);
     if(v.admin)Estate.arrivals(g,v);
     if(!v.admin&&v.gate<18 && g.day%6===0 && v.morale>=35) v.gate=Math.min(18,v.gate+1+(v.morale>=80?1:0));
     if(!v.admin&&v.gate<18 && g.day%6===0&&effective(v,'enlist')&&v.morale>=35)v.gate=Math.min(18,v.gate+1);
@@ -599,11 +619,11 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
     if(g.day%10===0 && v.morale>=70) v.fame+=4;
     if(dateInYear(g)===90 && total(v.lastHarvest.goods)>0) v.fame+=15;
     for(const k of ['farm','craft']) v.tools[k]=Math.max(0,v.tools[k]-1);
-    construct(g,v);
+    Core.source?.(v,'營造');construct(g,v);
     if(v.admin)Estate.practice(g,v);
-    advanceStudy(g,v);
+    Core.source?.(v,'研習');advanceStudy(g,v);
     v.balance.unshift(localLedger);
-    v.balance.length=Math.min(v.balance.length,30);
+    v.balance.length=Math.min(v.balance.length,60);
   }
 
 
@@ -612,8 +632,16 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
     const has=obj=>typeof k==='string'&&Object.hasOwn(obj,k);
     const row=arr=>Number.isInteger(i)&&i>=0&&i<arr.length&&arr[i];
     switch(a.type){
+      case 'v.queue': {
+        const j=i+n;
+        check(Number.isInteger(i)&&Number.isInteger(n)&&n!==0&&v.plans[i]?.key===k&&v.plans[i]&&v.plans[j]&&
+          (a.recordId==null||a.recordId===v.plans[i].recordId),'施工順序已變更，請重新選擇');
+        const [plan]=v.plans.splice(i,1);v.plans.splice(j,0,plan);
+        return '施工順序已更新，保留各項進度與預付材料'
+      }
       case 'v.hire':
         check(Number.isInteger(n)&&n>0&&n<=v.gate,'村口流民不足');
+        check(!v.admin||n<=v.admin.quota-v.admin.used,'本季安置額度不足');
         check(v.pop+n<=housing(v),'請增建民房');
         check(!v.admin||!v.short&&v.morale>=35,'斷糧或民心低於35，暫停安置');
         check(v.gold>=Estate.fee(v)*n,'安置費不足');
@@ -666,6 +694,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       case 'v.reserve':check([0,5,15,30].includes(n),'口糧保留天數無效');v.reserve=n;break;
       case 'v.build':{
         check(has(buildings)&&v.plans.length<5,'請先完成目前工程');
+        if(k==='field'&&a.crop!=null)check(crops.includes(a.crop),'請選擇田地作物');
         const p=buildPrice(v,k);
         const units=n??1;
         check(Number.isSafeInteger(units)&&units>0&&units<=200000&&(units===1||['house','field','store','ranch','shop'].includes(k)),'批量無效');
@@ -677,7 +706,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
          lots[key]=Industry.take(v,key,q-extra)
         }else take(v,cost);
         v.gold-=p.fee*units;
-        v.plans.push({key:k,left:p.work,work:p.work,...(v.admin?{units,lots,fee:p.fee,cost:p.cost}:{})});
+        v.plans.push({key:k,...(k==='field'&&a.crop?{crop:a.crop}:{}),left:p.work,work:p.work,...(v.admin?{units,lots,fee:p.fee,cost:p.cost}:{})});
         return buildings[k][0]+'已排入工程'+(!v.jobs.builders?'，請派營造隊':'');
       }
       case 'v.breed':{
@@ -760,11 +789,11 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
         v.stock[k+'_tools']--;v.tools[k]=30;break;
       case 'v.heal':
         check(v.sick.length&&get(v,'hemostatic')>0,'須有負傷獵戶及止血散');
-        v.stock.hemostatic--;v.sick.shift();refill(v);return '獵戶已復原';
+        v.stock.hemostatic--;Core.movement?.(v.stock,'hemostatic',-1,'療傷');v.sick.shift();refill(v);return '獵戶已復原';
       case 'v.release': {
         check(has(Data.items)&&Number.isSafeInteger(n)&&n>=1&&n<=get(v,k),'數量無效');
         const before=free(v);
-        v.stock[k]-=n;
+        v.stock[k]-=n;Core.movement?.(v.stock,k,-n,'丟棄');Core.source?.(v,'暫存補入');
         const moved=flush(v),after=free(v),delta=after-before;
         return '已丟棄'+name(k)+' '+n+' 件，暫存補入 '+moved+' 件，空位'+
           (delta<0?'減少 '+(-delta):'增加 '+delta)+'，現餘 '+after+' 位';
@@ -792,7 +821,10 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   function btn(text,type,params={},blocked=false,css='',label=''){
     return `<button class="${css}" ${blocked?'disabled':''} ${label?'aria-label="'+label+'"':''} onclick="UI.act(${attrs({type:'v.'+type,...params})})">${text}</button>`;
   }
-  const link = (title,tab) => `<button class="ghost" onclick="UI.show('${tab}')">${title} ›</button>`;
+  const link = (title,tab) => {
+    const key=title==='收支'?'ledger':({farm:'people',policy:'law',stock:'goods',build:'work'})[tab];
+    return `<button class="ghost" onclick="${key?"UI.page('"+tab+"','"+key+"')":"UI.desk('manual')"}">${title} ›</button>`
+  };
   const opts = (pairs,sel) => pairs.map(([k,label])=>`<option value="${k}" ${sel===k?'selected':''}>${label}</option>`).join('');
   const choose = (items,key,type,i,off=false) => `<select aria-label="${type==='crop'?'改種作物':'選擇配方'}" ${off?'disabled':''} onchange="UI.act({type:'v.${type}',i:${i},key:this.value})">${opts(items,key)}</select>`;
   const selectOne = (choices,k,type,title) => `<select aria-label="${title}" onchange="UI.act({type:'v.${type}',n:+this.value})">${opts(choices,k)}</select>`;
@@ -804,81 +836,162 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   };
   const meta = data => '<div class="vl-meta">'+data.map(([k,n])=>`<span>${k} <strong>${n}</strong></span>`).join('')+'</div>';
   const values = obj => '<div class="vl-ledger">'+entries(obj).map(([k,n])=>`<div><span>${k}</span><b>${n}</b></div>`).join('')+'</div>';
-  const avail = v => Math.max(0,Math.min(v.gate,housing(v)-v.pop,Math.floor(v.gold/Estate.fee(v))));
+  const avail = v => v.admin&&(v.short||v.morale<35)?0:Math.max(0,Math.min(v.gate,v.admin?v.admin.quota-v.admin.used:Infinity,housing(v)-v.pop,Math.floor(v.gold/Estate.fee(v))));
   const art = (title,sub)=>`<div class="vl-art"><h3>${title}</h3><span>${sub}</span></div>`;
   function paged(v,key,list,fn){
-    const start=Math.min(v.admin?.[key+'Page']||0,Math.max(0,Math.floor((list.length-1)/20)*20));
-    const nav=n=>'<button onclick="UI.act({type:&#39;manage&#39;,op:&#39;page&#39;,k:&#39;'+key+'&#39;,n:'+n+'})">'+(n>start?'下頁':'上頁')+'</button>';
+    const start=Math.min(globalThis.UI?.ui?.[key+'Offset']||0,Math.max(0,Math.floor((list.length-1)/20)*20));
+    const nav=n=>'<button onclick="UI.set(&quot;'+key+'Offset&quot;,'+n+')">'+(n>start?'下頁':'上頁')+'</button>';
     return [(list.length>20?(start?nav(start-20):'')+(start+1)+'–'+Math.min(list.length,start+20)+' / '+list.length+(start+20<list.length?nav(start+20):''):''),...list.slice(start,start+20).map((x,i)=>fn(x,start+i))]
   }
+  function slaughterNote(v,w){
+    if(!w.key.startsWith('butcher_'))return '';
+    const k=w.key.slice(8),stock=get(v,k),count=w.batch?Math.max(0,w.target-1):w.target;
+    const remaining=Math.max(0,stock-count);
+    return '<small class="'+(w.restock||remaining<2?'warn':'')+'">種畜 '+stock+' 隻 · 每批消耗 1 隻 · '+(w.restock?'自動補貨可能用盡種畜':'未投料批次 '+count+' · 完成後預計餘 '+remaining+' 隻')+'。育種至少留 2 隻。</small>'
+  }
+  const subpage=k=>globalThis.UI?.section?.(k);
+  function staffing(g,v){
+    const ui=globalThis.UI.ui,mode=ui.staffFilter||'all',spare=idle(v),winter=dateInYear(g)>90;
+    const rows=[],tabs={all:'全部',wild:'林礦與獵隊',field:'田畝',shop:'工坊',builders:'營造',short:'缺人'};
+    function add(group,key,i,title,n,cap,need,reason){
+      const gap=Math.max(0,need-n);
+      if(mode!=='all'&&mode!==group&&!(mode==='short'&&gap))return;
+      rows.push({key,i,title,n,cap,gap,reason})
+    }
+    for(const [key,title] of entries(jobs)){
+      const n=v.jobs[key]||0,hunt=key==='hunters',build=key==='builders';
+      const resting=hunt&&v.huntLimit&&days(v)>=v.huntLimit;
+      const work=(v.military?.work.length||0)+Number(!!v.plans.length);
+      const need=build?work:hunt?resting?0:Math.max(5,Math.ceil(n/5)*5):1;
+      const note=build?'軍工占用 '+militaryBuilders(v)+' 人 · '+(work?'工程待辦':'目前無工程'):hunt?resting?'存糧已達休獵線':Math.floor(n/5)+' 隊 · 五人成隊':key==='extract'?name(v.econ.extract):key==='wood'&&!v.forest?'林木耗盡':'每人獨立出勤';
+      add(build?'builders':'wild',key,0,title,n,1e8,need,note)
+    }
+    v.fields.forEach((f,i)=>add('field','field',i,'第 '+(i+1)+' 田 · '+name(f.crop),f.workers,5,winter?0:1,winter?'冬季休耕':f.workers?'出勤 '+f.days+' 日':'無人耕作'));
+    v.shops.forEach((w,i)=>{
+      const reason=w.refit?'改裝中':w.paused?'已暫停':w.batch?w.batch.left?'':'等候倉位':!w.target&&!w.restock?'未排工單':batchPlan(v,w).block;
+      add('shop','shop',i,'第 '+(i+1)+' 坊 · '+recipe(w.key).label,w.workers,6,reason?0:1,reason||(w.workers?'生產中':'缺工停產'))
+    });
+    const need=rows.reduce((n,r)=>n+r.gap,0);
+    return box('人力調度 · 閒人 '+spare+' 人',
+      '<div class="flow-links">'+entries(tabs).map(([id,label])=>'<button class="'+(id===mode?'gold':'ghost')+'" onclick="UI.staff(&quot;'+id+'&quot;)">'+label+'</button>').join('')+'</div>'+
+      '<small>所列部門按最低開工人數、獵戶成隊估算，共需增派 '+need+' 人。'+(need>spare?'尚缺 '+(need-spare)+' 人。':'派足後餘 '+(spare-need)+' 人。')+'</small>'+
+      (rows.length?paged(v,'staff',rows,r=>line('<button class="ghost" onclick="UI.staffDetail(&quot;'+r.key+'&quot;,'+r.i+')">'+r.title+' ›</button>',r.reason+(r.gap?' · 尚缺 '+r.gap+' 人':'')+(r.key==='field'&&v.fields[r.i].auto?' · 手調會停止自動派工':''),adjust(v,r.key,r.n,r.i,r.cap))).join(''):'<p>目前沒有符合條件的職務。</p>')+
+      '<div class="flow-links"><button onclick="UI.page(&quot;farm&quot;,&quot;ranch&quot;)">牧場人力</button><button onclick="UI.page(&quot;army&quot;,&quot;live&quot;)">行軍人力</button><button onclick="UI.desk(&quot;fleet&quot;)">商隊人力</button></div>')
+  }
   function farmView(g,v) {
+    const sub=subpage('farm');
+    if(sub==='staff')return staffing(g,v);
     const yr=dateInYear(g), winter=yr>90;
     const j=v.jobs,h=j.hunters,ready=Math.floor(h/5),hired=avail(v);
     const teams=ready?'可出勤 '+ready+' 隊':'差 '+(5-h)+' 人成隊';
     const status=v.huntLimit&&days(v)>=v.huntLimit?'存糧充裕，今日休獵':!free(v)?'倉滿停獵':ready?'今日出勤':'人手不足';
+    const changes=(v.cashLog||[]).find(r=>r.day===g.day)?.lines.filter(r=>r[4])||[];
     let people=box('戶籍與安置',
-      line('村口流民 '+v.gate+' 人','每人安置費 '+Estate.fee(v)+' 文，尚餘 '+(housing(v)-v.pop)+' 空床',
-        btn('招募 1 人','hire',{n:1},!hired)+(hired>1?btn('全招 '+hired+' 人','hire',{n:hired},false,'gold'):''))
+      line('村口流民 '+v.gate+' 人','每人安置費 '+Estate.fee(v)+' 文，尚餘 '+(housing(v)-v.pop)+' 空床 · 本季餘 '+(v.admin?v.admin.quota-v.admin.used:v.gate)+' 額 · 可安置 '+hired+' 人，需 '+(hired*Estate.fee(v))+' 文'+(v.short?' · 斷糧停招':v.morale<35?' · 民心不足':''),
+        `<label>安置人數 <input type="number" min="1" max="${hired}" value="${hired?1:0}" ${hired?'':'disabled'} oninput="this.parentElement.nextElementSibling.textContent=this.value&&this.validity.valid?'餘 '+(${v.gold}-this.value*${Estate.fee(v)})+' 文 · 空床 '+(${housing(v)-v.pop}-this.value):'請輸入可招人數'"></label><small>${hired?'餘 '+(v.gold-Estate.fee(v))+' 文 · 空床 '+(housing(v)-v.pop-1):'暫不可招'}</small><button ${hired?'':'disabled'} onclick="const f=this.previousElementSibling.previousElementSibling.querySelector('input');if(f.value&&f.reportValidity())UI.act({type:'v.hire',n:+f.value})">安置</button>`+btn('招募 1 人','hire',{n:1},!hired)+(hired>1?btn('全招 '+hired+' 人','hire',{n:hired},false,'gold'):''))
+      +line('在村 '+local(v)+' 人 · 在外 '+(v.pop-local(v))+' 人','今日戶籍增減 · '+(changes.map(([tag,,,,n])=>Core.escape(tag)+' '+(n>0?'+':'')+n).join('、')||'尚無異動'))
       +values({'在村將領':v.heroes.length-held(v)-columns(v).length-tradeLeaders(v),'待歸將領':held(v),'出征將領':columns(v).length,'駐隊':(v.corps||[]).reduce((s,c)=>s+c.count,0),'後備':total(v.troops),'行軍士卒':deployed(v),'行商':v.traders+tradeLeaders(v),'戰傷':v.hurt,'獵傷':v.sick.length})
       +(v.sick.length?line('獵戶傷休','最快 '+Math.ceil(Math.min(...v.sick)/(effective(v,'medicine')?1.5+chief(v,'招撫格物','醫術'):1))+' 日康復',btn('用止血散','heal',{},!get(v,'hemostatic'))):'')
-      +'<small>每六日民心達 35 有流民到訪，達 80 可多招一人。</small>',
+      +'<div class="flow-links"><button onclick="UI.page(&quot;army&quot;,&quot;live&quot;)">外勤去向</button><button onclick="UI.page(&quot;army&quot;,&quot;care&quot;)">處置傷兵</button><button onclick="UI.desk(&quot;manual&quot;)">行商隊伍</button></div><small>每六日民心達 35 有流民到訪，達 80 可多招一人。</small>',
       tag('民心 '+v.morale));
+    const pick=globalThis.UI?.ui?.pickSource;
     let crews=box('山林與採集',
+      (v.econ&&pick&&Industry.materials.includes(pick)&&pick!==v.econ.extract?`<p>工坊缺料 · 預選 ${name(pick)}。改採會清除 ${name(v.econ.extract)} 已累積的 ${v.econ.effort} 工量。 <button onclick="UI.extract({value:'${pick}'})">改採${name(pick)}</button></p>`:'')+
       line(jobs.hunters+' · '+teams,'五人一隊，'+status,adjust(v,'hunters',h))+
       line('獵戶調度','遇險缺員時從閒人中遞補',selectOne([[20,'存糧 20 日休獵'],[40,'存糧 40 日休獵'],[0,'持續狩獵']],v.huntLimit,'limit','休獵條件')+btn(v.huntAuto?'自動補員 ✓':'自動補員','auto',{},false,v.huntAuto?'':'ghost'))+
       line('伐木','林木 '+v.forest+'，每人每日基礎 30 木',adjust(v,'wood',j.wood))+
       line('採石','每人每日基礎 10 石、2 黏土',adjust(v,'stone',j.stone))+
       (v.econ?line('採礦與採集','每人每日累積 '+Math.round(v.admin?36*(1+.15*tech(v,'E3')+.2*tech(v,'E8')+.08*!!v.tools.craft+v.tech.craft/12)*Estate.spec(v,v.econ.extract==='fish'?'wild':v.econ.extract).factor:(36+v.tech.craft*3)*(v.tools.craft?1.08:1))+' 工量，改採會重算進度',adjust(v,'extract',j.extract))+
-      '<select aria-label="採集目標" onchange="UI.act({type:\'v.extract\',key:this.value})">'+opts(Industry.materials.map(k=>[k,name(k)+' · 每件 '+Industry.labor(v,k)+' 工量'+(Data.towns[v.home].goods.includes(k)?' · 當地盛產':'')]),v.econ.extract)+'</select><small>已累積 '+v.econ.effort+' 工量，採至倉容的 12% 停工。鄰城的盛產項目較省工。</small>':'')+
+      '<select aria-label="採集目標" onchange="UI.extract(this)">'+opts(Industry.materials.map(k=>[k,name(k)+' · 每件 '+Industry.labor(v,k)+' 工量'+(Data.towns[v.home].goods.includes(k)?' · 當地盛產':'')]),v.econ.extract)+'</select><small>已累積 '+v.econ.effort+' 工量，採至倉容的 12% 停工。鄰城的盛產項目較省工。</small>':'')+
       line('營造隊',militaryBuilders(v)?'軍工優先 '+militaryBuilders(v)+' 人':v.plans.length?'每人每日加耗一份口糧':'暫無工程，可調去別處',adjust(v,'builders',j.builders))+
       '<small>木、石、黏土分別採至倉容的 25%、15%、5% 即停。</small>');
     const foodPlan=box('糧食來源',
       values({'現有口糧':food(v),'每日需糧':need(v),'鮮肉':get(v,'fresh_meat'),'大米':get(v,'rice')})+
       meter(days(v),30)+'<small>鮮肉每件兩份，其餘口糧每件一份。先吃鮮肉，再吃米與加工糧。</small>'+
       (v.lastHarvest?line('上次秋收',list(v.lastHarvest.goods)||'無收穫')+
-        (v.lastHarvest.fields?'<details><summary>第 '+v.lastHarvest.day+' 日逐田收成</summary>'+v.lastHarvest.fields.slice(0,100).map((f,i)=>
+        (v.lastHarvest.receipts||[]).map(r=>line(name(r.k),'入庫 '+r.put+' · 暫存 '+r.buffered+' · 損失 '+r.lost)).join('')+
+        (v.lastHarvest.fields?'<details><summary>第 '+v.lastHarvest.day+' 日逐田收成</summary>'+paged(v,'harvest',v.lastHarvest.fields,(f,i)=>
           line('第 '+(i+1)+' 畝 · '+name(f.crop),'出勤 '+f.days+' 日，收 '+f.quantity+' 件')).join('')+'</details>':''):''),
+
       link('查看庫存','stock'));
     const grain=grainPlan(g,v);
     const scale=grain?.full?'暫緩糧田出勤':'依排班耕種';
     const expected=winter?0:v.fields.reduce((n,f)=>n+nextYield(g,v,f),0);
     const room=free(v)+Math.max(0,capacity(v)-total(v.buffer));
+    const fullYield=f=>{
+      const ref={...field(f.crop),workers:Math.max(1,f.workers),bean:f.bean};
+      tend(ref,cropMult(v,ref,g),policy(v),90);
+      return Math.floor(harvest(ref)*(f.reclaimed?1.5:1))
+    };
     const fields=box('田畝 · '+(winter?'冬季休耕':'秋末統收'),
       '<small>'+(winter?'現在可換種或暫時抽調農夫，開春記得派回。':'有人耕作才計出勤。每多一人，當日累積 1% 收成加成。首日出勤前可改種。')+'</small>'+
       (v.econ?line('秋收控產', (winter?'下季生效':scale)+'。只控制大米、小麥、黃豆，保留派工與輪作。',selectOne([[0,'全力耕作'],...[120,180,240,360].map(n=>[n,'留糧 '+n+' 日'])],v.econ.grainDays||0,'grainDays','秋收控產'))+
-       (winter?'':tip('全勤估收 '+expected+' 件 · 村庫與田間現餘 '+room+' 位。'+(expected>room?'如庫存未下降，秋收可能損失。':''))):'')+
-      paged(v,'field',v.fields,(f,i)=>line((i+1)+'　'+choose(crops.map(k=>[k,name(k)]),f.crop,'crop',i,!!f.days),
-      winter?'春一日再耕':'出勤 '+f.days+' 日 · 全勤估收 '+nextYield(g,v,f),adjust(v,'field',f.workers,i,5))+
+       (winter?'':tip('保持排班估收 '+expected+' 件 · 村庫與田間現餘 '+room+' 位。'+(expected>room?'估計缺 '+(expected-room)+' 位，請先騰出庫位。':'')) )+'<div class="flow-links"><button onclick="UI.page(&quot;stock&quot;,&quot;goods&quot;)">查看庫位與待卸</button><button onclick="UI.desk(&quot;banks&quot;)">庫房調撥</button></div>':'')+
+      paged(v,'field',v.fields,(f,i)=>line('<span data-subject="field'+i+'">'+(i+1)+'</span>　'+choose(crops.map(k=>[k,name(k)]),f.crop,'crop',i,!!f.days),
+      winter?'春一日再耕':'本年已過 '+(yr-1)+'/90 日 · 有效出勤 '+f.days+'/90 日<br>精耕 +'+f.bonus+'% · 已累積 '+Math.floor(harvest(f)*(f.reclaimed?1.5:1))+' 件<br>照目前排班續耕估收 '+nextYield(g,v,f)+' 件 · 同條件全勤參照 '+fullYield(f)+' 件',adjust(v,'field',f.workers,i,5)+(idle(v)===0&&f.workers<5?`<button onclick="UI.hireFor('field${i}')">前往安置</button>`:''))+
       (winter?'':`<label class="vl-rotation">秋收後輪作<select onchange="UI.act({type:'v.rotate',i:${i},key:this.value})">${opts([['repeat','沿用原種'],...crops.map(k=>[k,name(k)])],f.next||'repeat')}</select></label>`)).join('')+
       line('下期輪作','秋收自動交割，冬季仍可逐田修改',btn('全數沿用','repeat',{},false,'ghost')),
       tag(winter?'距開春 '+(121-yr)+' 日':'含今日餘 '+(91-yr)+' 日'));
     const ranch=box('牧場 · '+v.barn.length+' / '+v.buildings.ranch,
       v.buildings.ranch?paged(v,'barn',v.barn,b=>line(name(b.key)+'育種','牧人育種 · 產 '+b.count+' 隻',tag(b.left?'餘 '+Math.ceil(b.left/husbandry(v,b.key))+' 日':'等候入庫'))).join('')+
-      entries(feeds).map(([k,[d,r,n]])=>line(name(k)+' ×'+get(v,k),(breedCost(v,r)+(k==='pig'?n*(tech(v,'D6')?21:24):0))+' 米 · '+Math.ceil(d*100/husbandry(v,k))+' 日 · 新增 '+n+' 隻',btn('育種','breed',{key:k},get(v,k)<2||idle(v)<3||v.barn.length>=v.buildings.ranch))).join(''):
+      entries(feeds).map(([k,[d,r,n]])=>{
+        const cost=breedCost(v,r)+(k==='pig'?n*(tech(v,'D6')?21:24):0),why=[];
+        if(get(v,k)<2)why.push('缺種畜 '+(2-get(v,k)));
+        if(idle(v)<3)why.push('缺牧人 '+(3-idle(v)));
+        if(v.barn.length>=v.buildings.ranch)why.push('無空欄');
+        if(get(v,'rice')<cost)why.push('缺米 '+(cost-get(v,'rice')));
+        if(food(v)-cost<keep(v))why.push('低於保糧 '+(keep(v)+cost-food(v))+' 份');
+        if(free(v)+cost<n)why.push('倉位不足');
+        return line(name(k)+' ×'+get(v,k),'留種 2 隻 · '+cost+' 米 · '+Math.ceil(d*100/husbandry(v,k))+' 日 · 新增 '+n+' 隻<small>'+why.join('、')+'</small>',btn('育種','breed',{key:k},!!why.length))
+      }).join(''):
       '<small>建造牧場後，從商路購進種畜，在村中繁育。</small>',link('營造','build'));
     return meta([['戶籍',v.pop+'/'+housing(v)],['閒人',idle(v)],['村糧',days(v)+' 日'],['農田',v.fields.length+' 畝']])+
       tip(v.missing?'獵戶遇險，尚缺 '+v.missing+' 人。招募或調出閒人，明早自動補員。':h%5?'目前 '+(h%5)+' 名獵戶未成隊。可補足五人或另派職務。':'')+
-      pair(people+crews+ranch,foodPlan+fields);
+      (sub?({people:people+foodPlan,fields,wild:crews,ranch,admin:''})[sub]:pair(people+crews+ranch,foodPlan+fields));
   }
   function shopsView(v){
     if(!v.shops.length) return '<small>建造工坊後，可派工匠把原料製成軍械、藥材或商貨。</small>';
     const catalogue=entries(types).map(([type,label])=>[label,entries({...Data.items,...slaughter})
       .filter(([,r])=>r.workshop===type&&r.req).map(([k])=>[k,recipe(k).label])]);
-    return paged(v,'shop',v.shops,(w,i)=>{
+    const filters={all:'全部',material:'待料或受阻',staff:'缺工',idle:'未排單',storage:'等倉位',refit:'改裝中',paused:'已暫停',active:'生產中'};
+    const ui=globalThis.UI?.ui||{},mode=ui.workFilter||'all',key=ui.workItem||'';
+    const totals={all:v.shops.length},rows=[];
+    v.shops.forEach((w,i)=>{
+      const flag=w.paused?'paused':w.refit?'refit':w.batch&&!w.batch.left?'storage':
+        !w.target&&!w.restock&&!w.batch?'idle':!w.workers?'staff':!w.batch&&batchPlan(v,w).block?'material':'active';
+      totals[flag]=(totals[flag]||0)+1;
+      if((mode==='all'||mode===flag)&&(!key||w.key===key))rows.push(i)
+    });
+    const size=20,start=Math.min(ui.shopOffset||0,Math.max(0,Math.floor((rows.length-1)/size)*size));
+    const pick=Array.from(new Set(v.shops.map(w=>w.key))).map(k=>[k,recipe(k).label]);
+    const head='<div class="flow-links">'+entries(filters).map(([k,t])=>`<button class="${k===mode?'gold':'ghost'}" onclick="UI.work('workFilter','${k}')">${t} ${totals[k]||0}</button>`).join('')+
+      `<select aria-label="依產物篩選" onchange="UI.work('workItem',this.value)">${opts([['','全部產物'],...pick],key)}</select></div>`+
+      line('符合 '+rows.length+' 坊',rows.length?(start+1)+'–'+Math.min(start+size,rows.length):'請改選條件',
+       (start?`<button onclick="UI.set('shopOffset',${start-size})">上頁</button>`:'')+
+       (start+size<rows.length?`<button onclick="UI.set('shopOffset',${start+size})">下頁</button>`:''));
+    const tools=`<details class="shop-bulk" data-matches="${rows.join(',')}"><summary>勾選工坊 · 批量安排</summary><div class="flow-links">
+     <button onclick="UI.markShops(true)">全選本頁</button><button onclick="UI.markShops('all')">全選符合 ${rows.length} 坊</button><button onclick="UI.markShops(false)">清除勾選</button><output aria-live="polite"></output>
+     <select id="shop-action" aria-label="批量操作" onchange="UI.shopFields()"><option value="staff">每坊工匠</option><option value="order">排固定批次</option><option value="stock">補至庫存</option><option value="refit">改裝</option><option value="pause">暫停</option><option value="resume">恢復</option></select>
+     <input id="shop-n" oninput="UI.shopFields()" type="number" min="0" max="6" aria-label="批量數量" value="1">
+     <select hidden id="shop-recipe" onchange="UI.shopFields()" aria-label="改裝配方">${opts(catalogue.flatMap(([,products])=>products),'')}</select>
+     <button class="gold" onclick="UI.shopSubmit()">預覽並確認</button></div><div class="flow-links" data-combined></div></details>`;
+    return head+tools+rows.slice(start,start+size).map(i=>{
+      const w=v.shops[i];
       const r=recipe(w.key),p=batchPlan(v,w),b=w.batch,quote=remodelPrice(v,w);
-      const left=b?b.left:r.days*100, rate=w.workers*shopRate(v,w);
-      const status=w.paused?'暫停':w.refit?'改裝中':b&&!left?'等候倉位':!w.target&&!w.restock?'未排工單':!w.workers?'待派工匠':!b&&p.block?p.block:
+      const left=b?b.left:r.days*100, rate=w.workers*Math.min(400,shopRate(v,w));
+      const status=w.paused?'暫停':w.refit?'改裝中':b&&!left?'等候倉位':!b&&!w.target&&!w.restock?'未排工單':!w.workers?'待派工匠':!b&&p.block?p.block:
         '本批約 '+Math.ceil(left/rate)+' 日';
-      const intro=line('第 '+(i+1)+' 坊 · '+status,'工匠上限六人',adjust(v,'shop',w.workers,i,6));
+      const intro=line('<label data-subject="shop'+i+'"><input type="checkbox" onchange="UI.markShops(null,this)" data-shop="'+i+'" aria-label="勾選第 '+(i+1)+' 坊"> 第 '+(i+1)+' 坊</label> · '+status,'工匠上限六人',adjust(v,'shop',w.workers,i,6)+(idle(v)===0&&w.workers<6?`<button onclick="UI.hireFor('shop${i}')">前往安置</button>`:''));
       const pause=btn(w.paused?'恢復':'暫停','pauseShop',{i,paused:!w.paused},false,'ghost');
       if(w.refit)return intro+line('改裝為'+recipe(w.refit.key).label,'尚餘 '+Math.ceil(w.refit.days/(effective(v,'craft')?2:1))+' 日',pause);
-      const prompt='改裝將耗木 '+quote.wood+'、石 '+quote.stone+'，基礎 '+quote.days+' 日。';
+      const prompt='改裝將耗木 '+quote.wood+'、石 '+quote.stone+'，基礎 '+quote.days+' 日。'+(w.target||w.restock||w.authorized?'改裝會清除現有排程並收回委任。':'');
       const check=w.fresh?'true':'confirm('+attrs(prompt+'確定改裝？')+')';
       const selector=`<select aria-label="第 ${i+1} 坊配方" ${b?'disabled':''} onchange="if(${check})UI.act({type:'v.product',i:${i},key:this.value});else this.value='${w.key}'">${catalogue.map(([group,products])=>`<optgroup label="${group}">${opts(products,w.key)}</optgroup>`).join('')}</select>`;
       const target=limitOf(v,w.key)||Math.max(20,v.pop*2,...Object.values(r.out));
       const batchOptions=[[0,'停產'],[1,'1 批'],[5,'5 批'],[20,'20 批'],[100,'100 批'],[1000,'1,000 批'],[10000,'10,000 批']];
       if(!batchOptions.some(([n])=>n===w.target))batchOptions.push([w.target,'餘 '+w.target+' 批']);
-      return intro+(v.admin?'<button onclick="UI.act({type:&#39;manage&#39;,op:&#39;allow&#39;,i:'+i+'})">'+(w.authorized?'收回授權':'授權主管')+'</button>':'')+selector+'<small>'+(w.fresh?'首選配方免費，立即啟用。':prompt)+'</small>'+
+      return intro+slaughterNote(v,w)+(v.admin?'<button onclick="UI.act({type:&#39;manage&#39;,op:&#39;allow&#39;,i:'+i+'})">'+(w.authorized?'收回授權':'授權主管')+'</button>':'')+selector+'<small>'+(w.fresh?'首選配方免費，立即啟用。':prompt)+'</small>'+
+        (p.block&&!b?'<div class="flow-short">'+entries(Industry.planInput(v,w,p.req).missing).map(([k,n])=>`<button class="ghost" onclick="UI.obtain('${k}')">${name(k)} 缺 ${n} ›</button>`).join(' · ')+' <button onclick="UI.desk(&quot;banks&quot;)">調撥</button> <button onclick="UI.desk(&quot;market&quot;)">查價</button></div>':'')+
         '<small>'+list(p.req)+' → '+list(r.out)+' · 原工期 '+r.days+' 日</small>'+
         '<small>庫內 '+entries(p.req).map(([k])=>name(k)+' '+get(v,k)).join(' · ')+' ｜ 成品 '+(r.basePrice||0)+' 文參考價</small>'+
         (v.econ?Industry.tierSelect(w,i)+'<small>熟練度 '+(v.econ.skills[Object.keys(r.out)[0]]?.level||0)+' / 100 · '+(b?'本批原料 '+Industry.names[b.source||2]:p.block?p.block:'預計原料 '+Industry.names[Industry.planInput(v,w,p.req).source])+' · 成品上下浮動一階</small>':'')+
@@ -895,22 +1008,55 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
     let work=0;
     const queue=box('施工 · '+v.plans.length+' / 5',
       line('營造隊',rate?'日進度 '+(rate/100)+' 工，依序施工':militaryBuilders(v)?'正在軍工服役，增派人力可繼續施工':'請先派工',adjust(v,'builders',v.jobs.builders))+
-      (v.plans.length?v.plans.map(p=>{
+      (v.plans.length?v.plans.map((p,i)=>{
       work+=Math.ceil((p.left+p.work*((p.units||1)-1))/(p.key==='field'&&effective(v,'reclaim')?1.5:1));
-        return line(buildings[p.key][0],meter(p.work-p.left,p.work),tag(rate?'約 '+Math.ceil(work/rate)+' 日完工':'暫停'));
+        return line(buildings[p.key][0]+(p.key==='field'?' · '+name(p.crop||'rice'):'')+(i?' · 候建':rate?' · 施工中':' · 停工')+` <button data-subject="p${p.recordId}" class="ghost" onclick="UI.watch('p${p.recordId}')">☆ 追蹤</button><select aria-label="調整工程順位" onchange="UI.act({type:'v.queue',i:${i},key:'${p.key}',recordId:${p.recordId},n:+this.value-${i}})">${opts(v.plans.map((_,j)=>[j,'第 '+(j+1)+' 順位']),i)}</select>`, meter(p.work-p.left,p.work),tag(rate?'約 '+Math.ceil(work/rate)+' 日完工':'暫停')+btn('↑','queue',{i,n:-1,key:p.key,recordId:p.recordId},!i,'ghost','工程提前')+btn('↓','queue',{i,n:1,key:p.key,recordId:p.recordId},i===v.plans.length-1,'ghost','工程延後'));
       }).join(''):'<small>尚無工程。選取建築後立即備料，次輪開始施工。</small>'),link('招募','farm'));
     const catalogue=box('村莊建設',entries(buildings).map(([k,[label,desc]])=>{
-      const p=buildPrice(v,k), shortage=entries({...p.cost}).filter(([key,n])=>get(v,key)<n).map(([key,n])=>name(key)+' '+(n-get(v,key)));
+      const p=buildPrice(v,k), shortage=entries({...p.cost}).filter(([key,n])=>get(v,key)<n).map(([key,n])=>'<button class="ghost" onclick="UI.obtain(&quot;'+key+'&quot;)">'+name(key)+' '+(n-get(v,key))+' ›</button>');
       if(v.gold<p.fee) shortage.push((p.fee-v.gold)+' 文');
       return line(label+' · '+v.buildings[k],desc+(p.full?'':'<br>'+list(p.cost)+' · '+p.fee+' 文 · '+(p.work/100)+' 工'+(shortage.length?'<br>尚缺 '+shortage.join('、'):'')),
-        p.full?tag('額滿'):btn(k==='wall'||k==='post'||k==='school'&&v.buildings.school?'擴建':'興建','build',{key:k},!!shortage.length||v.plans.length>=5));
+        p.full?tag('額滿'):k==='field'?'<select aria-label="開田作物">'+opts(crops.map(x=>[x,name(x)]),'rice')+'</select><button '+(shortage.length||v.plans.length>=5?'disabled':'')+' onclick="UI.act({type:&quot;v.build&quot;,key:&quot;field&quot;,crop:this.previousElementSibling.value})">開田</button>':btn(k==='wall'||k==='post'||k==='school'&&v.buildings.school?'擴建':'興建','build',{key:k},!!shortage.length||v.plans.length>=5));
     }).join(''));
     return art('百工營造','備木石，築城郭，開整良田')+
       meta([['木',get(v,'wood')],['石',get(v,'stone')],['庫銀',v.gold],['閒人',idle(v)]])+
-      pair(catalogue,queue+box('工坊產線',shopsView(v),link('倉儲','stock')));
+      (subpage('build')?subpage('build')==='work'?queue+catalogue:subpage('build')==='shops'?box('工坊產線',shopsView(v),link('倉儲','stock')):'':pair(catalogue,queue+box('工坊產線',shopsView(v),link('倉儲','stock'))));
   }
 
 
+  function policyTerms(v,key){
+    if(!key)return '無';
+    return orders[key][0]+' · '+orders[key][1]+' 文／日'+(key==='herding'?'，另耗米 '+v.barn.length*2:key==='reclaim'?'，另耗口糧 5':'')+' · '+orders[key][2]
+  }
+  function policyChange(v,a){
+    const domain=bureau(a.key==='off'?a.previous:a.key),old=edicts(v).find(e=>bureau(e.key)===domain);
+    const next=a.key==='off'?null:a.key;
+    const before=orderCost(v),after=before-(old&&!away(v,old.hero)?orders[old.key][1]:0)+(next?orders[next][1]:0);
+    const person=i=>v.heroes[i]?.name||'無';
+    return domain+' · '+(old?person(old.hero)+' '+policyTerms(v,old.key):'未頒令')+'\n→ '+(next?person(a.hero)+' '+policyTerms(v,next):'撤令')+
+      '\n各署合計日費 '+before+' → '+after+' 文。'+(next?'新令排在末位，日結算付費後生效。':'撤令後停止原有效果。')+'確定變更？'
+  }
+  function policyStatus(v,e){
+    if(effective(v,e.key))return '✓ 施行中';
+    if(away(v,e.hero))return '外派中，返村後再核付';
+    if(unavailable(v,e.hero))return '將領暫不可任職，恢復後再核付';
+    const reasons=[],cost=orders[e.key][1];
+    if(v.gold<cost)reasons.push('缺 '+(cost-v.gold)+' 文');
+    if(e.key==='herding'&&get(v,'rice')<v.barn.length*2)reasons.push('缺米 '+(v.barn.length*2-get(v,'rice')));
+    if(e.key==='reclaim'&&food(v)<5)reasons.push('缺口糧 '+(5-food(v)));
+    return reasons.length?'! '+reasons.join('、')+'，補足後再核付':'◷ 下次日結按順序核付'
+  }
+  function policyRoster(v,title,active){
+    const skills={'勸課農麻':['精耕','馴獸'],'考工營造':['築城','巧匠'],'招撫格物':['藥理','醫術']}[title]||[];
+    const candidates=v.heroes.map((h,i)=>{
+      const legal=available(v,i)||(active?.hero===i&&!unavailable(v,i));
+      const duty=active?.hero===i?'本署現任':globalThis.Desk&&v.admin?Desk.posting(v,i):'職務衝突';
+      const abilities=skills.map(k=>[k,skill(h,k)]).filter(([,n])=>n);
+      const bonus=abilities.map(([k,n])=>k+' +'+Number((100*n).toFixed(2))+'%').join('、');
+      return {i,legal,score:abilities.reduce((n,[,x])=>n+x,0),html:line(Core.escape(h.name)+' · '+(legal?'✓ 可任':'! '+duty),People.keys.map(k=>People.attrs[k]+' '+(h[k]??'未記載')).join(' · '),Core.escape(bonus||Object.keys(h.skills||{}).join('、')||'無專長'))}
+    });
+    return '<details><summary>比較候選與現職 · '+(skills.join('、')||'將領能力')+'</summary>'+candidates.sort((a,b)=>Number(b.legal)-Number(a.legal)||b.score-a.score||a.i-b.i).map(x=>x.html).join('')+'<small>兼任受限，須先解除原職。外派期間不自動更換執掌。</small></details>'
+  }
   function policyView(g,v){
     const names=allow=>v.heroes.map((h,i)=>[i,Core.escape(h.name)+' · 智 '+h.int]).filter(([i])=>available(v,i)||(allow===i&&!unavailable(v,i)));
     const heroPicker = (key,allow) => names(allow).length?`<select id="vl-${key}" aria-label="選擇將領">${opts(names(allow),allow)}</select>`:'<small>沒有空閒將領</small>';
@@ -923,45 +1069,73 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
       '<small>每署一令，各派一名將領。暫離、缺糧或欠費時當日停效。按頒令順序支付。</small>'+
       entries(bureaus).map(([title,ks],index)=>{
         const active=edicts(v).find(e=>ks.includes(e.key)),id='ord'+index;
-        const state=active?(away(v,active.hero)?'暫離':effective(v,active.key)?'施行中':'待付費'):'';
+        const state=active?policyStatus(v,active):'';
         const who=active?Core.escape(v.heroes[active.hero].name)+' · '+state:'未頒令';
-        return `<details class="vl-branch" ${index===0?'open':''}><summary>${title}　<small>${active?orders[active.key][0]+' · ':''}${who}</small></summary>${line('執掌將領','',heroPicker(id,active?.hero)+(active?btn('撤令','edict',{key:'off',previous:active.key},false,'ghost'):''))}
+        return `<details class="vl-branch" ${index===0?'open':''}><summary>${title}　<small>${active?orders[active.key][0]+' · ':''}${who}</small></summary>${policyRoster(v,title,active)}${line('執掌將領','',heroPicker(id,active?.hero)+(active?btn('撤令','edict',{key:'off',previous:active.key},false,'ghost'):''))}
           ${ks.map(k=>line(orders[k][0]+' · '+orders[k][1]+' 文',orders[k][2],appoint(active?.key===k?'改任':'頒布','edict',k,!names(active?.hero).length,id))).join('')}</details>`;
       }).join(''),tag('日費 '+orderCost(v)+' 文'));
     const availableSeats=v.buildings.school-seats(v);
+    const prefs=globalThis.UI?.ui||{},subject=prefs.studySubject||'all',filter=prefs.studyFilter||'all';
+    const branches=entries(T).filter(([k])=>Estate.specialty[k]||projects(v).some(s=>s.key===k));
+    const controls='<div class="flow-links"><select aria-label="研習科目" onchange="UI.set(&quot;studySubject&quot;,this.value)">'+opts([['all','所有科目'],...branches.map(([k,[label]])=>[k,label])],subject)+'</select>'+
+     entries({all:'全部',open:'可研習',blocked:'待先修',done:'已研成',running:'研習中'}).map(([k,label])=>'<button class="'+(filter===k?'gold':'ghost')+'" onclick="UI.set(&quot;studyFilter&quot;,&quot;'+k+'&quot;)">'+label+'</button>').join('')+'</div>';
     const lab=box('格物院 · '+v.buildings.school+' 級',
       (!v.buildings.school?tip('建造格物院即可研發。'):
         line('主研與合研','每名將領占一席',heroPicker('study')))+
-      '<small>各科依序研習。同卷合研只付一次，撤回可保留進度。次席與第三席取五成效率，此後取四分之一。</small>'+
-      projects(v).map(s=>{
+      '<small>各科可同步研習，同科逐卷進行。研成次日生效。同卷合研只付一次，撤回保留進度，不退費。次席與第三席取五成效率，此後取四分之一。</small>'+
+      (projects(v).length>1?'<small>各項同步研習，箭頭只調整顯示順序。</small>':'')+
+        (globalThis.UI?.studyList?.(projects(v))||projects(v)).map((s,i,arr)=>{
         const r=studyRate(v,s);
-        return `<div class="vl-research"><b>《${researchPlan(v,s.key).label}》</b> ${r?'約 '+Math.ceil(s.left/r)+' 日':'暫停'}${meter(s.work-s.left,s.work)}
+        return `<div class="vl-research"><b>《${researchPlan(v,s.key).label}》</b> ${r?'預計第 '+(g.day+Math.ceil(s.left/r)-1)+' 日研成 · 第 '+(g.day+Math.ceil(s.left/r))+' 日生效':team(s).length?'暫停':'未派研究將領'} ${arr.length>1?`<button onclick="UI.studyMove('${s.key}',-1)" ${i?'':'disabled'}>↑</button><button onclick="UI.studyMove('${s.key}',1)" ${i+1<arr.length?'':'disabled'}>↓</button>`:''}${meter(s.work-s.left,s.work)}
           ${team(s).map(hero=>btn('撤回 '+Core.escape(v.heroes[hero].name),'dismissStudy',{key:s.key,hero},false,'ghost')).join('')}</div>`;
       }).join('')+
-      entries(T).filter(([k])=>Estate.specialty[k]||projects(v).some(s=>s.key===k)).map(([k,[branch,labels,desc]])=>{
+      controls+(branches.filter(([k])=>subject==='all'||subject===k).map(([k,[branch,labels,desc]])=>{
         const n=tiers(v,k),p=researchPlan(v,k),s=projects(v).find(x=>x.key===k);
         const required=acadNeed(k,n+1),blocked=v.buildings.school<required||(!s&&p.pre?.some(x=>!tech(v,x)));
+        const ready=n<10&&!s&&!blocked&&availableSeats>0&&v.gold>=p.price&&names().length;
+        if(filter==='open'&&!ready||filter==='blocked'&&(!blocked||s||n>=10)||filter==='done'&&!n||filter==='running'&&!s)return '';
         const note=n>=10?'已研習全卷':desc[n]+(k==='trade'&&n===0?'，提升挑夫與牛馬運量':'')+
           '<br>'+(s?'合研免再付費':(blocked?'需院 '+required+' 級 · '+(p.pre||[]).join('、')+' ':'')+p.price+' 文 · 基礎 '+p.work/100+' 日');
         const task=n===10?tag('精通'):appoint(s?(team(s).length?'合研':'續研'):'研習','study',k,blocked||!availableSeats||(!s&&v.gold<p.price)||!names().length);
-        return line(branch+' '+n+' 階'+(n<10?' › '+p.label:''),note,task)+
-          `<details class="vl-tree"><summary>展開${branch}十卷</summary>${labels.map((name,i)=>{
+        return line(branch+' '+n+' 階'+(n<10?' › '+p.label:''),note+(n>=10?'':!availableSeats?' · 無空席':!names().length?' · 無可派將領':!s&&v.gold<p.price?' · 缺 '+(p.price-v.gold)+' 文':''),task)+
+          `<details class="vl-tree" ${filter==='done'?'open':''}><summary>展開${branch}十卷</summary>${labels.map((name,i)=>{
+            if(filter==='done'&&i>=n)return '';
             const plan=researchPlan(v,k,i);
             return `<div class="${i<n?'done':i===n?'next':''}"><b>${i<n?'✓':i+1}　${name}</b><small>${desc[i]} · ${i<n?'研成':'院 '+acadNeed(k,i+1)+' 級 · '+(plan.pre||[]).join('、')+' '+plan.price+' 文 · '+plan.work/100+' 日'}</small></div>`;
           }).join('')}</details>`;
-      }).join('')+link('擴建格物院','build'),tag('席位 '+seats(v)+' / '+v.buildings.school));
+      }).join('')||'<p>此篩選下沒有研習項目。</p>')+link('擴建格物院','build'),tag('席位 '+seats(v)+' / '+v.buildings.school));
     const tools=box('農具與工具',['farm','craft'].map(k=>line(name(k+'_tools')+' ×'+get(v,k+'_tools'),
       '使用後 '+(k==='farm'?'田間效能':'採集、施工與製造效率')+' +5%，持續 30 日',v.tools[k]?tag('餘 '+v.tools[k]+' 日'):btn('配發','tools',{key:k},!get(v,k+'_tools')))).join(''));
-    return meta([['庫銀',v.gold+' 文'],['民心',v.morale],['聲望',v.fame],['欠餉',v.debt]])+pair(lab+tools,tax+decrees);
+    return meta([['庫銀',v.gold+' 文'],['民心',v.morale],['聲望',v.fame],['欠餉',v.debt]])+(subpage('policy')?({law:tax+decrees,lab:lab+tools,admin:''})[subpage('policy')]:pair(lab+tools,tax+decrees));
   }
   function stockView(g,v){
-    const used=total(v.stock), reserved=pending(v), old=v.balance;
+    const used=total(v.stock), reserved=pending(v);
+    const period=globalThis.UI?.ui?.period||'recent',start=g.day-(g.day-1)%30;
+    const spans={today:['今日',g.day,g.day],season:['本季',start,g.day],last:['上季',start-30,start-1],recent:['近三十日',g.day-29,g.day],all:['可用歷史',g.day-59,g.day]};
+    const [periodName,first,last]=spans[period]||spans.recent;
+    const during=r=>r.day>=first&&r.day<=last;
+    const old=v.balance.filter(during),cash=(v.cashLog||[]).filter(during);
+    const periodLinks='<div class="flow-links">'+entries(spans).map(([id,[title]])=>'<button class="'+(period===id?'gold':'ghost')+'" onclick="UI.set(&quot;period&quot;,&quot;'+id+'&quot;)">'+title+'</button>').join('')+'</div>';
+    const sumKey=k=>old.reduce((s,r)=>s+(r[k]||0),0);
+    const signed=n=>(n>0?'+':'')+n;
+    const cashRows=cash.map(r=>{
+     const rows=r.lines.filter(([,a,b,c])=>a||b||c);
+     if(!rows.length)return '';
+     const net=rows.reduce((s,[,a,b,c])=>s+a+b+c,0);
+     return '<details><summary>第 '+r.day+' 日 · 三庫合計 '+signed(net)+' 文</summary>'+
+       rows.map(([label,a,b,c])=>line(Core.escape(label),'村 '+signed(a)+' · 商 '+signed(b)+' · 軍 '+signed(c),signed(a+b+c)+' 文')).join('')+'</details>'
+    }).join('');
+    const ledger=periodLinks+box(periodName+' · 已結算 '+old.length+' 日',
+      (old.length?values({'稅收':sumKey('tax'),'應付俸餉及公役':sumKey('charges'),'實付含補欠':sumKey('paid'),'政令支出':sumKey('policyCost'),'戶計淨額':sumKey('tax')-sumKey('paid')-sumKey('policyCost')}):'<small>此期間尚無日結資料。</small>')+
+      '<details><summary>逐日戶計</summary>'+old.map(r=>line('第 '+r.day+' 日 · 民心 '+signed(r.change),
+        '餐食 '+r.meal+' 份'+(r.missing?'，缺 '+r.missing+' 份':'')+(r.cold?'，缺柴 '+r.cold:'')+' · 稅 '+r.tax+' · 實付 '+r.paid+' · 政令 '+r.policyCost+
+        (r.publicCost!=null?' · 公役應付 '+r.publicCost+' · 日末欠餉 '+r.owed:''),
+        '<button onclick="UI.day('+r.day+')">村誌</button>')).join('')+'</details>')+
+      box('三庫現銀異動', '<small>按操作與結算階段列淨額，含上述戶計。庫間互轉合計為零。預付旅資、掛單鎖款均在離庫時反映，未代表交易成交。</small>'+(cashRows||'<p>此期間無現銀異動紀錄。</p>'));
     const income=local(v)*v.tax,cost=costOfDay(v)+orderCost(v);
     const book=box('村庫收支',values({'預計日稅':income,'每日俸餉維護':costOfDay(v)-townCost(v),'市鎮公役':townCost(v),'政令':orderCost(v),'日淨額':income-cost,'積欠':v.debt,'已欠日數':v.late})+
       '<small>將領按最高能力定俸，駐軍 5 文。軍營 10 文、格物院 20 文、工坊每間 5 文、商棧每級 10 文。在村超過 40 人，每多一人每日耗 9 文維護街道與給水。交易、營建、行軍及研發另計。</small>'+
-      '<details><summary>近三十日明細</summary>'+old.map(r=>line('第 '+r.day+' 日 · 民心 '+(r.change>0?'+':'')+r.change,
-        '食 '+r.meal+' 份'+(r.missing?'，缺 '+r.missing+' 份':'')+(r.cold?'，缺柴 '+r.cold:''),
-        '稅 +'+r.tax+' ｜ 支出 −'+(r.paid+r.policyCost))).join('')+'</details>',link('定稅','policy'));
+      '<small>以上為當前估算。下方期間只彙整已有資料，最多保留六十日。</small>',link('定稅','policy'));
     const buffer=total(v.buffer);
     const outside=line('田間暫存 '+buffer+' / '+capacity(v),
       v.bufferPaused?'已暫停補入。暫存糧不能直接供餐，缺糧時請恢復。':'有空位時自動補入。也收存未入庫的援助與返程物資。',
@@ -993,13 +1167,43 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
           const q=Math.min(50,n);
           return line(name(k)+' ×'+n,'',`<button class="ghost" onclick="if(confirm('確定永久丟棄 ${name(k)} ×${q}？')) UI.act(${attrs({type:'v.release',key:k,n:q})})">丟棄 ${q}</button>`);
         }).join('')+'</details>',link('貿易','trade'));
-    return meta([['銀錢',v.gold+' 文'],['口糧',days(v)+' 日'],['可用庫位',free(v)]])+pair(inventory,granary+book);
+    const sub=subpage('stock');
+    const flowView=()=>{
+      const rows=[...v.stockFlow||[],...v.olderFlow||[]].filter(during),keys=[...new Set(rows.flatMap(r=>Object.keys(r.delta)))].filter(k=>Object.hasOwn(Data.items,k));
+      if(!keys.length)return '<p>尚無三庫流量紀錄。此期間無入出庫明細。</p>';
+      const chosen=globalThis.UI?.ui?.flowItem;
+      if(chosen&&Object.hasOwn(Data.items,chosen)&&!keys.includes(chosen))keys.unshift(chosen);
+      const k=keys.includes(chosen)?chosen:keys[0];
+      let incoming=0,outgoing=0;
+      const list=rows.map(r=>{
+       const [plus,minus]=r.delta[k]||[0,0];incoming+=plus;outgoing+=minus;
+       const details=(r.lines||[]).filter(t=>t[0]===k).map(([,bank,n,tag])=>'<div>'+Core.escape(tag)+' · '+['村庫','商棧','軍營','三庫'][bank]+'　'+(n>0?'+':'')+Number(n)+'</div>').join('');
+       if(!details&&!plus&&!minus)return '';
+       return '<details><summary>第 '+Number(r.day)+' 日 · 入 '+plus+' · 出 '+minus+'</summary>'+(details||'僅有早期彙總')+'</details>'+line('第 '+Number(r.day)+' 日','','<button onclick="UI.day('+Number(r.day)+')">村誌</button>')
+      }).join('');
+      return box('三庫流量 · '+periodName,`<select aria-label="查閱單品流量" onchange="UI.set('flowItem',this.value)">${opts(keys.map(k=>[k,name(k)]),k)}</select>`+
+       meta([['入庫',incoming],['出庫',outgoing],['淨變化',incoming-outgoing]])+'<small>近三十日逐筆列出來源、庫別與數量，更早僅保留日彙總。三庫間調撥另列，不計入收支，鎖單及裝車會離庫，不代表成交。</small>'+(list||'<p>此期間此品項尚無異動。</p>'))
+    };
+    const comparison=()=>box('三庫現貨 · 點星號追蹤村庫數量',
+      '<details class="stock-filter"><summary>分類與存放位置</summary><select aria-label="商品分類" onchange="UI.stockFilter(this)">'+opts([['','全部分類'],...entries(Data.cats)],'')+'</select><select aria-label="存放位置" onchange="UI.stockFilter(this)">'+opts([['','所有位置'],['home','村庫'],['post','商棧'],['camp','軍營'],['held','鎖單'],['road','在途'],['wait','待卸'],['pin','追蹤中']],'')+'</select></details>'+
+      '<input type="search" aria-label="搜尋庫存" placeholder="搜尋商品或分類" oninput="UI.stockFilter(this)"><small aria-live="polite" data-stock-count></small>'+
+      '<div class="flow-stock"><b>品項</b><b>村庫</b><b>商棧</b><b>軍營</b></div>'+
+      Object.keys(Data.items).map(k=>{
+        const h=[v,v.econ.post,v.econ.camp];
+        const held=v.econ.orders.filter(o=>!o.auto&&!o.buy&&o.k===k).reduce((n,o)=>n+o.left,0);
+        const road=v.trade.teams.reduce((n,c)=>n+(c.cargo?.[k]||0),0);
+        const wait=Object.values(v.econ.waiting||{}).reduce((n,b)=>n+(b.stock?.[k]||0),0);
+        if(!held&&!road&&!wait&&!h.some(x=>Industry.stock(x,k))&&!globalThis.UI?.ui?.pins?.includes(k))return '';
+        return `<div class="flow-good" data-cat="${Data.items[k].cat}" data-stores="${[...h.map((x,i)=>Industry.stock(x,k)?['home','post','camp'][i]:''),held?'held':'',road?'road':'',wait?'wait':'',globalThis.UI?.ui?.pins?.includes(k)?'pin':''].join(' ')}" data-subject="k${k}"><div class="flow-stock"><button onclick="UI.pin('${k}')">${globalThis.UI?.ui?.pins?.includes(k)?'★':'☆'} ${name(k)}</button>${h.map((x,i)=>'<button class="ghost" onclick="this.closest(&quot;.flow-good&quot;).querySelector(&quot;details&quot;).open=true" aria-label="'+['村庫','商棧','軍營'][i]+name(k)+'明細">'+Industry.stock(x,k)+'</button>').join('')}</div><details><summary>庫外與鎖單</summary>固定售單已扣 ${held} 件 · 商隊載貨 ${road} 件 · 待卸 ${wait} 件。三庫現貨不重扣上述數量，實際可用量仍受口糧與用途限制。<button onclick="UI.exchangeItem('${k}')">公開貨單</button><button onclick="UI.compareItem('${k}')">查產地與供需</button><button onclick="UI.obtain('${k}')">來源與調撥</button><button onclick="UI.set('flowItem','${k}');UI.page('stock','ledger')">查收支</button></details><small>${Data.cats[Data.items[k].cat]} · 基價 ${Data.items[k].basePrice} 文　${h.map((x,i)=>Industry.stock(x,k)?['村','商','軍'][i]+' '+Industry.qualityText(x,k):'').filter(Boolean).join(' ／ ')}</small></div>`
+      }).join(''));
+    return meta([['銀錢',v.gold+' 文'],['口糧',days(v)+' 日'],['可用庫位',free(v)]])+
+      (sub?sub==='goods'?granary+(v.econ?comparison():'')+'<details><summary>村庫清冊與騰出庫位</summary>'+inventory+'</details>':sub==='ledger'?book+ledger+flowView()+'<button onclick="UI.desk(&quot;ledger&quot;)">商隊帳簿</button>':'':pair(inventory,granary+book));
   }
   function view(g,v,tab) {
     return (v.admin&&globalThis.Desk?Desk.panel(g,v,tab):'')+(v.econ&&['stock','build','farm'].includes(tab)?'<div class="ec-tabs"><button class="ghost" onclick="UI.desk(\'banks\')">庫房調撥</button><button class="ghost" onclick="UI.desk(\'quality\')">生產品質與名產</button></div>':'')+wrap(({farm:farmView,policy:policyView,stock:stockView,build:buildView}[tab]||farmView)(g,v));
   }
-  globalThis.Village={init,act,tick,view,idle,food,eat,capacity,free,add,bonus,busy,housing,need,days,foodKeys,effective,unavailable,
-    local,nextYield,fuelNeed,gatherRate,shopRate,cropMult,harvest,husbandry,breedCost,recipe,remodelPrice,crops,feeds,buildings,T,buildPrice,projects,completeBuilding,completeStudy};
+  globalThis.Village={init,act,tick,view,avail,idle,food,eat,capacity,free,add,bonus,busy,housing,need,days,foodKeys,effective,unavailable,policyChange,
+    selectedNeeds,local,nextYield,fuelNeed,gatherRate,shopRate,cropMult,harvest,husbandry,breedCost,recipe,remodelPrice,slaughter,crops,feeds,buildings,T,buildPrice,projects,completeBuilding,completeStudy};
 })();
 
 
