@@ -90,20 +90,43 @@ function search(el){
  const chosen=rows.filter(r=>r.querySelector('input')?.checked);
  const out=box.querySelector('.sc-compare');
  for(const x of list.querySelectorAll('input'))x.disabled=chosen.length>=2&&!x.checked;
- if(out)out.innerHTML=chosen.length===2?'<b>'+chosen.map(r=>E(r.dataset.title)).join(' ／ ')+'</b>'+[...P.keys,'pay'].map(k=>row(P.attrs[k]||'日俸',chosen.map(r=>r.dataset[k]).join(' ／ '))).join(''):'勾選兩人比較能力與日俸（已選 '+chosen.length+' 人）'
+ if(out)out.innerHTML=chosen.length===2?'<b>'+chosen.map(r=>E(r.dataset.title)).join(' ／ ')+'</b>'+[...P.keys,'pay'].map(k=>row(P.attrs[k]||'日俸',chosen.map(r=>r.dataset[k]).join(' ／ '))).join('')+chosen.map(r=>'<small>'+E(r.dataset.title)+' · '+([...r.querySelectorAll('[data-perk]')].map(t=>E(t.textContent)+'：'+E(t.title)).join('；')||'無專長')+'</small>').join(''):'勾選兩人比較能力與日俸（已選 '+chosen.length+' 人）'
 }
 function overview(g,v){
  const all=g.players.flatMap(p=>p.heroes.map((h,i)=>({p,h,job:posting(p,i)})));
  const opts=arr=>[['','全部'],...arr.map(t=>[t,t])];
  const filters=field('人名或專長','word','','search')+select('村莊','village',opts(g.players.map(p=>p.name)))+select('職務','job',opts([...new Set(all.map(a=>a.job))]))+select('排序','sort',[['none','原序'],['pay','低日俸'],...entries(P.attrs)]);
  return card('人才總覽　·　'+all.length+' 人','<div class="sc-search" oninput="Desk.search(this)"><div class="sc-form">'+filters+'<output></output></div><div class="sc-compare" aria-live="polite"></div><section>'+all.map(({p,h,job},index)=>
-  '<div class="sc-row" data-memory="compare-'+E(p.id+'-'+h.id)+'" data-order="'+index+'" data-title="'+E(p.name+' · '+h.name)+'" data-village="'+E(p.name)+'" data-job="'+job+'" data-pay="'+P.pay(h)+'" '+P.keys.map(k=>'data-'+k+'="'+h[k]+'"').join(' ')+'><span><label><input type="checkbox" aria-label="比較 '+E(h.name)+'">比較</label> '+E(h.name)+'　'+E(p.name)+' · '+job+'　'+P.pay(h)+' 文<br>'+keys(h.skills).map(E).join('、')+'</span><span>'+P.keys.map(k=>P.attrs[k][0]+(h[k]===Math.max(...P.keys.map(t=>h[t]))?'★':'')+h[k]).join(' ')+'</span></div>').join('')+'</section></div>')
+  '<div class="sc-row" data-memory="compare-'+E(p.id+'-'+h.id)+'" data-order="'+index+'" data-title="'+E(p.name+' · '+h.name)+'" data-village="'+E(p.name)+'" data-job="'+job+'" data-pay="'+P.pay(h)+'" '+P.keys.map(k=>'data-'+k+'="'+h[k]+'"').join(' ')+'><span><label><input type="checkbox" aria-label="比較 '+E(h.name)+'">比較</label> '+E(h.name)+'　'+E(p.name)+' · '+job+'　'+P.pay(h)+' 文<br>'+entries(h.skills).map(([k,l])=>'<span data-perk title="'+E(specialty(k,l))+'">'+E(k)+'</span>').join('、')+'</span><span>'+P.keys.map(k=>P.attrs[k][0]+(h[k]===Math.max(...P.keys.map(t=>h[t]))?'★':'')+h[k]).join(' ')+'</span></div>').join('')+'</section></div>')
+}
+function specialty(key,l){
+ const n=5*l,unit={槍將:'長槍',盾將:'刀盾',騎將:'騎兵',弓將:'弓手',火器:'火銃'}[key];
+ if(unit)return '領軍時'+unit+'戰力係數 +'+2*n+'%'+(key==='火器'?'，火砲威力係數同步增加':'');
+ const group=P.keys.find(k=>P.pools[k].split(' ').includes(key));
+ const focus={軍需:'行軍補給',鼓舞:'部隊士氣',固守:'據點防守',授業:'人才培養',仁心:'照護傷病',儲糧:'糧食保管',開荒:'農田開墾',圍獵:'獵隊狩獵',林務:'林場採伐',冶煉:'金屬冶煉',天衣:'紡織製衣',百鍊:'鍛造',精製:'工坊製作',通商:'商隊往來',營商:'商業經營'}[key];
+ return ({
+ 巧匠:'執掌考工營造且政令生效時，非醫藥工坊工效 +'+n+' 點',
+ 精耕:'執掌勸課農麻且政令生效時，田作加成 +'+n+' 個百分點',
+ 築城:'執掌考工營造且政令生效時，營造工效 +'+n+' 點',
+ 馴獸:'執掌勸課農麻且政令生效時，畜牧加成 +'+n+' 點',
+ 藥理:'執掌招撫格物且政令生效時，醫藥工坊工效 +'+n+' 點',
+ 醫術:'執掌招撫格物且醫療政令生效時，康復速度額外 +'+n+'%',
+ 識人:'主持招賢時，候選人數 +'+l+'，提高人才評級機會',
+ 科研:'參與研發時，個人研析貢獻 +'+2*n+'%',
+ 疾行:'領軍行軍速度係數 +'+n+'%，時辰按路程取整',
+ 佈陣:'領軍防守時，全軍戰力係數 +'+n+'%',
+ 陷陣:'領軍進攻時，全軍戰力係數 +'+n+'%',
+ 威壓:'帶領商隊時，威懾係數 +'+n+'%',
+ 議價:'帶領商隊時，議價加成 +'+n+' 點',
+ 商路:'帶領商隊時，行進速度係數 +'+n+'%',
+ 馱運:'帶領商隊時，總載重 +'+n+'%'
+ })[key]|| (group?P.attrs[group]+'專長':'專長')+(focus?' · '+focus:'')+'。尚無已確認的獨立加成。';
 }
 function court(g,v,mug,archive=[]){
  const grades=['','初窺','熟練','精通','宗師'];
  function person(h,i,guest){
   const act=(op,z={})=>({type:'person',op,i,id:h.id,...z}),n=keys(h.skills).length;
-  const skill=entries(h.skills).map(([key,l])=>E(key)+' · '+grades[l]+(!guest&&l<4?' '+Math.floor(h.practice?.[key]||0)+'/'+30*l*l:'')).join('　');
+  const skill=entries(h.skills).map(([key,l])=>'<div class="sc-perk"><b>'+E(key)+' · '+grades[l]+'</b> '+(!guest&&l<4?'修習 '+Math.floor(h.practice?.[key]||0)+' / '+30*l*l:'')+'<br>'+E(specialty(key,l))+'</div>').join('');
   const price=P.price(h),keep=Math.max(10,Math.ceil(price/20));
   const title=guest?'候聘':posting(v,i),c=h.captive;
   const to=g.players.filter(p=>p!==v&&p.receiveHero).map(p=>[p.id,p.name]);
@@ -112,7 +135,7 @@ function court(g,v,mug,archive=[]){
   return '<section class="sc-person" data-subject="'+(guest?'guest':'h')+E(h.id)+'"><div class="sc-id">'+mug(h.art)+'<div><h3>'+(h.hid?'◆ ':'')+E(h.name)+'　<small>'+title+'</small></h3>'+(guest?'':'<button class="ghost" onclick="UI.watch('+E(JSON.stringify('h'+h.id))+')">追蹤／取消</button>')+'日俸 '+P.pay(h)+' 文　'+skill+'</div></div><div class="sc-stat">'+detail+'</div>'+
    sendTo+(c?row(E(g.towns[c.town].name),c.due?'第 '+c.due+' 日返村':btn('贖回 '+fmt(g.towns[c.town].owner===1?0:P.price(h,true))+' 文',act('rescue'),'支付贖金並安排返村？')):guest?row('聘金 '+fmt(price)+' 文 · 30 糧',btn('招攬',act('employ'))+btn((h.keep?'取消續留':'續留 '+fmt(keep)+' 文')+' '+(h.times||0)+'/3',act('keep'),h.keep?'':'下次換批扣 '+keep+' 文，最多再續留 '+(3-(h.times||0))+' 批，共 '+keep*(3-(h.times||0))+' 文。確認續留？')):
     card('培養、改名與解職',P.keys.map(k=>row(P.attrs[k]+'　'+(h[k]===P.cap(h,k)?'已滿':Math.floor(h.jobXp?.[k]||0)+' / '+P.need(h[k]))+'　專長經驗 '+Math.floor(h.lesson?.[k]||0),
-     n<5&&h.lesson?.[k]>=30*(n+1)**2?P.pools[k].split(' ').filter(t=>!h.skills[t]).map(t=>btn('習得 '+t,act('learn',{k:t}))).join(''):'')).join('')+
+     n<5&&h.lesson?.[k]>=30*(n+1)**2?P.pools[k].split(' ').filter(t=>!h.skills[t]).map(t=>'<div>'+btn('習得 '+t,act('learn',{k:t}))+' '+E(specialty(t,1))+'</div>').join(''):'')).join('')+
      '新專長需 '+30*(n+1)**2+' 點同項經驗。'+keys(h.skills).map(k=>btn('遺忘 '+E(k),act('forget',{k}),'遺忘後清除該專長進度？')).join('')+
      (h.hid?'歷史人物保留原名。':form(field('姓名','name',h.name,'text'),'改名',act('rename')))+btn('解職',act('dismiss'),h.hid?'解職後離村遊歷？':'解職轉為一般村民？')))+'</section>'
  }
@@ -131,12 +154,12 @@ function court(g,v,mug,archive=[]){
 function land(i,v,g){
  const site=A.sites[i],town=Data.towns[site.home],p=v||{pop:19,tech:{},site:i,home:site.home};
  return '<div class="sc-land"><b>'+site.style+'　主糧 '+Math.round(site.grain*100)+'%　繁育 '+Math.round(site.breed*100)+'%</b><br>鄰城盛產 '+town.goods.map(goods).join('、')+'　緊缺 '+town.shortage.map(goods).join('、')+
- '<table><thead><tr><th>資源</th><th>'+(v?'可採 / 上限':'初始池')+'</th><th>日回復</th><th>工效</th><th>20萬人池 / 日增</th></tr></thead><tbody>'+
+ '<table><thead><tr><th>資源</th><th>'+(v?'可採 / 上限':'初始池')+'</th><th>每日新增可採量</th><th>工效</th><th>20萬人池 / 日增</th></tr></thead><tbody>'+
  [...new Set([...keys(A.fixed),v?.econ.extract].filter(Boolean))].map(k=>{
   if(k==='fish')return '';
   const r=A.spec(p,k),s=A.spec({...p,pop:200000},k);
   return '<tr><td>'+(k==='wild'?'野生':goods(k))+'</td><td>'+(v?Math.floor(A.available(g,p,k))+' / ':'')+fmt(r.cap)+'</td><td>'+r.regen.toFixed(1)+'</td><td>'+r.factor.toFixed(2)+'</td><td>'+fmt(s.cap)+' / '+s.regen.toFixed(1)+'</td></tr>'
- }).join('')+'</tbody></table></div>'
+ }).join('')+'</tbody></table></div><small>可採量與倉庫存量分開計算。林木靠生長與輪伐補充，礦區靠勘探與掘進開放新工作面。每日先補至上限以內，再按實採量扣除。20 萬人欄為規模推估。</small>'
 }
 function comparePreset(el){
  const form=el.closest('.sc-form'),p=current.admin.presets[+el.dataset.preset];
@@ -170,8 +193,8 @@ function panel(g,v,tab){
  let html='';const sub=globalThis.UI?.section?.(tab),show=(...keys)=>!sub||keys.includes(sub);
  if(tab==='farm'){
   const jobs=[['wood','伐木'],['stone','採石'],['builders','營造'],['extract','採集']];
-  if(show('wild'))html+=card('村址資源　·　'+A.sites[v.site].name+'　'+A.sites[v.site].style,land(v.site,v,g)+
-    form(select('礦池回收','n',[1,1.5,2,2.5,3].map(n=>[n,'1 池 → '+n+' 礦']),a.ratio)+tick('回收伴生礦','by',a.by),'套用',cmd('mine'))+'每增一倍每25件另需1名閒人，每件加收1.5文。鐵伴銅、銅伴鋅，獨立扣池。');
+  if(show('wild'))html+=card('村址資源池　·　'+A.sites[v.site].name+'　'+A.sites[v.site].style,land(v.site,v,g)+
+    form(select('礦池回收','n',[1,1.5,2,2.5,3].map(n=>[n,'1 池 → '+n+' 礦']),a.ratio)+tick('回收伴生礦','by',a.by),'套用',cmd('mine'))+'每增一倍每25件另需1名閒人，每件加收1.5文。鐵伴銅、銅伴鋅，獨立扣池。',true);
   if(show('people'))html+=card('安置與替補　·　本季已安置 '+a.used+' / '+a.quota,form(field('人口目標，0 停用','n',a.target)+field('預留文','reserve',a.reserve)+a.backup.map((k,j)=>select('替補 '+(j+1),'backup.'+j,jobs,k)).join(''),'保存',cmd('config'))+'自動安置須備足30日及下次收成前口糧。缺獵戶先調閒人，再暫調替補，替補原職當日停產。'+form(select('批量調派','key',[...jobs,['hunters','獵戶']])+field('增減人數','n',1).replace('min="0"',''),'調派',{type:'v.job'}));
   if(show('fields'))html+=card('田畝　·　分區調度',form(field('起始田號','i',1)+field('面積','n',1)+select('作物','k',Village.crops.map(k=>[k,goods(k)]))+select('每田人數','work',[[1,'一人'],[0,'休耕']])+tick('委任田務','auto',false),'分配',cmd('farm'))+'已播種田只改下期作物。豆後種稻麥可增產。'+(v.tech.C>=7?btn(a.cows?'停用牛耕':'啟用牛耕',cmd('ox')):''));
   if(show('fields')&&v.fields.length)html+=card('只改作物 · 保留人力',form(select('範圍','scope',[['range','起訖田號'],['idle','未派農夫'],...(currentDay>0&&currentDay<90?[['absent','本年缺勤田']]:[]),...Village.crops.map(k=>[k,'同種 · '+goods(k)])])+field('起始田號','first',1)+field('最後田號','last',v.fields.length)+select('預排作物','k',Village.crops.map(k=>[k,goods(k)])),'預排',cmd('rotation'))+'有出勤者預排下一期，未出勤者改本期。收回所選田畝的自動委任。');

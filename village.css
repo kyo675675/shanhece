@@ -59,3 +59,13 @@
 .vl .vl-research button {padding:4px 8px;margin:4px 4px 0 0}
 .vl .vl-box select {min-width:0}
 .vl .vl-step {max-width:100%}
+
+.vl-step:has(.vl-assign){flex:0 1 auto;max-width:100%}
+.vl-assign{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;width:395px;max-width:100%;font-variant-numeric:tabular-nums}
+.vl-assign input[type=range],.unitpick input[type=range]{accent-color:#236052;cursor:pointer;min-width:65px;flex:1;width:100%;padding:0;background:transparent;border:0;height:25px}
+.vl-assign input[type=number]{width:78px;min-width:0;padding:5px;text-align:center}
+.vl-assign output{width:100%;text-align:right;font-size:13px;color:#74542a}
+.vl-assign button{user-select:none}
+.vl-assign button:disabled,.vl-assign input:disabled{cursor:not-allowed;opacity:.55}
+.sc-perk{margin-top:5px;border-left:3px solid #b98b46;padding:3px 9px;background:#fff7dd80;color:#48351e;font-size:14px;line-height:1.55}
+.sc-perk b{color:#165046}

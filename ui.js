@@ -760,7 +760,7 @@ function cover(){
  <div class="emblem"><i></i>九 州 風 雲<i></i></div>
  <h1>山河策<span class="chop">參</span></h1><div class="subtitle">拓 土 開 疆　　商 通 四 海</div>
  <nav>${s?btn('繼續征程', 'UI.resume(0)','major'):''}${go('開創新局','setup',s?'':'major')}${go('沙場演武','drill')}${go('讀取進度','save')}${go('區網會盟','network')}</nav><div class="cover-guide">${go('遊玩指南','guide')}</div>
- </div><div class="corner">山 河 策　／　濤 生 卷　·　V3.1</div></main>`
+ </div><div class="corner">山 河 策　／　濤 生 卷　·　V3.0.1</div></main>`
 }
 function slotTitle(d){
  if(!d)return '舊紀錄無法讀取';
@@ -915,7 +915,7 @@ function marshal(v){
  const team=box('兵部 · 編立常備隊',row('軍營 '+b.levels.length+' 座　空隊額 '+b.available+'<small>佔營 '+b.used+' / '+b.capacity+' 人，含傷兵、出征將領和車夫</small>',go('返回兵馬','army','gold'))+
   '<p>從後備軍選兵，至少一組正規兵。部隊返村後保留主將、隊名和餘資。缺少裝備可先'+go('換裝','ranks','ghost')+'。</p>'+
   '<label>主將<select class="wide" onchange="UI.set(\'hero\',+this.value)">'+free.map(i=>opt(i,v.heroes[i].name+'　武 '+v.heroes[i].war+'　統 '+v.heroes[i].lead,hero)).join('')+'</select></label>'+
-  '<div class="unitpick">'+kb(units).map(k=>'<label>'+Core.units[k][0]+' / '+v.troops[k]+'<input type="number" min="0" max="'+v.troops[k]+'" value="'+units[k]+'" onchange="UI.amount(\''+k+'\',+this.value)"></label>').join('')+'</div>'+
+  '<div class="unitpick">'+kb(units).map(k=>troopPicker(v,k,units[k])).join('')+'</div>'+
   row(btn('全選','UI.fill(1)','ghost')+btn('清空','UI.fill(0)','ghost'),'<b>選中 '+count+' 人</b>')+
   '<label>隊名<input id="corps-name" class="wide" maxlength="16" value="'+E(ui.corpsName||'')+'" oninput="UI.ui.corpsName=this.value" placeholder="第'+(d.serial+1)+'軍"></label>'+
   btn('編立部隊','UI.act({...'+JSON.stringify({type:'army',op:'form',units,hero})+',name:document.getElementById("corps-name").value.trim()})','gold wide',!count||!b.available||hero==null));
@@ -1036,7 +1036,7 @@ function army(v){
   ${squad?.chest?row('隊庫原有','錢 '+squad.chest.gold+' 文 · 糧 '+Village.food(squad.chest)+' · 火藥 '+(squad.chest.stock.gunpowder||0)):''}
   ${squad?'<p>主將 '+E(v.heroes[squad.hero].name)+' · '+E(squad.name)+'　士氣 '+squad.mood+'</p>':' ' }
   <div ${squad?'hidden':''}><label>主將<select class="wide" onchange="UI.set('hero',+this.value)">${v.heroes.map((a,i)=>Village.busy(v,i)?'':opt(i,a.name+(Village.busy(v,i)?'（暫離政務）':'')+' · 武 '+a.war+'　統 '+a.lead,h)).join('')}</select></label>
-  <div class="unitpick">${kb(units).map(k=>`<label>${Core.units[k][0]}<input type="number" min="0" max="${v.troops[k]}" value="${units[k]}" onchange="UI.amount('${k}',+this.value)"></label>`).join('')}</div>
+  <div class="unitpick">${kb(units).map(k=>troopPicker(v,k,units[k])).join('')}</div>
   ${btn('全軍','UI.fill(1)','ghost')} ${btn('留守兩人','UI.fill(2)','ghost')} ${btn('清空','UI.fill(0)','ghost')}
   <details class="muster"><summary>常用編組</summary>${[0,1,2].map(n=>row('第 '+(n+1)+' 隊 · '+(v.presets[n]?Core.count(v.presets[n])+' 人':'未記錄'),actbtn('記錄',{type:'formation',units,n},'ghost',!Core.count(units))+btn('調入','UI.recallPreset('+n+')','',!v.presets[n]))).join('')}</details></div>`:
    marchLoad(v,order)+Commerce.march(v)+'<div class="flow-links">'+btn('火藥來源','UI.obtain("gunpowder")','ghost')+btn('調撥物資','UI.desk("banks")','ghost')+btn('工坊補貨','UI.page("build","shops")','ghost')+btn('軍工製造','UI.page("marshal","works")','ghost')+'</div>';
@@ -1048,6 +1048,10 @@ function army(v){
   (action||live||train))
 }
 function report(id,v){const q=Core.sight(g,v,id);return q.rank?'軍報 '+q.rank+' 階 · '+(q.rank>=3?'守軍 '+q.men+' 人':q.rank===2?'約 '+Math.max(5,Math.round(q.men/5)*5)+' 人':'兵力未明')+(q.rank>=4?' · 城防 '+q.fort:'')+'<small>第 '+q.day+' 日觀察</small>':'兵力未明'}
+function troopPicker(v,k,n){
+ const limit=v.troops[k],label=Core.units[k][0];
+ return `<label>${label} / ${limit}<input type="number" min="0" max="${limit}" value="${n}" oninput="this.nextElementSibling.value=this.value" onchange="UI.amount('${k}',+this.value)"><input type="range" aria-label="${label}出征人數" min="0" max="${limit}" value="${n}" ${limit?'':'disabled'} oninput="this.previousElementSibling.value=this.value" onchange="UI.amount('${k}',+this.value)"></label>`
+}
 function fill(n){const v=g.players[seat];ui.troops=n?{...v.troops}:Core.army();if(n===2){let left=2;for(const k of kb(ui.troops)){let u=Math.min(ui.troops[k],left);ui.troops[k]-=u;left-=u}}refresh()}
 function amount(k,n){const v=g.players[seat];ui.troops={...(ui.troops||v.troops),[k]:Math.min(v.troops[k],Math.max(0,Math.trunc(n||0)))};refresh()}
 function objective(v){

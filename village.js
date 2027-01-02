@@ -828,11 +828,56 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   const opts = (pairs,sel) => pairs.map(([k,label])=>`<option value="${k}" ${sel===k?'selected':''}>${label}</option>`).join('');
   const choose = (items,key,type,i,off=false) => `<select aria-label="${type==='crop'?'改種作物':'選擇配方'}" ${off?'disabled':''} onchange="UI.act({type:'v.${type}',i:${i},key:this.value})">${opts(items,key)}</select>`;
   const selectOne = (choices,k,type,title) => `<select aria-label="${title}" onchange="UI.act({type:'v.${type}',n:+this.value})">${opts(choices,k)}</select>`;
+  function staffingPreview(el,number,commit=false){
+    const box=el.closest('.vl-assign'),d=box.dataset,old=+d.old;
+    const slider=box.querySelector('[type=range]'),input=box.querySelector('[type=number]');
+    const target=number===''?(commit?old:0):Math.max(0,Math.min(+slider.max,Math.trunc(+number||0)));
+    const hint=box.querySelector('output');
+    slider.value=target;
+    if(el!==input||commit)input.value=target;
+    const spare=+d.free+old-target;
+    hint.textContent='餘閒人 '+spare+' · 上限 '+slider.max+
+      (d.job==='hunters'?' · 可組 '+Math.floor(target/5)+' 隊':d.job==='builders'?' · 村建 '+Math.round(Math.max(0,target-d.priority)*d.rate)/100+' 工／日':'')+
+      (target===+slider.max?(spare===0?' · 無閒人':' · 已滿額'):'');
+    if(!commit||target===old)return;
+    if(d.job==='hunters'&&Math.floor(target/5)<Math.floor(old/5)&&!confirm('獵戶 '+old+' → '+target+'，出勤隊數 '+Math.floor(old/5)+' → '+Math.floor(target/5)+'。確定調離？')){
+      staffingPreview(box,old);return
+    }
+    staffingPreview(box,old);
+    UI.act({type:'v.job',key:d.job,i:+d.index,n:target-old})
+  }
+  function staffHold(el,event,delta){
+    if(event.button!==0)return;
+    const box=el.closest('.vl-assign'),old=+box.dataset.old;
+    let count=0,timer;
+    el.setPointerCapture(event.pointerId);
+    function repeat(){
+      if(!el.isConnected||old+delta*(count+1)<0||old+delta*(count+1)>+box.querySelector('input').max)return;
+      staffingPreview(el,old+delta*++count);
+      timer=setTimeout(repeat,85)
+    }
+    timer=setTimeout(repeat,360);
+    function finish(e){
+      clearTimeout(timer);
+      el.onlostpointercapture=el.onpointerup=el.onpointercancel=null;
+      if(!count)return;
+      el.dataset.held='1';
+      staffingPreview(el,e.type==='pointerup'?old+delta*count:old,e.type==='pointerup')
+    }
+    el.onpointerup=el.onpointercancel=el.onlostpointercapture=finish;
+    el.dataset.held=''
+  }
   const adjust = (v,key,n,i,limit=1e8) => {
-    const warn=key==='hunters'&&n>0&&n%5===0;
-    const dec=btn('−','job',{key,i,n:-1},!n,'ghost','減少一人');
-    return (warn?dec.replace('onclick="',`onclick="if(confirm('獵戶 ${n} → ${n-1}，出勤隊數 ${n/5} → ${n/5-1}。確定調離？')) `):dec)+
-      `<b class="vl-n">${n} 人</b>`+btn('＋','job',{key,i,n:1},idle(v)<=0||n>=limit,'','增加一人');
+    const free=Math.max(0,idle(v)),max=Math.min(limit,n+free);
+    const label=jobs[key]||('第 '+(i+1)+(key==='field'?' 田':' 坊'));
+    const button=(text,to,step=0)=>`<button type="button" class="ghost" ${to===n||to<0||to>max?'disabled':''} aria-label="${label}調至 ${Math.min(max,Math.max(0,to))} 人" ${step?'onpointerdown="Village.staffHold(this,event,'+step+')"':''} onclick="if(!this.dataset.held||!event.detail)Village.staffingPreview(this,${to},true)">${text}</button>`;
+    const events='oninput="Village.staffingPreview(this,this.value)" onchange="Village.staffingPreview(this,this.value,true)"';
+    return `<div class="vl-assign" data-job="${key}" data-index="${i??0}" data-old="${n}" data-free="${free}" data-rate="${key==='builders'?efficiency(v):0}" data-priority="${v.military?.work.length||0}">
+      ${button('清空',0)}${button('−',n-1,-1)}
+      <input aria-label="${label}人數滑桿" type="range" min="0" max="${max}" value="${n}" ${max?'':'disabled'} ${events}>
+      <input aria-label="${label}人數" type="number" min="0" max="${max}" value="${n}" ${max?'':'disabled'} ${events} onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">人
+      ${button('＋',n+1,1)}${button('最大',max)}
+      <output>閒人 ${free} · 上限 ${max}${!free?' · 增派前請先調回人力':n===max?' · 已滿額':''}${key==='hunters'?' · 五人成隊':''}</output></div>`
   };
   const meta = data => '<div class="vl-meta">'+data.map(([k,n])=>`<span>${k} <strong>${n}</strong></span>`).join('')+'</div>';
   const values = obj => '<div class="vl-ledger">'+entries(obj).map(([k,n])=>`<div><span>${k}</span><b>${n}</b></div>`).join('')+'</div>';
@@ -1202,7 +1247,7 @@ if(typeof module==='object'&&module.exports){require('./catalog.js');require('./
   function view(g,v,tab) {
     return (v.admin&&globalThis.Desk?Desk.panel(g,v,tab):'')+(v.econ&&['stock','build','farm'].includes(tab)?'<div class="ec-tabs"><button class="ghost" onclick="UI.desk(\'banks\')">庫房調撥</button><button class="ghost" onclick="UI.desk(\'quality\')">生產品質與名產</button></div>':'')+wrap(({farm:farmView,policy:policyView,stock:stockView,build:buildView}[tab]||farmView)(g,v));
   }
-  globalThis.Village={init,act,tick,view,avail,idle,food,eat,capacity,free,add,bonus,busy,housing,need,days,foodKeys,effective,unavailable,policyChange,
+  globalThis.Village={staffingPreview,staffHold,init,act,tick,view,avail,idle,food,eat,capacity,free,add,bonus,busy,housing,need,days,foodKeys,effective,unavailable,policyChange,
     selectedNeeds,local,nextYield,fuelNeed,gatherRate,shopRate,cropMult,harvest,husbandry,breedCost,recipe,remodelPrice,slaughter,crops,feeds,buildings,T,buildPrice,projects,completeBuilding,completeStudy};
 })();
 
